@@ -32,10 +32,10 @@ const lcState = {
     fileName: '',
     parseNote: '',
     resumeText: '',
-    hardScore: 20,
-    fitScore: 24,
-    evidenceScore: 22,
-    riskScore: 12,
+    hardScore: 0,
+    fitScore: 0,
+    evidenceScore: 0,
+    riskScore: 0,
     batch: []
   },
   interviewPicked: {},
@@ -282,12 +282,28 @@ function extractKeywords(role) {
 
 function analyzeResumeMatch(resumeText, role) {
   const kws = extractKeywords(role);
-  const lower = (resumeText || '').toLocaleLowerCase().split(/[，,。；;！？\n、]/)
-    .filter(s => !/待核|待确认|未核|未使用|不熟|不了解|不会|没有|无经验|未接触|未掌握|不具备|缺乏/.test(s)).join('\n');
-  const matched = kws.filter(k => lower.includes(k.toLocaleLowerCase()));
-  const missing = kws.filter(k => !lower.includes(k.toLocaleLowerCase()));
-  const numbers = lower.match(/\d+(?:\.\d+)?%|\d+\s*(?:万|千|倍|场|人|年|个月|ms|QPS)/gi) || [];
-  return {kws, matched, missing, ratio: kws.length ? Math.round((matched.length / kws.length) * 100) : 0, numbers: [...new Set(numbers)].slice(0, 8)};
+  const sentences = (resumeText || '').split(/[，,。；;！？\n]/).map(s => s.trim())
+    .filter(s => s && !/待核|待确认|未核|未使用|不熟|不了解|不会|没有|无经验|未接触|未掌握|不具备|缺乏/.test(s));
+  const lower = sentences.join('\n');
+  const mentions = [];
+  const evidence = [];
+  for (const k of kws) {
+    const token = k.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp((/^[a-z]/i.test(k) ? '(?<![a-z])' : '') + token + (/[a-z]$/i.test(k) ? '(?![a-z])' : ''), 'i');
+    const hits = sentences.filter(s => pattern.test(s));
+    if (!hits.length) continue;
+    const applied = hits.find(s => !/了解|接触过|学习过|入门/.test(s) && /实现|使用|设计|基于|负责|构建|接入|部署|开发|命中|返回|统一管理/.test(s));
+    const weak = !applied && hits.some(s => /了解|接触过|学习过|入门/.test(s));
+    if (weak) mentions.push(k);
+    const sentence = applied || hits[0];
+    const start = Math.max(0, sentence.search(pattern) - 28);
+    evidence.push({k, weak, text: sentence.slice(start, start + 90)});
+  }
+  const matched = evidence.map(e => e.k);
+  const missing = kws.filter(k => !matched.includes(k));
+  const ratio = kws.length ? Math.round(100 * (matched.length - mentions.length) / kws.length) : 0;
+  const numbers = lower.match(/\d+(?:\.\d+)?%|\d+\s*(?:万|千|倍|场|人|ms|QPS)/gi) || [];
+  return {kws, matched, missing, ratio, mentions, evidence, numbers: [...new Set(numbers)].slice(0, 8)};
 }
 
 // Local interview transcript / notes analyzer
@@ -473,10 +489,10 @@ function renderScreenStep(ind, role) {
   const verdict = hasResume ? [sc.source || '来源待核', 'blue'] : ['等待简历', ''];
   const match = analyzeResumeMatch(sc.resumeText, role);
 
-  const batchCount = (sc.batch || []).filter(item => item.total >= 65).length;
+  const batchCount = (sc.batch || []).filter(item => item.resumeText?.trim()).length;
   const batchHtml = (sc.batch || []).length > 1
     ? '<div class="batch-list">' +
-      '<div class="split-line" style="margin-bottom:8px"><span class="meta">已解析 ' + sc.batch.length + ' 份简历 · 其中 ' + batchCount + ' 份达到推荐阈值（≥65分）</span>' +
+      '<div class="split-line" style="margin-bottom:8px"><span class="meta">已解析 ' + sc.batch.length + ' 份简历 · 其中 ' + batchCount + ' 份有可复核正文</span>' +
       (batchCount ? command('lc-batch-save-all', '', '批量建档为待筛选 (' + batchCount + ')', 'btn sm primary') : '') +
       '</div>' +
       sc.batch.map((item, i) =>
@@ -506,7 +522,7 @@ function renderScreenStep(ind, role) {
     '<label class="field"><span>硬性门槛匹配（0–25）：<b>' + sc.hardScore + '</b></span><input type="range" min="0" max="25" data-lc="screen.hardScore" value="' + sc.hardScore + '"></label>' +
     '<label class="field"><span>履历与业务贴合（0–30）：<b>' + sc.fitScore + '</b></span><input type="range" min="0" max="30" data-lc="screen.fitScore" value="' + sc.fitScore + '"></label>' +
     '<label class="field"><span>项目含金量与证据（0–30）：<b>' + sc.evidenceScore + '</b></span><input type="range" min="0" max="30" data-lc="screen.evidenceScore" value="' + sc.evidenceScore + '"></label>' +
-    '<label class="field"><span>稳定性与风险控制（0–15）：<b>' + sc.riskScore + '</b></span><input type="range" min="0" max="15" data-lc="screen.riskScore" value="' + sc.riskScore + '"></label>' +
+    '<label class="field"><span>风险核实（0–15，默认不计分）：<b>' + sc.riskScore + '</b></span><input type="range" min="0" max="15" data-lc="screen.riskScore" value="' + sc.riskScore + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
     aiRunButton('screen', 'AI 深度初筛简历') +
@@ -516,11 +532,12 @@ function renderScreenStep(ind, role) {
     aiOutputBox('screen', 'AI 深度简历评估与追问建议') +
     '</section>';
 
-  const right = '<aside class="panel"><div class="score-card"><div><div class="meta">综合评估得分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + (hasResume ? total : '—') + '</div></div>' +
+  const right = '<aside class="panel"><div class="score-card"><div><div class="meta">初筛参考分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + (hasResume ? total : '—') + '</div></div>' +
     '<div class="blockgap"><h3>JD 关键词命中分析</h3>' +
     (sc.resumeText.trim()
-      ? '<p class="meta" style="margin-top:4px">命中 ' + match.matched.length + ' / ' + match.kws.length + ' 个核心词（覆盖率 ' + match.ratio + '%）</p>' +
-        '<div class="kw-tags">' + match.matched.map(k => chip('✓ ' + k, 'green')).join('') + match.missing.map(k => chip('缺 ' + k)).join('') + '</div>' +
+      ? '<p class="meta" style="margin-top:4px">原文提及 ' + match.matched.length + ' / ' + match.kws.length + ' 个关键词，初步覆盖 ' + match.ratio + '%。仅了解的词不计入覆盖率，仍需核对项目职责。</p>' +
+        '<div class="kw-tags">' + match.evidence.map(e => chip((e.weak ? '仅了解 ' : '提及 ') + e.k, e.weak ? 'gold' : 'blue')).join('') + match.missing.map(k => chip('未见 ' + k)).join('') + '</div>' +
+        (match.evidence.length ? '<details class="blockgap"><summary>查看简历原句</summary>' + match.evidence.map(e => '<p class="compact"><strong>' + esc(e.k) + '</strong> · ' + esc(e.text) + '</p>').join('') + '</details>' : '') +
         '<h3 class="blockgap">简历量化证据提取</h3><div class="kw-tags">' + (match.numbers.length ? match.numbers.map(n => chip(n, 'blue')).join('') : '<span class="meta">暂未识别到量化指标（建议面试重点追问结果数据）</span>') + '</div>'
       : '<p class="muted compact" style="margin-top:6px">上传简历或粘贴正文后，这里会自动高亮命中的 JD 关键词、缺失门槛以及简历里的量化成果。</p>') +
     '</div>' +
@@ -973,7 +990,7 @@ function lifecycleEvent(cmd, id) {
       return true;
     }
     case 'lc-batch-save-all': {
-      const items = (lcState.screen.batch || []).filter(item => item.total >= 65);
+      const items = (lcState.screen.batch || []).filter(item => item.resumeText?.trim());
       if (!items.length) { notify('暂无达到推荐阈值（≥65分）的候选人'); return true; }
       const roleName = role.name;
       let added = 0;
@@ -1501,7 +1518,52 @@ function extractPdfOperators(content) {
   return chunks.join(' ').replace(/\s{2,}/g, ' ').trim();
 }
 
+let pdfLibrary;
+async function localPdfLibrary() {
+  const moduleUrl = async base64 => {
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    const code = await inflateBytes(bytes, 'gzip');
+    return URL.createObjectURL(new Blob([code], {type: 'text/javascript'}));
+  };
+  const lib = await import(await moduleUrl('__PDF_LIB__'));
+  lib.GlobalWorkerOptions.workerSrc = await moduleUrl('__PDF_WORKER__');
+  return lib;
+}
+
 async function extractPdfText(u8) {
+  // A few legacy exports contain only a literal text stream, without a PDF page tree.
+  if (!new TextDecoder('latin1').decode(u8.slice(-2048)).includes('startxref')) {
+    const legacy = await extractLiteralPdfText(u8);
+    if (/[\u4e00-\u9fff]{3}|[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(legacy)) return legacy;
+    return '';
+  }
+  const lib = await (pdfLibrary ||= localPdfLibrary());
+  const task = lib.getDocument({data: u8, isEvalSupported: false, useWorkerFetch: false,
+    disableFontFace: true, useSystemFonts: false, isOffscreenCanvasSupported: false});
+  const timer = setTimeout(() => { void task.destroy(); }, 11000);
+  try {
+    const doc = await task.promise;
+    const pages = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      const items = content.items.filter(item => item.str != null);
+      // Keep normal reading order. Ignore diagonal overlays only when the page has body text.
+      const horizontal = items.filter(item => Math.abs(item.transform[1]) < 0.01);
+      const body = horizontal.reduce((sum, item) => sum + item.str.length, 0) >= 40 ? horizontal : items;
+      const text = body.map(item => item.str + (item.hasEOL ? '\n' : '')).join('').trim();
+      if (text.replace(/[\s\uFFFD]/g, '').length < 20) throw Error('第 ' + i + ' 页缺少可读文字，请核对原件并粘贴正文');
+      pages.push(text);
+      page.cleanup();
+    }
+    return pages.join('\n\n');
+  } finally {
+    clearTimeout(timer);
+    await task.destroy();
+  }
+}
+
+async function extractLiteralPdfText(u8) {
   const latin = new TextDecoder('latin1').decode(u8);
   const parts = [];
   let pos = 0;
@@ -1566,8 +1628,8 @@ function estimateScores(text, role) {
   const hardScore = Math.min(25, Math.max(10, Math.round(12 + (m.ratio / 100) * 13)));
   const fitScore = Math.min(30, Math.max(12, Math.round(14 + (m.ratio / 100) * 16)));
   const evidenceScore = Math.min(30, Math.max(10, 12 + m.numbers.length * 3));
-  const hasGap = /(3个月|半年|空窗|频繁)/.test(text || '');
-  const riskScore = hasGap ? 10 : 13;
+  // Dates and project durations are not evidence of job stability.
+  const riskScore = 0;
   return {hardScore, fitScore, evidenceScore, riskScore, ratio: m.ratio, total: hardScore + fitScore + evidenceScore + riskScore};
 }
 
@@ -1583,6 +1645,7 @@ async function parseResumeFile(file) {
     parseNote = '已从 Word (.docx) 本地提取正文。';
   } else if (ext === 'pdf') {
     text = await extractPdfText(buf);
+    if (!text.trim()) throw Error('未识别可读正文，请直接粘贴文本');
     parseNote = text.length >= 60
       ? '已从 PDF 本地提取文本层内容（如含排版/特殊字体缺失，可在下方直接补充）。'
       : '检测到该 PDF 可能为扫描图片或特殊字体编码，仅提取到少量字符；建议直接复制粘贴简历正文或上传 .docx / .txt。';
@@ -1607,7 +1670,7 @@ async function handleResumeFiles(fileList) {
   const results = [];
   for (const f of files.slice(0, 15)) {
     try {
-      const parsed = await withTimeout(parseResumeFile(f), 5000, '文件解析超时，请尝试转换为 .docx / .txt 或直接粘贴正文');
+      const parsed = await withTimeout(parseResumeFile(f), 13000, '文件解析超时，请尝试转换为 .docx / .txt 或直接粘贴正文');
       const candidateName = inferCandidateName(parsed.fileName, parsed.text);
       const scores = estimateScores(parsed.text, role);
       results.push({
@@ -1623,17 +1686,17 @@ async function handleResumeFiles(fileList) {
         candidateName: inferCandidateName(f.name, ''),
         parseNote: '解析失败：' + (err.message || '请尝试转换为 .docx / .txt 或直接粘贴正文'),
         resumeText: '',
-        hardScore: 15, fitScore: 18, evidenceScore: 15, riskScore: 12, ratio: 0, total: 60
+        hardScore: 0, fitScore: 0, evidenceScore: 0, riskScore: 0, ratio: 0, total: 0
       });
     }
   }
-  results.sort((a, b) => b.total - a.total);
+  results.sort((a, b) => Number(!!b.resumeText) - Number(!!a.resumeText));
   const top = results[0];
   lcState.step = 'screen';
   lcState.screen = {
     candidateName: top.candidateName,
     fileName: top.fileName,
-    parseNote: results.length > 1 ? '已批量解析 ' + results.length + ' 份简历并按匹配分排序，当前展示第 1 名。' : top.parseNote,
+    parseNote: results.length > 1 ? '已批量读取 ' + results.length + ' 份简历，请逐份核对原件和正文。' : top.parseNote,
     resumeText: top.resumeText,
     source: '规则估算', hardScore: top.hardScore,
     fitScore: top.fitScore,

@@ -113,6 +113,24 @@ function findBrowserExecutable() {
     await pg.waitForFunction(() => document.querySelector('[data-lc="screen.candidateName"]')?.value === '林远');
     assert.match(await pg.locator('[data-lc="screen.resumeText"]').inputValue(), /Java MySQL Redis/);
 
+    // Valid PDF with a ToUnicode mapping. No personal resume is embedded.
+    const stream = text => '<< /Length ' + text.length + ' >>\nstream\n' + text + '\nendstream';
+    const cmap = '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Test def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 2 beginbfchar <41> <8BA2> <42> <5355> endbfchar endcmap CMapName currentdict /CMap defineresource pop end end';
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R >>',
+      stream('BT /F 12 Tf 20 700 Td <41424142414241424142414241424142414241424142> Tj ET'), stream(cmap)];
+    let pdf = '%PDF-1.5\n';
+    const offsets = [];
+    objs.forEach((obj,i) => { offsets.push(pdf.length); pdf += (i+1) + ' 0 obj\n' + obj + '\nendobj\n'; });
+    const xref = pdf.length;
+    pdf += 'xref\n0 7\n0000000000 65535 f \n' + offsets.map(n => String(n).padStart(10,'0') + ' 00000 n \n').join('') +
+      'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    await pg.locator('#resume-upload').setInputFiles({name:'映射验证.pdf', mimeType:'application/pdf', buffer:Buffer.from(pdf)});
+    await pg.waitForFunction(() => document.querySelector('[data-lc="screen.resumeText"]').value.includes('订单订单'));
+    await pg.locator('[data-lc="screen.resumeText"]').fill('了解 TypeScript、Java。使用 Redis 做缓存。');
+    assert.match(await pg.locator('.lc-grid > aside').innerText(), /仅了解 Java/);
+
     // Regression test: pathological unclosed parentheses/brackets + newlines in PDF stream must NOT freeze tab
     const evilStream = 'BT\n' + '(\n'.repeat(1200) + '[\n'.repeat(1200) + '(SafeText) Tj\nET';
     const evilPdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length ' + evilStream.length + ' >>\nstream\n' + evilStream + '\nendstream\n%%EOF', 'utf8');
@@ -433,7 +451,7 @@ function findBrowserExecutable() {
       mode: 'full-e2e-v2',
       checks: [
         'build', 'funnel', 'navigation-8-pages', 'lifecycle-7-steps',
-        'jd-live-compliance-audit', 'resume-keyword-match-save',
+        'jd-live-compliance-audit', 'resume-keyword-match-save', 'pdf-unicode', 'skill-evidence',
         'interview-scorecard-export', 'transcript-star-analyzer',
         'offer-comp-calculator', 'industry-workspace-switch',
         'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'

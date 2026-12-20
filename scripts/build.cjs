@@ -80,11 +80,16 @@ new vm.Script(scripts);
 
 const pageTitle = [seed.workspace?.ownerName, seed.workspace?.productName || 'HireKit'].filter(Boolean).join(' · ');
 
+// PDF.js 5.6.205 (Apache-2.0). Keep file:// and portable exports fully offline.
+const pdfAsset = name => fs.readFileSync(path.join(srcDir, 'pdfjs', name + '.min.mjs.gz')).toString('base64');
 const html = read(srcDir, 'index.template.html')
   .replace('__PAGE_TITLE__', () => pageTitle)
   .replace('/*__CSS__*/', () => read(srcDir, 'workbench.css'))
   .replace('__DATA__', () => JSON.stringify(seed).replace(/</g, '\\u003c'))
-  .replace('/*__JS__*/', () => scripts);
+  .replace('/*__JS__*/', () => scripts)
+  .replace('__PDF_LIB__', () => pdfAsset('pdf'))
+  .replace('__PDF_WORKER__', () => pdfAsset('pdf.worker'))
+  .replace('</head>', () => '<!-- PDF.js 5.6.205, Mozilla Foundation\n' + read(srcDir, 'pdfjs/LICENSE') + '\n-->\n</head>');
 
 for (const token of ['__PAGE_TITLE__', '/*__CSS__*/', '__DATA__', '/*__JS__*/']) {
   if (html.includes(token)) {
