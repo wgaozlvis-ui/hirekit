@@ -3,12 +3,12 @@
 > **零后端、零依赖、单文件 HTML 本地优先 & 云同步招聘工作台** + **13 个端到端 HR / HRBP Agent Skills**  
 > 立足各行业真实招聘痛点，打通 **「需求发掘 → JD 生成与合规自查 → 渠道寻访与沟通急救 → 简历筛选评分 → 业务面试题 → 面试纪要分析 → 终面比选 → 谈薪与劳动法合规 → 30/60/90 天防流失 → 看板/CSV/周报对账」** 完整闭环。
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-08685d.svg)](https://wgaozlvis-ui.github.io/ai-recruiting-workbench/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-08685d.svg)](https://wgaozlvis-ui.github.io/hirekit/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-24634f.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Runtime%20Deps-0-173d41.svg)](#项目架构)
 [![Local-First](https://img.shields.io/badge/Storage-Local--First-4f7a8b.svg)](#隐私与安全设计)
 
-👉 **在线体验 Demo（内置 6 大真实行业全脱敏示例，可一键切换，支持免代码自定义公司与周期）**：https://wgaozlvis-ui.github.io/ai-recruiting-workbench/
+👉 **在线体验 Demo（内置 6 大真实行业全脱敏示例，可一键切换，支持免代码自定义公司与周期）**：https://wgaozlvis-ui.github.io/hirekit/
 
 ---
 
@@ -83,7 +83,7 @@
 
 ### 方式一：零门槛直接使用（推荐给所有非技术 HR）
 
-1. 打开在线 Demo：https://wgaozlvis-ui.github.io/ai-recruiting-workbench/ （或下载仓库后直接双击 [`docs/index.html`](docs/index.html) 离线运行）。
+1. 打开在线 Demo：https://wgaozlvis-ui.github.io/hirekit/ （或下载仓库后直接双击 [`docs/index.html`](docs/index.html) 离线运行）。
 2. 点击首页 **「✨ 清空示例，开启我的工作台」**，填入你的公司名和姓名，即可开启个人台账。只移除未改动的示例，保留自己新增、导入或编辑过的记录。旧版已设置公司名称的工作台会自动采用这一规则。请复核曾修改过的样例。
    - 工作台左下角可设置周期目标，核对日留空时跟随上海日期。周报按进展日期归集，CSV 请填写招聘类型和进展日期。
    - 在「全流程招聘」中按岗位保存需求草稿。初筛分数仅供复核，建档后阶段为待筛选。谈薪默认值为模拟数据。切换候选人前可点「清除候选人草稿」。
@@ -100,8 +100,8 @@
 ### 方式二：二次开发与本地构建（Node.js 18+，零 `npm install` 依赖）
 
 ```bash
-git clone https://github.com/wgaozlvis-ui/ai-recruiting-workbench.git
-cd ai-recruiting-workbench
+git clone https://github.com/wgaozlvis-ui/hirekit.git
+cd hirekit
 
 npm run build          # 编译生成单文件 docs/index.html
 npm run verify         # 运行全链路无头浏览器 E2E 与移动端响应式校验
@@ -119,7 +119,7 @@ npm run audit:privacy  # 推送前扫描手机号、私人邮箱、内网域名�
 ## 项目架构
 
 ```text
-ai-recruiting-workbench/
+hirekit/
 ├── data/                        # 可配置数据层与 6 大行业全流程模板
 │   ├── workspace.json           # 默认空间元信息、周期配置、首页动态
 │   ├── roles.json               # 周期目标与部门岗位需求

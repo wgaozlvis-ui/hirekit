@@ -6,7 +6,7 @@
 
 ## 方式一：在线一键安装为桌面 App（PWA · 推荐，Windows / macOS 通用）
 
-1. 用 **Edge** 或 **Chrome** 打开：https://wgaozlvis-ui.github.io/ai-recruiting-workbench/
+1. 用 **Edge** 或 **Chrome** 打开：https://wgaozlvis-ui.github.io/hirekit/
 2. 点击顶部栏右侧 **「💻 桌面端」**（或浏览器地址栏右侧的 **「安装应用」** 图标）。
 3. 确认安装后，系统会自动在**桌面、任务栏和开始菜单**生成独立应用图标：
    - 无浏览器地址栏、独立窗口运行；
