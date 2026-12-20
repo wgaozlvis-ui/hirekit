@@ -2136,7 +2136,7 @@ function reportWeekData(range) {
   const period = getReportPeriod();
   const within = value => value && value >= range.from && value <= range.cutoff;
   const sources = new Map((pack.sources || []).map(source => [source.id, source]));
-  const updates = (ds.history || []).filter(change => within(change.date))
+  const updates = (ds.history || []).filter(change => within(change.type === 'case' ? change.after?.asOf : change.date))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
   const sourceIds = new Set();
   const addSources = ids => {
@@ -2164,8 +2164,8 @@ function reportWeekData(range) {
     }
   }
   for (const h of updates) {
-    if (h.type === 'case' && h.after && (!h.after.asOf || h.after.asOf <= range.cutoff)) {
-      cases.set(h.id, {date: h.date, row: h.after, showPlan: true});
+    if (h.type === 'case' && h.after && within(h.after.asOf)) {
+      cases.set(h.id, {date: h.after.asOf, row: h.after, showPlan: true});
       addSources(h.after.sources);
     }
     if (h.type === 'action' && h.after) actions.set(h.id, h.after);
@@ -2244,7 +2244,6 @@ function reportEvidence(role, c) {
 }
 
 function reportView() {
-  const pack = activePack();
   const ws = currentWorkspace();
   const period = getReportPeriod();
   const ranges = reportWeeks();
@@ -2733,6 +2732,8 @@ function analyzeTranscript(text) {
 }
 
 function lifecycleView() {
+  // A backup can refer to a different set of custom roles. Never show old notes under a fallback title.
+  if (getRoleTemplate()?.id !== lcState.roleId) loadTemplateIntoState(ds.activeIndustry, '');
   saveLcState();
   const industries = seed.presets?.industries || [];
   const ind = getIndustry();
@@ -3467,7 +3468,11 @@ function lifecycleEvent(cmd, id) {
       if (!Number.isSafeInteger(Number(n.hc)) || Number(n.hc) < 1) { notify('请填写有效编制人数'); return true; }
       const title = role.isCustom ? role.name : role.name + '（' + ind.shortName + '）';
       const existing = ds.roles.find(r => r.track === lcState.track && r.scope === '部门需求' &&
-        (r.templateId === role.id || r.title === title));
+        (r.templateId === role.id || (!r.templateId && r.title === title && r.localEvidence?.includes('全流程招聘引擎'))));
+      if (!existing && recordDuplicate('role', ds.roles, {title, scope: '部门需求', track: lcState.track})) {
+        notify('已存在同名需求，请在岗位台账核对后编辑');
+        return true;
+      }
       const newRole = {
         id: 'role-' + crypto.randomUUID(),
         title, templateId: role.id,

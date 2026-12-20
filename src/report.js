@@ -39,7 +39,7 @@ function reportWeekData(range) {
   const period = getReportPeriod();
   const within = value => value && value >= range.from && value <= range.cutoff;
   const sources = new Map((pack.sources || []).map(source => [source.id, source]));
-  const updates = (ds.history || []).filter(change => within(change.date))
+  const updates = (ds.history || []).filter(change => within(change.type === 'case' ? change.after?.asOf : change.date))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
   const sourceIds = new Set();
   const addSources = ids => {
@@ -67,8 +67,8 @@ function reportWeekData(range) {
     }
   }
   for (const h of updates) {
-    if (h.type === 'case' && h.after && (!h.after.asOf || h.after.asOf <= range.cutoff)) {
-      cases.set(h.id, {date: h.date, row: h.after, showPlan: true});
+    if (h.type === 'case' && h.after && within(h.after.asOf)) {
+      cases.set(h.id, {date: h.after.asOf, row: h.after, showPlan: true});
       addSources(h.after.sources);
     }
     if (h.type === 'action' && h.after) actions.set(h.id, h.after);
@@ -147,7 +147,6 @@ function reportEvidence(role, c) {
 }
 
 function reportView() {
-  const pack = activePack();
   const ws = currentWorkspace();
   const period = getReportPeriod();
   const ranges = reportWeeks();

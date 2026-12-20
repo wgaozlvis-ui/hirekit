@@ -322,6 +322,8 @@ function analyzeTranscript(text) {
 }
 
 function lifecycleView() {
+  // A backup can refer to a different set of custom roles. Never show old notes under a fallback title.
+  if (getRoleTemplate()?.id !== lcState.roleId) loadTemplateIntoState(ds.activeIndustry, '');
   saveLcState();
   const industries = seed.presets?.industries || [];
   const ind = getIndustry();
@@ -1056,7 +1058,11 @@ function lifecycleEvent(cmd, id) {
       if (!Number.isSafeInteger(Number(n.hc)) || Number(n.hc) < 1) { notify('请填写有效编制人数'); return true; }
       const title = role.isCustom ? role.name : role.name + '（' + ind.shortName + '）';
       const existing = ds.roles.find(r => r.track === lcState.track && r.scope === '部门需求' &&
-        (r.templateId === role.id || r.title === title));
+        (r.templateId === role.id || (!r.templateId && r.title === title && r.localEvidence?.includes('全流程招聘引擎'))));
+      if (!existing && recordDuplicate('role', ds.roles, {title, scope: '部门需求', track: lcState.track})) {
+        notify('已存在同名需求，请在岗位台账核对后编辑');
+        return true;
+      }
       const newRole = {
         id: 'role-' + crypto.randomUUID(),
         title, templateId: role.id,

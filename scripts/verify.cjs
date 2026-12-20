@@ -405,6 +405,18 @@ function findBrowserExecutable() {
     await nav('cases');
     assert.match(await pg.locator('#view').innerText(), /工作台共 0 人/);
 
+    await nav('lifecycle');
+    await b('lc-step', 'intake').click();
+    assert.doesNotMatch(await intake('bizGoal').inputValue(), /优化页面/);
+    await b('lc-ai-run').click();
+    assert.match(await pg.locator('#dialog').innerText(), /未发送任何数据/);
+    await dismiss();
+    await b('lc-clear-person').click();
+    await b('lc-clear-confirm', null, '#dialog').click();
+    await b('lc-step', 'screen').click();
+    assert.equal(await pg.locator('.score-big').innerText(), '—');
+    assert.equal(await pg.locator('[data-cmd="lc-save-candidate"]').count(), 0);
+
     // Mobile horizontal overflow check on all 8 pages
     const mobile = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, timezoneId: 'Asia/Shanghai'});
     const mp = await mobile.newPage();
@@ -424,7 +436,7 @@ function findBrowserExecutable() {
         'jd-live-compliance-audit', 'resume-keyword-match-save',
         'interview-scorecard-export', 'transcript-star-analyzer',
         'offer-comp-calculator', 'industry-workspace-switch',
-        'case-persist-history', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
+        'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
       ],
       build: buildMeta
     }));
