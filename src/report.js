@@ -13,7 +13,7 @@ function reportShift(iso, delta) {
 function reportWeeks() {
   const period = getReportPeriod();
   const today = day();
-  const limit = today < period.end ? (today < period.start ? period.end : today) : period.end;
+  const limit = today < period.end ? today : period.end;
   const ranges = [];
   for (let from = period.start; from <= limit;) {
     const weekday = new Date(from + 'T12:00:00Z').getUTCDay();
@@ -35,7 +35,7 @@ function reportQty(n) {
 
 function reportWeekData(range) {
   const pack = activePack();
-  const ws = pack.workspace || {};
+  const ws = currentWorkspace();
   const period = getReportPeriod();
   const within = value => value && value >= range.from && value <= range.cutoff;
   const sources = new Map((pack.sources || []).map(source => [source.id, source]));
@@ -56,6 +56,10 @@ function reportWeekData(range) {
       cases.set(c.id, {date: c.asOf, row: c, showPlan: range.cutoff >= pack.asOf});
     }
   }
+  // Include earlier CSV imports without individual history, using only dated progress.
+  for (const c of ds.cases) {
+    if (within(c.asOf) && !cases.has(c.id)) cases.set(c.id, {date: c.asOf, row: c, showPlan: true});
+  }
   const actions = new Map();
   for (const a of pack.actions || []) {
     if (within(a.asOf || pack.asOf) && (a.sources?.length ? addSources(a.sources) : true)) {
@@ -70,6 +74,8 @@ function reportWeekData(range) {
     if (h.type === 'action' && h.after) actions.set(h.id, h.after);
   }
 
+  for (const id of cases.keys()) if (!ds.cases.some(c => c.id === id)) cases.delete(id);
+  for (const id of actions.keys()) if (!ds.actions.some(a => a.id === id)) actions.delete(id);
   const caseLines = [...cases.values()].sort((a, b) => b.date.localeCompare(a.date)).map(({date, row, showPlan}) =>
     date.slice(5) + ' ' + row.name + ' · ' + [row.track, row.role].filter(Boolean).join(' ') + '，' + row.stage +
     (showPlan && row.next ? '。下一步 ' + row.next : '') + (showPlan && row.due ? '（计划 ' + row.due + '）' : '')
@@ -92,7 +98,7 @@ function reportWeekData(range) {
       .sort((a, b) => String(a.at).localeCompare(String(b.at)));
     const byWeek = [];
     const first = history.length ? history[0].before : ds.checks[role.key];
-    if (first && within(first.asOf)) byWeek.push(first);
+    if (first && within(first.asOf) && !(ds.personal && JSON.stringify(first) === JSON.stringify(packOf(ds.activeIndustry).initialChecks?.[role.key]))) byWeek.push(first);
     for (const item of history) {
       if (!item.after || item.date > range.cutoff || item.after.asOf > range.cutoff) continue;
       if (within(item.date) || within(item.after.asOf)) byWeek.push(item.after);
@@ -145,7 +151,7 @@ function reportView() {
   const ws = currentWorkspace();
   const period = getReportPeriod();
   const ranges = reportWeeks();
-  const defaultWeek = ranges.find(w => pack.asOf >= w.from && pack.asOf <= w.to) || ranges[0];
+  const defaultWeek = ranges[0];
   const selected = ranges.find(w => w.from === reportWeek) || defaultWeek;
   if (selected) reportWeek = selected.from;
   const weekly = selected ? reportWeekData(selected) : {draft: '本期尚未开始。', markdown: '', sourceIds: []};
@@ -165,7 +171,7 @@ function reportView() {
     (period.note ? '<p class="muted compact">' + esc(period.note) + '</p>' : '') +
     '<div class="table-wrap"><table><thead><tr><th>岗位目标</th><th>入职目标</th><th>Offer 已发</th><th>已签回</th><th>已入职</th><th>入职差额</th><th>核对日</th><th>核对依据</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
     '<section class="panel stack"><div class="panel-head"><h2>招聘周报草稿</h2></div><div class="toolbar">' +
-    '<label>报告周 <select id="report-week">' + opts + '</select></label>' +
+    '<label>业务核对日 ' + esc(day()) + ' · 报告周 <select id="report-week">' + opts + '</select></label>' +
     '<button class="btn" data-cmd="report-copy">复制草稿</button>' +
     '<button class="btn" data-cmd="report-export">导出 TXT</button>' +
     '<button class="btn" data-cmd="report-export-md">导出 Markdown</button>' +

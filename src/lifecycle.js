@@ -45,7 +45,7 @@ const lcState = {
     candidateName: '',
     round: '业务一面',
     transcript: '',
-    verdict: '一面通过'
+    verdict: '请选择结论'
   },
   offer: {
     candidateName: '',
@@ -72,6 +72,7 @@ const lcState = {
 
 function aiRunButton(stepId, label) {
   const busy = lcState.aiBusy === stepId;
+  if (!isAiReady()) label = '离线提示词';
   return '<button type="button" class="btn primary" data-cmd="lc-ai-run" data-id="' + stepId + '"' + (busy ? ' disabled' : '') + '>' +
     (busy ? '⏳ AI 生成中...' : '✨ ' + esc(label)) + '</button>';
 }
@@ -113,10 +114,11 @@ function buildJdDraft(ind, role, channel, track) {
       ...j.responsibilities.slice(0, 3).map((x, i) => (i + 1) + '. ' + x),
       '',
       '✅ 核心要求（硬门槛）：',
-      ...j.requirements.slice(0, 3).map((x, i) => (i + 1) + '. ' + x),
+      ...j.requirements.map((x, i) => (i + 1) + '. ' + x),
       '',
       '⭐ 加分项：',
-      ...j.bonus.map(x => '• ' + x)
+      ...j.bonus.map(x => '• ' + x),
+      '', '首 90 天交付：' + role.intake.first90Days
     ].join('\n');
   }
   return [
@@ -139,10 +141,30 @@ function buildJdDraft(ind, role, channel, track) {
   ].join('\n');
 }
 
-function loadTemplateIntoState(indId, roleId) {
+const blankFlow = structuredClone(lcState);
+const roleDraftKeys = ['intakeNotes', 'intakeChecked', 'track', 'channel', 'jdDraft', 'jdEdited', 'interviewPicked', 'customQuestion'];
+
+function syncDraftJd() {
+  if (lcState.jdEdited) return;
+  const n = lcState.intakeNotes;
+  const role = getRoleTemplate();
+  const lines = value => value.split('\n').map(s => s.trim()).filter(Boolean);
+  const jd = {...role.jd, highlights: n.bizGoal, requirements: lines(n.mustHave), bonus: lines(n.niceToHave)};
+  lcState.jdDraft = buildJdDraft(getIndustry(), {...role, jd, intake: n}, lcState.channel, lcState.track);
+}
+
+function loadTemplateIntoState(indId, roleId, reset = false) {
   const ind = getIndustry(indId);
   const role = getRoleTemplate(ind, roleId);
   if (!ind || !role) return;
+  const drafts = lcState.roleDrafts ||= {};
+  const previous = lcState.industryId + '/' + lcState.roleId;
+  const key = ind.id + '/' + role.id;
+  if (lcState.roleId && !reset) {
+    drafts[previous] = Object.fromEntries(roleDraftKeys.map(k => [k, lcState[k]]));
+  }
+  if (reset) delete drafts[key];
+  lcState.jdEdited = false;
   lcState.industryId = ind.id;
   lcState.roleId = role.id;
   lcState.track = role.track || '校社招均可';
@@ -152,13 +174,21 @@ function loadTemplateIntoState(indId, roleId) {
     first90Days: role.intake.first90Days,
     mustHave: role.intake.mustHave.join('\n'),
     niceToHave: role.intake.niceToHave.join('\n'),
-    owner: '用人部门负责人',
+    owner: role._meta?.owner || '用人部门负责人',
     salaryBand: '按职级带宽核定（示例）',
-    hc: '2'
+    hc: String(role._meta?.hc || 2)
   };
   lcState.jdDraft = buildJdDraft(ind, role, lcState.channel, lcState.track);
   lcState.interviewPicked = {};
   (role.interview || []).forEach((_, idx) => { lcState.interviewPicked[idx] = true; });
+  if (drafts[key]) {
+    Object.assign(lcState, drafts[key]);
+    delete drafts[key];
+  }
+  if (previous !== key) {
+    lcState.aiOutputs = {};
+    if (lcState.screen.resumeText) rescoreResume();
+  }
 }
 
 function syncLifecycleIndustry(indId) {
@@ -176,7 +206,7 @@ function saveLcState() {
       copy.screen.batch = copy.screen.batch.slice(0, 5);
     }
     localStorage.setItem(LC_STORE, JSON.stringify(copy));
-  } catch {}
+  } catch { notify('流程草稿未保存，请检查浏览器存储空间。'); }
 }
 
 function restoreLcState() {
@@ -185,7 +215,14 @@ function restoreLcState() {
     if (!raw) return false;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return false;
-    Object.assign(lcState, parsed);
+    Object.assign(lcState, parsed, {aiBusy: ''});
+    const role = getRoleTemplate();
+    if (!parsed.roleDrafts && role?._meta) {
+      const notes = lcState.intakeNotes;
+      if (notes.owner === '用人部门负责人') notes.owner = role._meta.owner;
+      if (notes.hc === '2') notes.hc = String(role._meta.hc || 2);
+    }
+    if (parsed.jdEdited == null) lcState.jdEdited = lcState.jdDraft !== buildJdDraft(getIndustry(), role, lcState.channel, lcState.track);
     return true;
   } catch {
     return false;
@@ -229,6 +266,7 @@ function auditJd(text, track) {
 
 // Local keyword extraction & resume matching
 function extractKeywords(role) {
+  if (role?.keywords?.length) return [...new Set(role.keywords)];
   const raw = [
     role?.name || '',
     ...(role?.intake?.mustHave || []),
@@ -244,10 +282,11 @@ function extractKeywords(role) {
 
 function analyzeResumeMatch(resumeText, role) {
   const kws = extractKeywords(role);
-  const lower = (resumeText || '').toLocaleLowerCase();
+  const lower = (resumeText || '').toLocaleLowerCase().split(/[，,。；;！？\n、]/)
+    .filter(s => !/待核|待确认|未核|未使用|不熟|不了解|不会|没有|无经验|未接触|未掌握|不具备|缺乏/.test(s)).join('\n');
   const matched = kws.filter(k => lower.includes(k.toLocaleLowerCase()));
   const missing = kws.filter(k => !lower.includes(k.toLocaleLowerCase()));
-  const numbers = (resumeText || '').match(/\d+(?:\.\d+)?%|\d+\s*(?:万|千|倍|场|人|年|个月|ms|QPS)/gi) || [];
+  const numbers = lower.match(/\d+(?:\.\d+)?%|\d+\s*(?:万|千|倍|场|人|年|个月|ms|QPS)/gi) || [];
   return {kws, matched, missing, ratio: kws.length ? Math.round((matched.length / kws.length) * 100) : 0, numbers: [...new Set(numbers)].slice(0, 8)};
 }
 
@@ -260,6 +299,15 @@ function analyzeTranscript(text) {
     {key: 'A 行动', ok: /(我设计|我负责|我排查|我搭建|我通过|改写|重构|优化|推动|协调|排查)/.test(s)},
     {key: 'R 结果', ok: /(\d+%|\d+倍|上线|提升|下降|节省|交付|通过|闭环|签回|良率)/.test(s)}
   ];
+  const labels = /(?:^|[\n，,。；;|]|\s)([STAR])\s*(?:情境|情景|背景|任务|目标|行动|结果|Situation|Task|Action|Result)?\s*[:：-]|(?:^|[\n，,。；;|]|\s)(情境|情景|背景|任务|目标|行动|结果|Situation|Task|Action|Result)\s*[:：]/gi;
+  const marks = [...s.matchAll(labels)];
+  const seen = new Map();
+  marks.forEach((m, i) => {
+    const key = m[1]?.toUpperCase() || (/情境|情景|背景|Situation/i.test(m[2]) ? 'S' : /任务|目标|Task/i.test(m[2]) ? 'T' : /行动|Action/i.test(m[2]) ? 'A' : 'R');
+    const content = s.slice(m.index + m[0].length, marks[i+1]?.index ?? s.length).trim();
+    seen.set(key, seen.get(key) || (/[\p{L}\d]/u.test(content) && !/^(待核实?|待补充|无|未知|暂无)[。；]*$/.test(content)));
+  });
+  for (const item of star) if (seen.has(item.key[0])) item.ok = seen.get(item.key[0]);
   const quant = [...new Set((s.match(/\d+(?:\.\d+)?%|\d+(?:\.\d+)?\s*(?:倍|万|千|小时|天|人|场|ms|PPM|K)/gi) || []))].slice(0, 8);
   const riskPatterns = [
     ['职责边界不清', /(我们团队|主要是同事|只是协助|不太记得|没亲手)/],
@@ -274,6 +322,7 @@ function analyzeTranscript(text) {
 }
 
 function lifecycleView() {
+  saveLcState();
   const industries = seed.presets?.industries || [];
   const ind = getIndustry();
   const role = getRoleTemplate(ind);
@@ -304,6 +353,7 @@ function lifecycleView() {
     command('lc-new-role', '', '＋ 新增岗位', 'btn primary') +
     (role?.isCustom ? command('lc-delete-role', role.id, '删除', 'btn danger') : '') +
     command('lc-reload-tpl', '', '重置模板', 'btn') +
+    command('lc-clear-person', '', '清除候选人草稿', 'btn') +
     '</div>' +
     (ind.reality
       ? '<div class="reality-pill" style="width:100%"><div><strong>⚠ ' + esc(ind.shortName) + '高频痛点：</strong>' + esc(ind.reality.painPoints) + '</div><div><strong>✅ 一线必查锚点：</strong>' + esc(ind.reality.mustVerify) + '</div></div>'
@@ -332,13 +382,13 @@ function renderIntakeStep(ind, role) {
   const qs = role.intake.clarifyQuestions || [];
   const left = '<section class="panel"><div class="panel-head"><h2>① 需求发掘与人才画像对齐</h2>' + chip(ind.shortName + ' · ' + lcState.track, 'green') + '</div>' +
     '<div class="form-grid">' +
-    '<label class="field wide"><span>业务痛点与招聘原因</span><textarea data-lc="intake.bizGoal" rows="2">' + esc(n.bizGoal) + '</textarea></label>' +
-    '<label class="field wide"><span>入职前 90 天交付验收目标</span><textarea data-lc="intake.first90Days" rows="2">' + esc(n.first90Days) + '</textarea></label>' +
-    '<label class="field wide"><span>硬性门槛（Must-have，每行一条）</span><textarea data-lc="intake.mustHave" rows="3">' + esc(n.mustHave) + '</textarea></label>' +
-    '<label class="field wide"><span>加分项（Nice-to-have）</span><textarea data-lc="intake.niceToHave" rows="2">' + esc(n.niceToHave) + '</textarea></label>' +
-    '<label class="field"><span>用人对接人</span><input data-lc="intake.owner" value="' + esc(n.owner) + '"></label>' +
-    '<label class="field"><span>编制人数（HC）</span><input type="number" min="1" data-lc="intake.hc" value="' + esc(n.hc) + '"></label>' +
-    '<label class="field wide"><span>薪资带宽与职级口径</span><input data-lc="intake.salaryBand" value="' + esc(n.salaryBand) + '"></label>' +
+    '<label class="field wide"><span>业务痛点与招聘原因</span><textarea data-lc="intakeNotes.bizGoal" rows="2">' + esc(n.bizGoal) + '</textarea></label>' +
+    '<label class="field wide"><span>入职前 90 天交付验收目标</span><textarea data-lc="intakeNotes.first90Days" rows="2">' + esc(n.first90Days) + '</textarea></label>' +
+    '<label class="field wide"><span>硬性门槛（Must-have，每行一条）</span><textarea data-lc="intakeNotes.mustHave" rows="3">' + esc(n.mustHave) + '</textarea></label>' +
+    '<label class="field wide"><span>加分项（Nice-to-have）</span><textarea data-lc="intakeNotes.niceToHave" rows="2">' + esc(n.niceToHave) + '</textarea></label>' +
+    '<label class="field"><span>用人对接人</span><input data-lc="intakeNotes.owner" value="' + esc(n.owner) + '"></label>' +
+    '<label class="field"><span>编制人数（HC）</span><input type="number" min="1" data-lc="intakeNotes.hc" value="' + esc(n.hc) + '"></label>' +
+    '<label class="field wide"><span>薪资带宽与职级口径</span><input data-lc="intakeNotes.salaryBand" value="' + esc(n.salaryBand) + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
     aiRunButton('intake', 'AI 补全需求澄清表') +
@@ -373,6 +423,7 @@ function renderJdStep(ind, role) {
     '<div class="hgap">' +
     aiRunButton('jd', 'AI 定制高转化 JD') +
     command('lc-copy-jd-prompt', '', '复制 AI 整改 Prompt') +
+    (lcState.jdEdited ? command('lc-jd-replace', lcState.channel, '用最新需求重写 JD') : '') +
     command('lc-copy-jd', '', '复制 JD 正文', 'btn primary') +
     '</div></div></section>';
 
@@ -416,14 +467,15 @@ function renderSourcingStep(ind, role) {
 function renderScreenStep(ind, role) {
   const sc = lcState.screen;
   const total = Number(sc.hardScore) + Number(sc.fitScore) + Number(sc.evidenceScore) + Number(sc.riskScore);
-  const verdict = total >= 80 ? ['强烈推荐推进', 'green'] : total >= 65 ? ['建议沟通核实后推进', 'gold'] : ['暂不建议推进', 'red'];
+  const hasResume = !!sc.resumeText.trim();
+  const verdict = hasResume ? [sc.source || '来源待核', 'blue'] : ['等待简历', ''];
   const match = analyzeResumeMatch(sc.resumeText, role);
 
   const batchCount = (sc.batch || []).filter(item => item.total >= 65).length;
   const batchHtml = (sc.batch || []).length > 1
     ? '<div class="batch-list">' +
       '<div class="split-line" style="margin-bottom:8px"><span class="meta">已解析 ' + sc.batch.length + ' 份简历 · 其中 ' + batchCount + ' 份达到推荐阈值（≥65分）</span>' +
-      (batchCount ? command('lc-batch-save-all', '', '一键批量入库合格候选人 (' + batchCount + ')', 'btn sm primary') : '') +
+      (batchCount ? command('lc-batch-save-all', '', '批量建档为待筛选 (' + batchCount + ')', 'btn sm primary') : '') +
       '</div>' +
       sc.batch.map((item, i) =>
       '<div class="batch-row ' + (item.fileName === sc.fileName ? 'active' : '') + '">' +
@@ -444,11 +496,11 @@ function renderScreenStep(ind, role) {
     batchHtml +
     '<div class="form-grid" style="margin-top:10px">' +
     '<label class="field"><span>候选人姓名</span><input data-lc="screen.candidateName" placeholder="上传后自动识别或手动填写" value="' + esc(sc.candidateName) + '"></label>' +
-    '<label class="field"><span>当前初筛结论</span><input disabled value="' + esc(verdict[0] + '（' + total + ' / 100）') + '"></label>' +
+    '<label class="field"><span>当前初筛结论</span><input id="lc-verdict" disabled value="' + esc(verdict[0] + (hasResume ? '（' + total + ' / 100）' : '')) + '"></label>' +
     '<label class="field wide"><span>简历解析正文（也可直接粘贴或手动补充编辑）</span><textarea data-lc="screen.resumeText" rows="7" placeholder="点击上方「选择简历文件」直接上传 PDF / Word(.docx) / TXT / MD，或直接粘贴简历正文，右侧立即计算 JD 核心词命中率与量化证据...">' + esc(sc.resumeText) + '</textarea></label>' +
     '</div>' +
-    '<h3 class="blockgap">四维循证评分卡（总分 100 · 上传时自动预估，可手动微调）</h3>' +
-    '<div class="score-grid" style="margin-top:10px">' +
+    '<h3 class="blockgap">初筛参考 · 规则估算或人工调整，须复核</h3>' +
+    '<div class="score-grid" style="margin-top:10px' + (hasResume ? '' : ';display:none') + '">' +
     '<label class="field"><span>硬性门槛匹配（0–25）：<b>' + sc.hardScore + '</b></span><input type="range" min="0" max="25" data-lc="screen.hardScore" value="' + sc.hardScore + '"></label>' +
     '<label class="field"><span>履历与业务贴合（0–30）：<b>' + sc.fitScore + '</b></span><input type="range" min="0" max="30" data-lc="screen.fitScore" value="' + sc.fitScore + '"></label>' +
     '<label class="field"><span>项目含金量与证据（0–30）：<b>' + sc.evidenceScore + '</b></span><input type="range" min="0" max="30" data-lc="screen.evidenceScore" value="' + sc.evidenceScore + '"></label>' +
@@ -457,12 +509,12 @@ function renderScreenStep(ind, role) {
     '<div class="form-actions">' +
     aiRunButton('screen', 'AI 深度初筛简历') +
     command('lc-copy-screen-prompt', '', '复制 AI 深度初筛 Prompt') +
-    command('lc-save-candidate', '', '一键建档入「候选人跟进」', 'btn primary') +
+    '<span id="lc-screen-save">' + (hasResume ? command('lc-save-candidate', '', '建档为待筛选', 'btn primary') : '请先上传或粘贴简历') + '</span>' +
     '</div>' +
     aiOutputBox('screen', 'AI 深度简历评估与追问建议') +
     '</section>';
 
-  const right = '<aside class="panel"><div class="score-card"><div><div class="meta">综合评估得分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + total + '</div></div>' +
+  const right = '<aside class="panel"><div class="score-card"><div><div class="meta">综合评估得分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + (hasResume ? total : '—') + '</div></div>' +
     '<div class="blockgap"><h3>JD 关键词命中分析</h3>' +
     (sc.resumeText.trim()
       ? '<p class="meta" style="margin-top:4px">命中 ' + match.matched.length + ' / ' + match.kws.length + ' 个核心词（覆盖率 ' + match.ratio + '%）</p>' +
@@ -511,7 +563,7 @@ function renderNotesStep(ind, role) {
     '<label class="field"><span>关联工作台候选人</span><select id="lc-notes-case"><option value="">手动输入/新候选人</option>' + caseOpts + '</select></label>' +
     '<label class="field"><span>面试轮次</span><select data-lc="notes.round">' + ['HR 初面', '业务一面', '业务复试', '终面'].map(r => '<option' + (r === nt.round ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></label>' +
     '<label class="field"><span>候选人姓名</span><input data-lc="notes.candidateName" placeholder="选择上方候选人自动带出" value="' + esc(nt.candidateName) + '"></label>' +
-    '<label class="field"><span>建议推进结论</span><select data-lc="notes.verdict">' + ['一面通过', '复试待反馈', '二面通过', '终面通过', '终面未通过', '已淘汰'].map(v => '<option' + (v === nt.verdict ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+    '<label class="field"><span>建议推进结论</span><select data-lc="notes.verdict">' + ['请选择结论', '一面待反馈', '一面通过', '复试待反馈', '二面通过', '终面通过', '终面未通过', '已淘汰'].map(v => '<option' + (v === nt.verdict ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
     '<label class="field wide"><span>粘贴面试逐字稿 / 飞书妙记摘要 / 面试官零散笔记</span><textarea data-lc="notes.transcript" rows="8" placeholder="例如：候选人介绍了主导重构订单状态机的背景，为了解决并发超时关单问题，个人设计了乐观锁和补偿任务，上线后异常单下降 85%；但目前手头有竞品 Offer，期望薪资略高于中位线...">' + esc(nt.transcript) + '</textarea></label>' +
     '</div>' +
     '<div class="form-actions">' +
@@ -565,7 +617,7 @@ function renderOfferStep() {
     '已完成关键履历背调、竞业限制排查或三方协议/离职证明时间节点确认'
   ];
 
-  const left = '<section class="panel"><div class="panel-head"><h2>⑦ 谈薪总包测算与劳动法合规校验</h2>' + chip('单位：千元 K', 'blue') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head"><h2>⑦ 模拟谈薪与劳动法合规校验</h2>' + chip('示例测算 · 非已核实薪资 · 千元 K', 'gold') + '</div>' +
     '<div class="form-grid">' +
     '<label class="field wide"><span>候选人姓名</span><input data-lc="offer.candidateName" placeholder="例如：陆知遥" value="' + esc(of.candidateName) + '"></label>' +
     '<label class="field"><span>当前月薪（K）</span><input type="number" step="0.5" min="0" data-lc="offer.currMonthly" value="' + esc(of.currMonthly) + '"></label>' +
@@ -617,7 +669,19 @@ function setNested(obj, pathStr, val) {
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
   cur[parts.at(-1)] = val;
+  if (pathStr === 'jdDraft') lcState.jdEdited = true;
+  if (pathStr.startsWith('intakeNotes.')) syncDraftJd();
+  if (pathStr === 'screen.resumeText') rescoreResume();
+  if (/^screen\..+Score$/.test(pathStr)) lcState.screen.source = '手动评分';
   saveLcState();
+}
+
+function rescoreResume() {
+  const sc = lcState.screen;
+  const scores = sc.resumeText.trim() ? estimateScores(sc.resumeText, getRoleTemplate()) : blankFlow.screen;
+  for (const field of ['hardScore', 'fitScore', 'evidenceScore', 'riskScore']) sc[field] = scores[field];
+  sc.source = '规则估算';
+  lcState.aiOutputs.screen = '';
 }
 
 function refreshLifecycleAside() {
@@ -628,12 +692,17 @@ function refreshLifecycleAside() {
   let html = '';
   if (lcState.step === 'jd') html = renderJdStep(ind, role);
   else if (lcState.step === 'screen') html = renderScreenStep(ind, role);
+  else if (lcState.step === 'offer') html = renderOfferStep();
   else if (lcState.step === 'notes') html = renderNotesStep(ind, role);
   else return;
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   const nextAside = tmp.querySelector('.lc-grid > aside');
   if (nextAside) aside.replaceWith(nextAside);
+  for (const selector of ['.score-grid', '#lc-verdict', '#lc-screen-save', '.comp-summary', '.audit-box']) {
+    const next = tmp.querySelector(selector);
+    if (next && !document.activeElement?.closest(selector)) document.querySelector(selector)?.replaceWith(next);
+  }
 }
 
 function lifecycleInput(ev) {
@@ -641,7 +710,8 @@ function lifecycleInput(ev) {
   if (!key) return false;
   setNested(lcState, key, ev.target.value);
   if (ev.target.type === 'range' || ev.target.type === 'number') {
-    render();
+    if (ev.target.type === 'range') ev.target.closest('label').querySelector('b').textContent = ev.target.value;
+    refreshLifecycleAside();
   } else if (['jdDraft', 'screen.resumeText', 'notes.transcript'].includes(key)) {
     refreshLifecycleAside();
   }
@@ -649,13 +719,14 @@ function lifecycleInput(ev) {
 }
 
 function buildCustomRoleTemplate({name, industryId, track, keywords, goal, first90Days, owner, hc}) {
-  const kwList = (keywords || '').split(/[,，、/\s]+/).map(s => s.trim()).filter(Boolean);
+  const kwList = (keywords || '').split(/[,，、/;；\n]+/).map(s => s.trim()).filter(Boolean);
   const kwStr = kwList.length ? kwList.join('、') : '岗位核心专业能力';
   const boolTerms = kwList.length ? kwList.slice(0, 5).join(' OR ') : name;
   return {
     id: 'custom-role-' + crypto.randomUUID(),
     industryId,
     isCustom: true,
+    keywords: kwList,
     name,
     track,
     intake: {
@@ -721,9 +792,9 @@ function openNewRoleTemplateDialog() {
     '<form id="lc-new-role-form" class="blockgap"><div class="form-grid">' +
     '<label class="field"><span>岗位名称 *</span><input name="name" required maxlength="40" placeholder="例如：高级前端工程师 / 海外社媒运营"></label>' +
     '<label class="field"><span>所属行业</span><select name="industryId">' + industries.map(i => '<option value="' + esc(i.id) + '"' + (i.id === ind.id ? ' selected' : '') + '>' + esc(i.name) + '</option>').join('') + '</select></label>' +
-    '<label class="field"><span>招聘类型</span><select name="track"><option>校社招均可</option><option>校招</option><option>社招</option></select></label>' +
+    '<label class="field"><span>招聘类型</span><select name="track">' + ['校社招均可', '校招', '社招'].map(t => '<option' + (lcState.track === t ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
     '<label class="field"><span>用人对接人</span><input name="owner" placeholder="例如：业务负责人"></label>' +
-    '<label class="field wide"><span>核心技能 / 业务关键词（逗号或空格分隔，用于 JD 与简历匹配）</span><input name="keywords" placeholder="例如：React, TypeScript, 性能优化, 工程化"></label>' +
+    '<label class="field wide"><span>核心技能 / 业务关键词（逗号分隔，保留词组中的空格，用于 JD 与简历匹配）</span><input name="keywords" placeholder="例如：React, TypeScript, 性能优化, 工程化"></label>' +
     '<label class="field wide"><span>业务痛点 / 招聘目标（可选）</span><textarea name="goal" rows="2" placeholder="例如：支撑新产品前端架构搭建与首屏性能优化"></textarea></label>' +
     '<label class="field"><span>计划编制人数（HC）</span><input name="hc" type="number" min="1" value="1"></label>' +
     '<label class="field" style="justify-content:flex-end"><span class="hgap" style="font-weight:500;cursor:pointer"><input type="checkbox" name="syncToRoles" checked style="width:16px;height:16px;accent-color:var(--accent)">同时添加到「岗位需求」台账</span></label>' +
@@ -751,7 +822,7 @@ function openNewRoleTemplateDialog() {
       if (syncToRoles) {
         draft.roles.push({
           id: 'role-' + crypto.randomUUID(),
-          title: tpl.name,
+          title: tpl.name, templateId: tpl.id,
           track: tpl.track,
           scope: '部门需求',
           status: '寻访中',
@@ -793,11 +864,15 @@ function lifecycleChange(ev) {
   }
   if (ev.target.id === 'lc-track') {
     lcState.track = ev.target.value;
-    lcState.jdDraft = buildJdDraft(getIndustry(), getRoleTemplate(), lcState.channel, lcState.track);
+    syncDraftJd();
     render();
     return true;
   }
   if (ev.target.id === 'lc-notes-case') {
+    if (lcState.notes.caseId !== ev.target.value) {
+      lcState.notes = structuredClone(blankFlow.notes);
+      lcState.aiOutputs.notes = '';
+    }
     lcState.notes.caseId = ev.target.value;
     const c = ds.cases.find(x => x.id === ev.target.value);
     if (c) lcState.notes.candidateName = c.name;
@@ -810,13 +885,16 @@ function lifecycleChange(ev) {
     if (group === 'intake') lcState.intakeChecked[idx] = ev.target.checked;
     else if (group === 'interview') lcState.interviewPicked[idx] = ev.target.checked;
     else if (group === 'offer') lcState.offer.checked[idx] = ev.target.checked;
+    saveLcState();
     return true;
   }
   const key = ev.target?.dataset?.lc;
   if (key) {
-    setNested(lcState, key, ev.target.value);
-    if (ev.target.tagName === 'SELECT') render();
-    else if (['jdDraft', 'screen.resumeText', 'notes.transcript'].includes(key)) refreshLifecycleAside();
+    // Text controls already save on input. Redrawing on blur can swallow the next click.
+    if (ev.target.tagName === 'SELECT') {
+      setNested(lcState, key, ev.target.value);
+      render();
+    }
     return true;
   }
   return false;
@@ -848,8 +926,17 @@ function lifecycleEvent(cmd, id) {
       });
       return true;
     }
+    case 'lc-clear-person':
+      openDialog('清除候选人草稿', '<p>仅清除流程中的简历、面试纪要、补充问题与谈薪测算，台账不变。</p>' + command('lc-clear-confirm', '', '确认清除', 'btn danger'));
+      return true;
+    case 'lc-clear-confirm':
+      for (const key of ['screen', 'notes', 'offer', 'aiOutputs', 'customQuestion']) lcState[key] = structuredClone(blankFlow[key]);
+      for (const draft of Object.values(lcState.roleDrafts)) draft.customQuestion = '';
+      closeDialog();
+      render();
+      return true;
     case 'lc-reload-tpl':
-      loadTemplateIntoState(ind.id, role.id);
+      loadTemplateIntoState(ind.id, role.id, true);
       render();
       notify('已重置为「' + role.name + '」默认模板');
       return true;
@@ -861,7 +948,9 @@ function lifecycleEvent(cmd, id) {
       document.querySelector('#resume-upload')?.click();
       return true;
     case 'lc-resume-clear':
-      lcState.screen = {candidateName: '', fileName: '', parseNote: '', resumeText: '', hardScore: 20, fitScore: 24, evidenceScore: 22, riskScore: 12, batch: []};
+      lcState.screen = structuredClone(blankFlow.screen);
+      lcState.aiOutputs.screen = '';
+      saveLcState();
       render();
       return true;
     case 'lc-batch-pick': {
@@ -872,7 +961,7 @@ function lifecycleEvent(cmd, id) {
           fileName: picked.fileName,
           parseNote: picked.parseNote,
           resumeText: picked.resumeText,
-          hardScore: picked.hardScore,
+          source: '规则估算', hardScore: picked.hardScore,
           fitScore: picked.fitScore,
           evidenceScore: picked.evidenceScore,
           riskScore: picked.riskScore
@@ -905,16 +994,16 @@ function lifecycleEvent(cmd, id) {
             name,
             track: lcState.track,
             role: roleName,
-            stage: '简历筛选通过',
-            next: '约一面',
+            stage: '待筛选',
+            next: '人工核对简历与岗位要求',
             due: futureDay(2),
             asOf: day(),
-            notes: `批量初筛 ${item.total} 分（关键词命中 ${item.ratio}%）；来源文件：${item.fileName}`,
+            notes: `批量规则估算（待复核） ${item.total} 分（关键词命中 ${item.ratio}%）；来源文件：${item.fileName}`,
             localUpdatedAt: new Date().toISOString(),
             localEvidence: '批量简历初筛自动入库'
           });
         }
-      }, `批量初筛入库 ${added} 位候选人` + (skipped ? `（跳过重复 ${skipped} 位）` : '')).then(() => {
+      }, () => `批量初筛入库 ${added} 位候选人` + (skipped ? `（跳过重复 ${skipped} 位）` : '')).then(() => {
         notify(`已批量入库 ${added} 位候选人` + (skipped ? `，跳过 ${skipped} 位重复` : ''));
       });
       return true;
@@ -924,9 +1013,22 @@ function lifecycleEvent(cmd, id) {
       saveLcState();
       render();
       return true;
+    case 'lc-jd-replace':
+      openDialog('用最新需求重写 JD', '<p>重新生成将用已保存的需求替换当前正文。</p>' +
+        command('close', '', '保留正文') + command('lc-rebuild-jd', id, '重新生成', 'btn primary'));
+      return true;
+    case 'lc-rebuild-jd':
+      lcState.jdEdited = false;
+      closeDialog();
+      // fall through
     case 'lc-jd-channel':
+      if (lcState.jdEdited && id !== lcState.channel) {
+        openDialog('切换 JD 渠道', '<p>当前 JD 有手动修改。重新生成将用已保存的需求替换当前正文。</p>' +
+          command('close', '', '保留正文') + command('lc-rebuild-jd', id, '重新生成', 'btn primary'));
+        return true;
+      }
       lcState.channel = id;
-      lcState.jdDraft = buildJdDraft(ind, role, id, lcState.track);
+      syncDraftJd();
       saveLcState();
       render();
       return true;
@@ -951,9 +1053,13 @@ function lifecycleEvent(cmd, id) {
     }
     case 'lc-create-role': {
       const n = lcState.intakeNotes;
+      if (!Number.isSafeInteger(Number(n.hc)) || Number(n.hc) < 1) { notify('请填写有效编制人数'); return true; }
+      const title = role.isCustom ? role.name : role.name + '（' + ind.shortName + '）';
+      const existing = ds.roles.find(r => r.track === lcState.track && r.scope === '部门需求' &&
+        (r.templateId === role.id || r.title === title));
       const newRole = {
         id: 'role-' + crypto.randomUUID(),
-        title: role.name + '（' + ind.shortName + '）',
+        title, templateId: role.id,
         track: lcState.track,
         scope: '部门需求',
         status: '寻访中',
@@ -962,17 +1068,17 @@ function lifecycleEvent(cmd, id) {
         hc: Number(n.hc) || 1,
         priority: 'P1 · 需求已对齐',
         focus: n.mustHave.replace(/\n+/g, '；'),
-        notes: '首 90 天交付：' + n.first90Days + '｜薪资带宽：' + n.salaryBand,
+        notes: '业务背景：' + n.bizGoal + '｜首 90 天交付：' + n.first90Days + '｜加分项：' + n.niceToHave + '｜薪资带宽：' + n.salaryBand,
         sources: [],
         localUpdatedAt: new Date().toISOString(),
         localEvidence: '通过全流程招聘引擎 ① 需求发掘一键建岗'
       };
       void saveChange(draft => {
-        if (recordDuplicate('role', draft.roles, newRole)) {
-          newRole.title = newRole.title + ' ' + day().slice(5);
-        }
-        draft.roles.push(newRole);
-      }, '需求发掘建岗 · ' + newRole.title, 'role', newRole.id).then(ok => {
+        if (existing) {
+          const row = draft.roles.find(r => r.id === existing.id);
+          for (const k of ['templateId', 'owner', 'hc', 'focus', 'notes', 'asOf', 'localUpdatedAt']) row[k] = newRole[k];
+        } else draft.roles.push(newRole);
+      }, (existing ? '更新需求 · ' : '需求发掘建岗 · ') + title, 'role', existing?.id || newRole.id).then(ok => {
         if (ok) notify('已写入「岗位需求」，可前往查看');
       });
       return true;
@@ -1002,6 +1108,7 @@ function lifecycleEvent(cmd, id) {
     case 'lc-save-candidate': {
       const sc = lcState.screen;
       const name = sc.candidateName.trim();
+      if (!sc.resumeText.trim()) { notify('请先上传或粘贴简历'); return true; }
       if (!name) { notify('请先填写候选人姓名'); return true; }
       const total = Number(sc.hardScore) + Number(sc.fitScore) + Number(sc.evidenceScore) + Number(sc.riskScore);
       const track = lcState.track === '校社招均可' ? '社招' : lcState.track;
@@ -1011,11 +1118,11 @@ function lifecycleEvent(cmd, id) {
         name,
         track,
         role: role.name,
-        stage: total >= 80 ? '邀约中' : total >= 65 ? '待筛选' : '已淘汰',
+        stage: '待筛选',
         asOf: day(),
-        due: total >= 65 ? reportShift(day(), 2) : '',
-        next: total >= 80 ? '发送高契合邀约并安排一面' : total >= 65 ? '电话初筛核实缺失关键词：' + match.missing.slice(0, 3).join('/') : '初筛未达门槛，归档人才库',
-        notes: '四维初筛总分 ' + total + '/100（门槛' + sc.hardScore + '/贴合' + sc.fitScore + '/证据' + sc.evidenceScore + '/风险' + sc.riskScore + '）。关键词命中率 ' + match.ratio + '%。',
+        due: reportShift(day(), 2),
+        next: '人工核对简历与岗位要求',
+        notes: (sc.source || '来源待核') + '，仅供参考 ' + total + '/100（门槛' + sc.hardScore + '/贴合' + sc.fitScore + '/证据' + sc.evidenceScore + '/风险' + sc.riskScore + '）。关键词命中率 ' + match.ratio + '%。',
         sources: [],
         localUpdatedAt: new Date().toISOString(),
         localEvidence: '通过全流程招聘引擎 ④ 简历筛选评分入库'
@@ -1071,6 +1178,10 @@ function lifecycleEvent(cmd, id) {
       if (!nt.caseId) { notify('请先在上方下拉框选择要更新的候选人'); return true; }
       const target = ds.cases.find(c => c.id === nt.caseId);
       if (!target) { notify('未找到对应候选人'); return true; }
+      if (nt.candidateName.trim() !== target.name || !nt.transcript.trim() || nt.verdict === '请选择结论') {
+        notify('请核对候选人姓名、填写纪要并明确选择面试结论');
+        return true;
+      }
       const a = analyzeTranscript(nt.transcript);
       const summaryLine = '[' + nt.round + ' · ' + day() + '] 结论：' + nt.verdict + '｜STAR ' + a.starCount + '/4' + (a.risks.length ? '｜风险：' + a.risks.join('/') : '') + (nt.transcript.trim() ? '｜摘要：' + nt.transcript.trim().slice(0, 120) : '');
       void saveChange(draft => {
@@ -1116,10 +1227,16 @@ function lifecycleEvent(cmd, id) {
     case 'lc-copy-ai-output':
       void copyText(lcState.aiOutputs?.[id] || '', 'AI 生成结果已复制');
       return true;
+    case 'lc-copy-offline':
+      void copyText(document.querySelector('#dialog textarea').value, '已复制离线提示词');
+      return true;
     case 'lc-ai-run':
       if (!isAiReady()) {
-        notify('请先花 1 分钟配置 AI Key（或查看零成本网页版 AI 教程）');
-        openAiSetupDialog('api');
+        const task = {intake: '列出需要向用人方确认的问题', jd: '起草 JD 并标明待核项', sourcing: '设计寻访关键词和沟通话术',
+          screen: '逐项列出简历证据与待核项', interview: '设计结构化面试问题', notes: '按 STAR 梳理面试记录', offer: '列出谈薪前待核实的事项'}[id];
+        const prompt = '请针对' + role.name + '（' + lcState.track + '）' + task + '。只引用提供的材料，缺失信息请标注待核。\n岗位要求：' + lcState.intakeNotes.mustHave + '\n脱敏材料：[在此补充]';
+        openDialog('离线提示词', '<p>未配置 AI，未发送任何数据。复制后请仅补充脱敏材料。</p><textarea rows="8" style="width:100%" readonly>' +
+          esc(prompt) + '</textarea><div class="form-actions">' + command('ai-setup', 'api', '配置 AI') + command('lc-copy-offline', '', '复制提示词', 'btn primary') + '</div>');
         return true;
       }
       void runLifecycleAiStep(id, ind, role);
@@ -1137,7 +1254,7 @@ async function runLifecycleAiStep(stepId, ind, role) {
     notify('请先粘贴面试逐字稿或面试官笔记，再让 AI 提炼');
     return;
   }
-  const company = currentWorkspace().orgName || '本公司';
+  const company = currentWorkspace().org || '本公司';
   const sys = `你是服务于「${company}」（${ind.name}）的资深招聘专家/HRBP，正在推进岗位「${role.name}」（${lcState.track}）。输出要求：中文、专业、务实、可直接落地执行，严禁出现性别/年龄/院校等就业歧视表述。`;
   const n = lcState.intakeNotes;
   const sc = lcState.screen;
@@ -1156,10 +1273,12 @@ async function runLifecycleAiStep(stepId, ind, role) {
         if (obj.first90Days) n.first90Days = String(obj.first90Days);
         if (obj.mustHave) n.mustHave = String(obj.mustHave);
         if (obj.niceToHave) n.niceToHave = String(obj.niceToHave);
+        syncDraftJd();
         saveLcState();
         notify('AI 已自动补全「需求发掘」澄清表');
       } else {
         n.bizGoal = raw.slice(0, 600);
+        syncDraftJd();
         saveLcState();
         notify('AI 已生成需求建议并填入业务痛点栏');
       }
@@ -1168,6 +1287,7 @@ async function runLifecycleAiStep(stepId, ind, role) {
       const prompt = `请为「${company}」的「${role.name}」（${lcState.track}）撰写一份「${ch}」的岗位 JD。\n参考信息：业务背景=${n.bizGoal}；90天目标=${n.first90Days}；硬性门槛=${n.mustHave}；加分项=${n.niceToHave}；薪资带宽=${n.salaryBand}。\n要求：只输出可直接发布的 JD 正文，不要客套话。`;
       const raw = await callAiChat(sys, prompt);
       lcState.jdDraft = raw;
+      lcState.jdEdited = true;
       saveLcState();
       notify('AI 已生成定制 JD 并完成合规自查');
     } else if (stepId === 'sourcing') {
@@ -1180,6 +1300,7 @@ async function runLifecycleAiStep(stepId, ind, role) {
       const raw = await callAiChat(sys, prompt);
       const scores = parseAiJson(raw);
       if (scores) {
+        sc.source = 'AI 建议';
         if (scores.hardScore != null) sc.hardScore = Math.max(0, Math.min(25, Number(scores.hardScore) || 0));
         if (scores.fitScore != null) sc.fitScore = Math.max(0, Math.min(30, Number(scores.fitScore) || 0));
         if (scores.evidenceScore != null) sc.evidenceScore = Math.max(0, Math.min(30, Number(scores.evidenceScore) || 0));
@@ -1508,7 +1629,7 @@ async function handleResumeFiles(fileList) {
     fileName: top.fileName,
     parseNote: results.length > 1 ? '已批量解析 ' + results.length + ' 份简历并按匹配分排序，当前展示第 1 名。' : top.parseNote,
     resumeText: top.resumeText,
-    hardScore: top.hardScore,
+    source: '规则估算', hardScore: top.hardScore,
     fitScore: top.fitScore,
     evidenceScore: top.evidenceScore,
     riskScore: top.riskScore,

@@ -20,8 +20,27 @@ function packOf(industryId) {
   };
 }
 
+function migrateWorkspace(state) {
+  if (state.personal == null && state.customWorkspace?.org) startPersonal(state);
+  return state;
+}
+
 function activePack(state = ds) {
-  return packOf(state?.activeIndustry || 'tech-ai');
+  const pack = packOf(state?.activeIndustry || 'tech-ai');
+  if (!state?.personal) return pack;
+  const ws = pack.workspace;
+  return {
+    workspace: {...ws, highlights: [], pinnedActions: [], subtitle: '', period: {
+      title: '周期入职目标', start: ws.period.start, end: ws.period.end, label: ws.period.label
+    }},
+    asOf: businessDay(state), sources: [], cases: [], actions: [], roles: [], stats: [],
+    scope: '只显示本工作台保留、录入和导入的记录。',
+    business: state.roles.filter(r => r.focus || r.notes).map(r => ({
+      id: r.id, title: r.title, roles: [r.track || '招聘'], context: r.notes || r.focus,
+      focus: r.focus || '与用人方核对交付标准及必要条件',
+      question: '请结合一个与「' + (r.focus || r.title) + '」相关的项目，说明个人职责、关键取舍和可核实的交付结果。', sources: []
+    }))
+  };
 }
 
 function currentWorkspace(state = ds) {
@@ -47,6 +66,8 @@ const emptyState = (industryId = 'tech-ai') => {
   const pack = packOf(industryId);
   return {
     version: 1,
+    personal: false,
+    cleanSlate: false,
     activeIndustry: industryId,
     customWorkspace: {},
     customTemplates: [],
@@ -297,8 +318,11 @@ function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function day() {
-  const ws = currentWorkspace();
+function day() { return businessDay(ds); }
+
+function businessDay(state) {
+  if (state.customWorkspace?.businessDate) return state.customWorkspace.businessDate;
+  const ws = packOf(state.activeIndustry).workspace;
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: ws.timeZone || 'Asia/Shanghai',
     year: 'numeric',
@@ -336,6 +360,7 @@ function validState(v) {
     if (ids.size !== v[key].length) return false;
     if (!v.cleanSlate && pack[key].some(r => !ids.has(r.id))) return false;
   }
+  if (v.personal && v.roles.some(r => r.key && (!Number.isSafeInteger(r.target) || r.target < 0 || r.target > 9999))) return false;
   if (!v.cleanSlate) {
     for (const role of pack.roles.filter(r => r.key)) {
       const row = v.roles.find(r => r.id === role.id);
@@ -343,7 +368,7 @@ function validState(v) {
     }
   }
   for (const [key, r] of Object.entries(v.checks)) {
-    if (!pack.roles.some(role => role.key === key) || !plain(r) || typeof r.evidence !== 'string' ||
+    if (!(v.personal ? v.roles : pack.roles).some(role => role.key === key) || !plain(r) || typeof r.evidence !== 'string' ||
       !/^\d{4}-\d{2}-\d{2}$/.test(r.asOf) ||
       ['hired', 'issued', 'signed'].some(k => r[k] !== null && (!Number.isSafeInteger(r[k]) || r[k] < 0))) return false;
   }
@@ -355,7 +380,7 @@ try {
   if (saved) {
     const decoded = JSON.parse(saved);
     if (!validState(decoded)) throw Error();
-    ds = decoded;
+    ds = migrateWorkspace(decoded);
   }
 } catch {
   storageError = '浏览器中的工作台数据暂时无法读取。可在「资料与备份」恢复备份或重置为示例数据。';
@@ -411,7 +436,7 @@ async function saveChange(mutator, summary, type, id) {
       }
       let latest = ds;
       if (raw && !storageError) {
-        latest = JSON.parse(raw);
+        latest = migrateWorkspace(JSON.parse(raw));
         if (!validState(latest)) throw Error('无法读取当前版本，请先恢复备份或重置。');
       }
       if (latest.revision !== expected && !['reset', 'switch-industry'].includes(type)) {
@@ -423,7 +448,10 @@ async function saveChange(mutator, summary, type, id) {
       }
       const draft = structuredClone(latest);
       const before = rowState(latest, type, id);
-      mutator(draft);
+      if (type === 'restore') for (const key of Object.keys(draft)) delete draft[key];
+      if (mutator(draft) === false) return false;
+      if (type === 'restore') migrateWorkspace(draft);
+      if (typeof summary === 'function') summary = summary();
       const after = rowState(draft, type, id);
       const at = new Date().toISOString();
       if (!['reset', 'switch-industry'].includes(type)) {
@@ -458,7 +486,7 @@ window.addEventListener('storage', e => {
   try {
     const incoming = JSON.parse(e.newValue);
     if (validState(incoming)) {
-      ds = incoming;
+      ds = migrateWorkspace(incoming);
       syncChrome();
       render();
       if (dialog.open) notify('另一页面已更新数据。');
@@ -578,11 +606,14 @@ function normalizeHrisStage(rawStage) {
   const s = String(rawStage || '').trim();
   if (!s) return '待筛选';
   const rules = [
+    [/已退出|放弃|爽约/, '已退出'],
+    [/终面未通过|HR面未通过|Offer\s*拒绝|拒签/i, '终面未通过'],
+    [/未通过|不通过|淘汰|不匹配/, '已淘汰'],
+    [/待复试|待二面|复试待安排/, '一面通过'],
     [/已入职|报到成功|已转正/, '已入职'],
     [/Offer\s*已签|已接受\s*Offer|待入职|拟入职/i, 'Offer 已签回'],
     [/Offer\s*已发|已发\s*Offer|待确认\s*Offer|Offer\s*沟通/i, 'Offer 已发'],
     [/录用审批|审批中|定薪审批|谈薪/, '录用审批中'],
-    [/终面未通过|HR面未通过|Offer\s*拒绝|拒签/i, '终面未通过'],
     [/终面通过|HR面通过/, '终面通过'],
     [/终面待反馈|待终面反馈/, '终面待反馈'],
     [/待终面|终面已排期|安排终面/, '待终面'],
@@ -593,8 +624,6 @@ function normalizeHrisStage(rawStage) {
     [/一面待反馈|初试待反馈/, '一面待反馈'],
     [/一面|初试|待面试|已约面/, '待一面'],
     [/邀约|沟通中|待联系|已联系/, '邀约中'],
-    [/已淘汰|未通过|不匹配|淘汰|筛选淘汰/, '已淘汰'],
-    [/已退出|放弃|候选人放弃|爽约/, '已退出'],
     [/暂缓|挂起|人才库/, '暂缓'],
     [/初筛|用人部门筛选|简历筛选|待筛选|新简历/, '待筛选']
   ];
@@ -623,7 +652,10 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
     const hdrRaw = rows[0];
     const hdr = hdrRaw.map(h => h.toLocaleLowerCase());
     const sourceType = detectHrisSource(hdrRaw);
-    const col = (...names) => hdr.findIndex(h => names.some(n => h.includes(n)));
+    const col = (...names) => {
+      for (const n of names) if (hdr.includes(n)) return hdr.indexOf(n);
+      return hdr.findIndex(h => names.some(n => h.includes(n)));
+    };
     const idx = {
       name: col('候选人姓名', '牛人姓名', '姓名', 'name'),
       track: col('招聘类型', '类型', 'track'),
@@ -644,7 +676,10 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
     const norm = s => String(s ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
     const parseIso = v => {
       const m = String(v || '').match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-      return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : '';
+      if (!m) return '';
+      const iso = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+      if (!Number.isFinite(Date.parse(iso)) || new Date(iso).toISOString().slice(0, 10) !== iso) throw Error('无效日期 ' + iso);
+      return iso;
     };
     let added = 0, updated = 0, skipped = 0;
     const ok = await saveChange(draft => {
@@ -654,46 +689,47 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
         if (!name || !role) { skipped++; continue; }
         const trackRaw = idx.track >= 0 ? (r[idx.track] || '').trim() : '';
         const channelVal = idx.channel >= 0 ? (r[idx.channel] || '').trim() : '';
-        const track = /校/.test(trackRaw + channelVal) ? '校招' : '社招';
+        const matches = draft.cases.filter(c => norm(c.name) === norm(name) && norm(c.role) === norm(role));
+        const typeHint = trackRaw || channelVal;
+        const track = /校/.test(typeHint) ? '校招' : /社招/.test(typeHint) ? '社招' :
+          matches.length > 1 ? '' : matches[0]?.track || '社招';
+        if (!track) { skipped++; continue; }
         const rawStage = idx.stage >= 0 ? (r[idx.stage] || '').trim() : '';
         const stage = normalizeHrisStage(rawStage);
         const phone = idx.phone >= 0 ? (r[idx.phone] || '').trim() : '';
         const expectedSalary = idx.expectedSalary >= 0 ? (r[idx.expectedSalary] || '').trim() : '';
         const interviewer = idx.interviewer >= 0 ? (r[idx.interviewer] || '').trim() : '';
-        const asOf = parseIso(idx.asOf >= 0 ? r[idx.asOf] : '') || day();
+        const asOf = parseIso(idx.asOf >= 0 ? r[idx.asOf] : '');
         const due = parseIso(idx.due >= 0 ? r[idx.due] : '');
         const next = idx.next >= 0 ? (r[idx.next] || '').trim() : '';
         const notes = [rawStage && rawStage !== stage ? '原系统阶段：' + rawStage : '', idx.notes >= 0 ? (r[idx.notes] || '').trim() : ''].filter(Boolean).join('｜');
-        const existing = draft.cases.find(c => norm(c.name) === norm(name) && norm(c.role) === norm(role));
+        const existing = matches.find(c => c.track === track);
+        if (existing && asOf && asOf < existing.asOf) { skipped++; continue; }
+        const before = existing ? structuredClone(existing) : null;
+        const row = existing || {id: 'case-' + crypto.randomUUID(), name, track, role, stage, asOf, sources: []};
         if (existing) {
-          if (asOf >= (existing.asOf || '')) {
-            existing.stage = stage;
-            existing.asOf = asOf;
-            if (phone) existing.phone = phone;
-            if (channelVal) existing.channel = channelVal;
-            if (expectedSalary) existing.expectedSalary = expectedSalary;
-            if (interviewer) existing.interviewer = interviewer;
-            if (due) existing.due = due;
-            if (next) existing.next = next;
-            if (notes) existing.notes = [existing.notes, notes].filter(Boolean).join('\n');
-            existing.localUpdatedAt = new Date().toISOString();
-            existing.localEvidence = hrisSourceLabels[sourceType] + ' 批量导入去重更新（' + file.name + '）';
-            updated++;
-          } else {
-            skipped++;
-          }
-        } else {
-          draft.cases.push({
-            id: 'case-' + crypto.randomUUID(),
-            name, track, role, stage, phone, channel: channelVal, expectedSalary, interviewer, asOf, due, next, notes,
-            sources: [],
-            localUpdatedAt: new Date().toISOString(),
-            localEvidence: hrisSourceLabels[sourceType] + ' 批量导入新增（' + file.name + '）'
-          });
-          added++;
+          if (asOf) row.asOf = asOf;
+          if (rawStage && (asOf || !row.stage)) row.stage = stage;
         }
+        for (const [field, value] of Object.entries({phone, channel: channelVal, expectedSalary, interviewer, due, next})) {
+          if (value && (asOf || !row[field])) row[field] = value;
+        }
+        const lines = new Set((row.notes || '').split('\n').filter(Boolean));
+        for (const line of notes.split('\n')) if (line) lines.add(line);
+        if (lines.size) row.notes = [...lines].join('\n');
+        if (existing && JSON.stringify(before) === JSON.stringify(row)) { skipped++; continue; }
+        row.localUpdatedAt = new Date().toISOString();
+        row.localEvidence = hrisSourceLabels[sourceType] + ' 批量导入（' + file.name + '）';
+        if (existing) updated++;
+        else { draft.cases.push(row); added++; }
+        draft.history.push({type: 'case', id: row.id, date: row.asOf || '', at: row.localUpdatedAt,
+          summary: '导入候选人 · ' + name, before, after: structuredClone(row)});
       }
-    }, hrisSourceLabels[sourceType] + ' 导入（新增 ' + added + ' / 去重更新 ' + updated + '）', 'import', 'csv');
+      if (!added && !updated) {
+        notify('没有可更新的进展，跳过 ' + skipped + ' 行。请核对招聘类型和进展日期。');
+        return false;
+      }
+    }, () => hrisSourceLabels[sourceType] + ' 导入（新增 ' + added + ' / 去重更新 ' + updated + '）', 'import', 'csv');
     if (ok) notify('已识别【' + hrisSourceLabels[sourceType] + '】：新增 ' + added + ' 人，去重更新 ' + updated + ' 人' + (skipped ? '，跳过 ' + skipped + ' 行' : ''));
   } catch (err) {
     notify('导入失败：' + (err.message || '请检查 CSV 格式（建议先下载模板）'));
@@ -709,7 +745,7 @@ document.querySelector('#upload').addEventListener('change', async e => {
     if (file.size > 12e6) throw Error();
     const backup = JSON.parse(await file.text());
     if (backup.format !== STORE || !validState(backup.state)) throw Error();
-    pendingBackup = backup.state;
+    pendingBackup = migrateWorkspace(backup.state);
     openDialog(
       '恢复本地备份',
       '<p>备份中有 ' + pendingBackup.cases.length + ' 条候选人记录、' + pendingBackup.actions.length + ' 件跟进事项和 ' + pendingBackup.history.length + ' 条变更。恢复前会自动下载当前工作台的备份。</p>' +
@@ -720,18 +756,46 @@ document.querySelector('#upload').addEventListener('change', async e => {
   }
 });
 
+function startPersonal(state) {
+  if (state.personal) return;
+  const demo = packOf(state.activeIndustry);
+  for (const group of ['roles', 'cases', 'actions']) {
+    state[group] = state[group].filter(row => {
+      const original = demo[group].find(r => r.id === row.id);
+      return !original || JSON.stringify(row) !== JSON.stringify(original) ||
+        (row.key && state.history.some(h => h.type === 'check' && h.id === row.key));
+    });
+  }
+  for (const key of Object.keys(state.checks)) {
+    if (!state.roles.some(r => r.key === key) ||
+        JSON.stringify(state.checks[key]) === JSON.stringify(demo.initialChecks?.[key])) delete state.checks[key];
+  }
+  state.personal = true;
+  state.cleanSlate = true;
+}
+
 function openWorkspaceSettings() {
   const ws = currentWorkspace();
+  const options = packOf(ds.activeIndustry).roles.filter(r => r.key);
+  const fields = options.map((preset, i) => {
+    const current = ds.personal && ds.roles.find(r => r.key === preset.key);
+    return '<label class="field"><span>' + esc(preset.track) + ' · 岗位名称</span><input name="title' + i +
+      '" maxlength="50" value="' + esc(current?.title || preset.shortLabel || preset.title) + '"></label>' +
+      '<label class="field"><span>目标人数</span><input type="number" min="0" max="9999" name="target' + i +
+      '" placeholder="留空不添加" value="' + esc(current?.target ?? '') + '"></label>';
+  }).join('');
   openDialog(
-    '自定义工作台设置（免代码）',
-    '<p class="muted compact">修改后立即生效并保存在当前浏览器，适用于任何真实团队直接拿单文件 HTML 上手办公。</p>' +
+    '我的工作台与入职目标',
+    '<p class="muted compact">保存后进入个人模式，移除未改动的示例，保留已编辑、新增及导入的记录。目标与实绩分别核对。</p>' +
     '<form id="ws-settings-form" class="blockgap"><div class="form-grid">' +
     '<label class="field"><span>公司 / 团队名称</span><input name="org" required maxlength="30" value="' + esc(ws.org || '') + '"></label>' +
     '<label class="field"><span>你的姓名 / 昵称</span><input name="ownerName" required maxlength="20" value="' + esc(ws.ownerName || '') + '"></label>' +
     '<label class="field"><span>角色头衔</span><input name="ownerRole" maxlength="24" value="' + esc(ws.ownerRole || '招聘 BP') + '"></label>' +
-    '<label class="field"><span>工作台副标题</span><input name="subtitle" maxlength="60" value="' + esc(ws.subtitle || '') + '"></label>' +
+    '<label class="field"><span>工作台副标题</span><input name="subtitle" maxlength="60" value="' + esc(ds.personal || ws.subtitle !== packOf(ds.activeIndustry).workspace.subtitle ? ws.subtitle : '') + '"></label>' +
     '<label class="field"><span>招聘周期开始日</span><input name="periodStart" type="date" required value="' + esc(ws.period?.start || '2026-11-01') + '"></label>' +
     '<label class="field"><span>招聘周期结束日</span><input name="periodEnd" type="date" required value="' + esc(ws.period?.end || '2026-12-31') + '"></label>' +
+    '<label class="field wide"><span>业务核对日 · 用于跟进提醒和周报，清空后跟随上海日期</span><input name="businessDate" type="date" value="' + esc(ds.customWorkspace?.businessDate || '') + '"></label>' +
+    fields +
     '</div><div class="form-actions"><button type="button" class="btn" data-cmd="close">取消</button><button type="submit" class="btn primary">保存工作台设置</button></div></form>'
   );
   const form = document.querySelector('#ws-settings-form');
@@ -746,11 +810,26 @@ function openWorkspaceSettings() {
       ownerName: String(fd.get('ownerName') || '').trim(),
       ownerRole: String(fd.get('ownerRole') || '').trim(),
       subtitle: String(fd.get('subtitle') || '').trim(),
+      businessDate: String(fd.get('businessDate') || ''),
       periodStart: start,
       periodEnd: end
     };
     reportWeek = '';
-    await saveChange(draft => { draft.customWorkspace = next; }, '更新工作台品牌与招聘周期设置', 'settings', 'workspace');
+    await saveChange(draft => {
+      startPersonal(draft);
+      draft.customWorkspace = next;
+      options.forEach((preset, i) => {
+        const target = fd.get('target' + i);
+        const current = draft.roles.find(r => r.key === preset.key);
+        if (current) current.owner = next.ownerName;
+        if (target === '') return;
+        const title = String(fd.get('title' + i)).trim() || preset.title;
+        const row = current || {id: 'role-' + crypto.randomUUID(), key: preset.key, track: preset.track,
+          status: '需求待核对', scope: preset.scope, sources: [], asOf: businessDay(draft)};
+        Object.assign(row, {owner: next.ownerName, title, shortLabel: title, target: Number(target)});
+        if (!current) draft.roles.push(row);
+      });
+    }, '更新工作台品牌与招聘周期设置', 'settings', 'workspace');
   });
 }
 
@@ -789,7 +868,7 @@ function goals() {
   const pack = activePack();
   const order = Array.isArray(pack.workspace?.goalOrder) ? pack.workspace.goalOrder : [];
   return ds.roles
-    .filter(x => x.key && pack.roles.some(s => s.id === x.id && s.key === x.key))
+    .filter(x => x.key && (ds.personal || pack.roles.some(s => s.id === x.id && s.key === x.key)))
     .sort((a, b) => {
       const ia = order.indexOf(a.key);
       const ib = order.indexOf(b.key);
@@ -905,10 +984,11 @@ function homeView() {
   const sla = slaSummary();
   const fn = funnelSnapshot();
 
-  const hero = '<section class="hero" aria-label="周期入职目标"><div class="hero-left">' +
+  const hero = !g.length ? '<section class="panel split-line"><h2>尚未设置周期入职目标</h2>' +
+    command('workspace-settings', '', '设置岗位与目标人数', 'btn primary') + '</section>' : '<section class="hero" aria-label="周期入职目标"><div class="hero-left">' +
     '<div class="hero-top">' + esc(ws.period?.title || '周期入职目标') + ' <span class="period">' + esc(periodLabel) + '</span></div>' +
     '<div class="hero-num"><strong>' + total + '</strong><span>人</span></div>' +
-    '<div class="hero-meta">' + (complete ? '已核对到岗合计 ' + hiredSum + ' 人' : '已核对到岗 ' + hiredSum + ' 人 · 部分岗位待补核对') + '　' + command('nav', 'report', '查看对账', 'link-btn') + '</div></div>' +
+    '<div class="hero-meta">' + (complete ? '已核对到岗合计 ' + hiredSum + ' 人' : staff.some(Number.isInteger) ? '已核对到岗 ' + hiredSum + ' 人 · 部分岗位待补核对' : '入职实绩待核') + '　' + command('nav', 'report', '查看对账', 'link-btn') + '</div></div>' +
     '<div class="hero-chart"><div class="chart-h">岗位目标分布 <small>每格 1 人</small></div>' +
     '<div class="segments" aria-hidden="true">' + g.map((r, i) => ('<i class="palette' + (i % 5) + '"></i>').repeat(r.target)).join('') + '</div>' +
     '<div class="legend">' + g.map((r, i) => '<button data-cmd="role-detail" data-id="' + esc(r.id) + '"><i class="swatch palette' + (i % 5) + '"></i>' + esc(goalLabel(r)) + ' ' + r.target + ' 人</button>').join('') + '</div></div></section>';
@@ -932,16 +1012,16 @@ function homeView() {
     (pack.stats || []).map(s => '<div><span class="meta">' + esc(s.period) + '</span><div><strong>' + esc(s.value) + '</strong> ' + esc(s.unit) + ' · ' + esc(s.title) + '</div><p>' + esc(s.detail) + '</p>' +
       (s.sources?.[0] ? command('source-detail', s.sources[0], '复盘依据', 'link-btn') : '') + '</div>').join('') + '</div></section>';
 
-  const isCleanFresh = ds.history.length === 0 && !ds.customWorkspace?.org;
+  const isCleanFresh = !ds.personal;
   const welcomeBanner = isCleanFresh
-    ? '<section class="info-line split-line" style="margin:0 0 14px"><div><strong>👋 首次使用？</strong> 当前展示的是脱敏示例数据。你可以直接点击右侧开启属于你的真实招聘台账，所有修改自动记忆在本机，支持绑定本地文件或打包下载专属离线版。</div><div class="hgap">' +
+    ? '<section class="info-line split-line" style="margin:0 0 14px"><div><strong>示例模式</strong> 当前可能包含示例数据。你可以直接点击右侧开启属于你的真实招聘台账，所有修改自动记忆在本机，支持绑定本地文件或打包下载专属离线版。</div><div class="hgap">' +
       command('start-clean-open', '', '✨ 清空示例，开启我的工作台', 'btn primary sm') +
       command('sync-bind-save', '', '💾 绑定本地同步文件', 'btn sm') +
       command('export-html', '', '⬇ 下载专属离线版', 'btn sm') +
       '</div></section>'
     : '';
 
-  const subTitle = (ws.subtitle || '全流程招聘跟进与交付工作台') + '　/　资料核至 ' + esc(pack.asOf);
+  const subTitle = (ws.subtitle || '全流程招聘跟进与交付工作台') + '　/　业务核对日 ' + day();
   return head(ws.productName || 'HireKit', subTitle, command('nav', 'lifecycle', '✦ 进入全流程招聘引擎', 'btn primary')) +
     welcomeBanner +
     hero + slaStrip + funnel +

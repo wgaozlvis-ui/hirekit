@@ -288,6 +288,10 @@ document.addEventListener('click', async ev => {
       const row = ds.cases.find(c => c.id === id);
       if (!row) break;
       closeDialog();
+      if (lcState.notes.caseId !== row.id) {
+        lcState.notes = structuredClone(blankFlow.notes);
+        lcState.aiOutputs.notes = '';
+      }
       lcState.notes.caseId = row.id;
       lcState.notes.candidateName = row.name;
       lcState.step = 'notes';
@@ -299,6 +303,11 @@ document.addEventListener('click', async ev => {
       const row = ds.cases.find(c => c.id === id);
       if (!row) break;
       closeDialog();
+      if (lcState.offer.caseId !== row.id) {
+        lcState.offer = structuredClone(blankFlow.offer);
+        lcState.aiOutputs.offer = '';
+      }
+      lcState.offer.caseId = row.id;
       lcState.offer.candidateName = row.name;
       lcState.step = 'offer';
       saveLcState();
@@ -394,7 +403,7 @@ document.addEventListener('click', async ev => {
       const ws = currentWorkspace();
       openDialog(
         '清空示例数据，开启你的真实招聘工作台',
-        '<p class="muted compact">将清空示例候选人、示例岗位与示例待办，为你初始化一个干净的真实工作台，所有新增数据都会自动记忆在本机。</p>' +
+        '<p class="muted compact">仅移除未改动的示例，保留已编辑、新增及导入的记录，为你初始化一个干净的真实工作台，所有新增数据都会自动记忆在本机。</p>' +
         '<form id="clean-start-form" class="blockgap"><div class="form-grid">' +
         '<label class="field"><span>你的公司 / 团队名称 *</span><input name="org" required maxlength="30" placeholder="例如：XX 科技有限公司"></label>' +
         '<label class="field"><span>你的姓名 / 昵称 *</span><input name="ownerName" required maxlength="20" placeholder="例如：张敏"></label>' +
@@ -410,23 +419,17 @@ document.addEventListener('click', async ev => {
         const ownerRole = String(fd.get('ownerRole') || '').trim() || '招聘 BP';
         const periodEnd = String(fd.get('periodEnd') || '2026-12-31');
         reportWeek = '';
-        await saveChange(draft => {
-          draft.cleanSlate = true;
-          draft.roles = [];
-          draft.cases = [];
-          draft.actions = [];
-          draft.checks = {};
-          draft.history = [];
+        if (periodEnd < day()) { notify('结束日不能早于业务核对日'); return; }
+        if (await saveChange(draft => {
+          startPersonal(draft);
           draft.customWorkspace = {
-            org,
-            ownerName,
-            ownerRole,
+            ...draft.customWorkspace, org, ownerName, ownerRole,
             subtitle: org + ' · 招聘全流程跟进与交付工作台',
-            periodStart: day(),
-            periodEnd
+            periodStart: draft.customWorkspace?.periodStart || day(), periodEnd
           };
-        }, '初始化个人真实招聘工作台', 'reset', 'clean-slate');
-        notify('已为你清空示例并初始化「' + org + '」工作台！');
+        }, '初始化个人真实招聘工作台', 'settings', 'clean-slate')) {
+          notify('已移除未改动的示例，保留个人记录');
+        }
       });
       break;
     }

@@ -141,6 +141,21 @@ function findBrowserExecutable() {
     await dialogSubmit();
     assert.match(await pg.locator('#lc-role').innerText(), /高级前端架构师/);
 
+    await b('lc-step', 'intake').click();
+    const intake = key => pg.locator('[data-lc="intakeNotes.' + key + '"]');
+    const roleId = await pg.locator('#lc-role').inputValue();
+    for (const [k,v] of Object.entries({hc:'13', owner:'测试经理', mustHave:'前端测试', bizGoal:'优化页面', first90Days:'完成组件库', niceToHave:'多语言', salaryBand:'待核'})) await intake(k).fill(v);
+    await b('lc-create-role').click();
+    await pg.waitForFunction(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')).roles.some(r => r.hc === 13));
+    await pg.reload();
+    assert.equal(await intake('hc').inputValue(), '13');
+    await b('lc-step', 'jd').click();
+    assert.match(await pg.locator('#lc-jd-text').inputValue(), /完成组件库/);
+    await pg.locator('#lc-jd-text').fill('手工修改的 JD');
+    await pg.locator('#lc-industry').selectOption('manufacturing');
+    await pg.locator('#lc-industry').selectOption('tech-ai');
+    await pg.locator('#lc-role').selectOption(roleId);
+    assert.equal(await pg.locator('#lc-jd-text').inputValue(), '手工修改的 JD');
     await pg.locator('#lc-industry').selectOption('manufacturing');
     assert.match(await pg.locator('#view').innerText(), /PIE \/ 制程工艺工程师/);
     await b('lc-step', 'jd').click();
@@ -158,6 +173,7 @@ function findBrowserExecutable() {
     await pg.locator('[data-lc="screen.resumeText"]').fill('精通 Java、MySQL、Redis，负责高并发订单接口优化，性能提升 45%，支撑 2000 QPS。');
     assert.match(await pg.locator('.lc-grid > aside').innerText(), /45%/);
     await b('lc-save-candidate').click();
+    await pg.waitForFunction(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')).cases.some(c => c.name === '李知远样本' && c.stage === '待筛选'));
 
     await b('lc-step', 'interview').click();
     const guideWait = pg.waitForEvent('download');
@@ -170,6 +186,10 @@ function findBrowserExecutable() {
     assert.match(await pg.locator('.lc-grid > aside').innerText(), /STAR 4\/4/);
     assert.match(await pg.locator('.lc-grid > aside').innerText(), /竞品\/薪资博弈/);
 
+    await pg.locator('[data-lc="notes.transcript"]').fill('S 情境：订单异常\nT 任务：止损\nA 行动：回滚\nR 结果：恢复');
+    assert.match(await pg.locator('.lc-grid > aside').innerText(), /STAR 4\/4/);
+    await pg.locator('[data-lc="notes.transcript"]').fill('S 情境：\nT 任务：\nA 行动：\nR 结果：');
+    assert.match(await pg.locator('.lc-grid > aside').innerText(), /STAR 0\/4/);
     await b('lc-step', 'offer').click();
     assert.match(await pg.locator('.comp-summary').innerText(), /\+/);
     // Test Labor Contract Law probation compliance checker (1 year contract + 6 months probation => violation)
@@ -193,8 +213,20 @@ function findBrowserExecutable() {
     assert.match(fs.readFileSync(csvPath, 'utf8'), /候选人姓名/);
     const sampleCsv = '\uFEFF候选人姓名,招聘类型,应聘岗位,当前阶段,进展日期,跟进日,下一步,进展记录\n赵凌云CSV,社招,后端开发,一面通过,2026-12-10,2026-12-12,约二面,CSV批量导入测试\n';
     await pg.locator('#csv-upload').setInputFiles({name: 'batch.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleCsv, 'utf8')});
+    const readState = () => pg.evaluate(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')));
+    await pg.waitForFunction(() => document.body.innerText.includes('赵凌云CSV'));
+    const imported = await readState();
+    await pg.locator('#csv-upload').setInputFiles({name: 'batch.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleCsv)});
+    await pg.waitForFunction(() => document.body.innerText.includes('没有可更新的进展'));
+    assert.deepEqual(await readState(), imported);
+    const crossTrack = sampleCsv.replace('社招', '校招').replace('一面通过', '复试未通过');
+    await pg.locator('#csv-upload').setInputFiles({name:'campus.csv', mimeType:'text/csv', buffer:Buffer.from(crossTrack)});
+    await pg.waitForFunction(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')).cases.filter(c => c.name === '赵凌云CSV').length === 2);
+    const pair = (await readState()).cases.filter(c => c.name === '赵凌云CSV');
+    assert.equal(pair.find(c => c.track === '校招').stage, '已淘汰');
+    assert.equal(pair.find(c => c.track === '社招').stage, '一面通过');
     await pg.locator('[data-search]').fill('赵凌云CSV');
-    assert.equal(await pg.locator('#view tbody tr').count(), 1);
+    assert.equal(await pg.locator('#view tbody tr').count(), 2);
 
     // Verify candidate detail quick actions: nudge, jump to notes, delete with confirm
     await pg.locator('#view tbody tr [data-cmd="case-detail"]').first().click();
@@ -208,7 +240,8 @@ function findBrowserExecutable() {
     await b('case-delete', '', '#dialog').click();
     await b('case-delete-confirm', '', '#dialog').click();
     await pg.waitForFunction(() => !document.querySelector('#dialog').open);
-    assert.equal(await pg.locator('#view tbody tr .empty').count(), 1);
+    assert.equal(await pg.locator('#view tbody tr [data-cmd="case-detail"]').count(), 1);
+    assert.equal((await readState()).cases.filter(c => c.name === '赵凌云CSV').length, 1);
     await pg.locator('[data-search]').fill('');
 
     // Verify Home SLA alert card -> filtered Candidates -> clear SLA filter
@@ -222,6 +255,7 @@ function findBrowserExecutable() {
     // Test Feishu Hire exported CSV auto-detection & stage normalization ("Offer 沟通" -> "Offer 已发")
     const feishuCsv = '\uFEFF候选人姓名,投递职位,招聘阶段,投递渠道,最新进展时间\n吴思哲飞书,AI应用工程师,Offer 沟通,社招内推,2026/12/15\n';
     await pg.locator('#csv-upload').setInputFiles({name: 'feishu_export.csv', mimeType: 'text/csv', buffer: Buffer.from(feishuCsv, 'utf8')});
+    await pg.waitForFunction(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')).cases.some(c => c.name === '吴思哲飞书'));
     await pg.locator('[data-search]').fill('吴思哲飞书');
     assert.equal(await pg.locator('#view tbody tr').count(), 1);
     assert.match(await pg.locator('#view tbody').innerText(), /Offer 已发/);
@@ -235,9 +269,19 @@ function findBrowserExecutable() {
     // Verify zero-code workspace customization modal
     await pg.locator('.side-foot').click();
     await fill('org', '自定义测试企业');
+    await fill('ownerName', '测试负责人');
+    await fill('businessDate', '2026-12-10');
+    await fill('target0', '6');
     await dialogSubmit();
     assert.equal(await pg.locator('#brand-org').innerText(), '自定义测试企业');
 
+    const personal = await readState();
+    assert.ok(personal.personal);
+    assert.equal(personal.roles.filter(r => r.templateId === roleId).length, 1);
+    assert.equal(personal.roles.find(r => r.templateId === roleId).hc, 13);
+    assert.equal(personal.roles.find(r => r.key === 'campusDev').target, 6);
+    assert.ok(personal.cases.some(c => c.name === '李知远样本'));
+    assert.equal(personal.cases.length, personal.cases.filter(c => c.localUpdatedAt).length);
     // Verify GitHub Gist Cloud Sync (mocked GitHub API)
     let mockGistContent = '';
     await pg.route('https://api.github.com/gists**', async route => {
@@ -297,7 +341,7 @@ function findBrowserExecutable() {
 
     // Actions toggle complete
     await nav('actions');
-    await b('action-toggle', 'act-1').click();
+    await b('action-toggle').click();
     await fill('localEvidence', 'E2E 完成闭环验证');
     await dialogSubmit();
     await b('tab', '已完成').click();
@@ -311,6 +355,11 @@ function findBrowserExecutable() {
 
     // Weekly report reconcile + TXT & Markdown export
     await nav('report');
+    assert.equal(await pg.locator('#report-week').inputValue(), '2026-12-07');
+    assert.match(await pg.locator('#report-preview').innerText(), /测试负责人招聘周报/);
+    const reportText = await pg.locator('#report-preview').innerText();
+    assert.match(reportText, /赵凌云CSV/);
+    assert.doesNotMatch(reportText, /吴思哲飞书/);
     await b('report-check', 'campusDev').click();
     await fill('issued', '3');
     await fill('signed', '2');
@@ -328,7 +377,7 @@ function findBrowserExecutable() {
     await b('report-export-md').click();
     const mdDl = await mdWait;
     assert.match(mdDl.suggestedFilename(), /\.md$/);
-    assert.match(fs.readFileSync(await mdDl.path(), 'utf8'), /^# /);
+    assert.match(fs.readFileSync(await mdDl.path(), 'utf8'), /^# 测试负责人招聘周报/);
 
     // Backup export, restore & industry workspace switch
     await nav('sources');
