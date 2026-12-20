@@ -216,6 +216,8 @@ function render() {
     sources: sourcesView
   };
   document.querySelector('#view').innerHTML = (storageError ? '<p class="note">' + esc(storageError) + '</p>' : '') + views[page]();
+  const aiTopBtn = document.querySelector('#ai-top-btn');
+  if (aiTopBtn && typeof aiStatusLabel === 'function') aiTopBtn.textContent = aiStatusLabel();
 }
 
 function navigate(id, writeHash = true) {
@@ -258,6 +260,7 @@ document.addEventListener('click', async ev => {
   switch (cmd) {
     case 'nav': navigate(id); break;
     case 'close': closeDialog(); break;
+    case 'ai-setup': openAiSetupDialog(id || 'api'); break;
     case 'tab': filters[page].tab = id; render(); break;
     case 'case-mode': filters.cases.mode = id; render(); break;
     case 'cases-sla':

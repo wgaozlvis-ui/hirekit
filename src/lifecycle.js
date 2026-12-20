@@ -59,8 +59,31 @@ const lcState = {
     probationMonths: 3,
     probationPct: 100,
     checked: {}
+  },
+  aiBusy: '',
+  aiOutputs: {
+    sourcing: '',
+    screen: '',
+    interview: '',
+    notes: '',
+    offer: ''
   }
 };
+
+function aiRunButton(stepId, label) {
+  const busy = lcState.aiBusy === stepId;
+  return '<button type="button" class="btn primary" data-cmd="lc-ai-run" data-id="' + stepId + '"' + (busy ? ' disabled' : '') + '>' +
+    (busy ? '⏳ AI 生成中...' : '✨ ' + esc(label)) + '</button>';
+}
+
+function aiOutputBox(stepKey, title) {
+  const text = lcState.aiOutputs?.[stepKey];
+  if (!text) return '';
+  return '<div class="q-card blockgap" style="border-color:var(--accent)">' +
+    '<header><strong>✨ ' + esc(title) + '</strong>' + command('lc-copy-ai-output', stepKey, '复制 AI 结果', 'btn sm') + '</header>' +
+    '<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.65;margin:8px 0 0">' + esc(text) + '</pre>' +
+    '</div>';
+}
 
 function getIndustry(id = lcState.industryId) {
   const list = seed.presets?.industries || [];
@@ -259,9 +282,12 @@ function lifecycleView() {
   const header = head(
     '全流程招聘引擎',
     '选择行业与岗位类型，一站式走完「需求发掘 → JD 生成自查 → 寻访 → 简历筛选 → 面试题 → 纪要分析 → 谈薪防鸽」全流程。',
-    currentWorkspaceSame
+    '<div class="hgap">' +
+    command('ai-setup', 'api', aiStatusLabel(), isAiReady() ? 'btn' : 'btn primary') +
+    (currentWorkspaceSame
       ? '<span class="chip green">当前工作台已匹配该行业</span>'
-      : command('workspace-industry', ind.id, '将整个工作台切换为「' + ind.shortName + '」示例', 'btn primary')
+      : command('workspace-industry', ind.id, '将整个工作台切换为「' + ind.shortName + '」示例', 'btn')) +
+    '</div>'
   );
 
   const roleOptions = getRoleTemplatesForIndustry(ind);
@@ -315,6 +341,7 @@ function renderIntakeStep(ind, role) {
     '<label class="field wide"><span>薪资带宽与职级口径</span><input data-lc="intake.salaryBand" value="' + esc(n.salaryBand) + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('intake', 'AI 补全需求澄清表') +
     command('lc-copy-intake-prompt', '', '复制 AI 需求深挖 Prompt') +
     command('lc-copy-intake-brief', '', '复制需求澄清纪要') +
     command('lc-create-role', '', '一键写入「岗位需求」', 'btn primary') +
@@ -344,6 +371,7 @@ function renderJdStep(ind, role) {
     '<textarea id="lc-jd-text" data-lc="jdDraft" rows="16" style="width:100%;line-height:1.75">' + esc(lcState.jdDraft) + '</textarea>' +
     '<div class="split-line blockgap"><span class="meta">当前字数：' + lcState.jdDraft.trim().length + ' 字（建议 BOSS 350–600 字）</span>' +
     '<div class="hgap">' +
+    aiRunButton('jd', 'AI 定制高转化 JD') +
     command('lc-copy-jd-prompt', '', '复制 AI 整改 Prompt') +
     command('lc-copy-jd', '', '复制 JD 正文', 'btn primary') +
     '</div></div></section>';
@@ -364,7 +392,8 @@ function renderSourcingStep(ind, role) {
   const left = '<section class="panel"><div class="panel-head"><h2>③ 渠道布尔搜索与目标画像</h2>' + chip(role.name, 'green') + '</div>' +
     '<h3>布尔搜索表达式（可直接粘入猎聘 / 脉脉 / GitHub）</h3>' +
     '<div class="mono-box blockgap" style="margin-top:8px">' + esc(s.booleanQuery) + '</div>' +
-    '<div class="form-actions" style="margin-top:10px">' + command('lc-copy-boolean', '', '复制搜索表达式', 'btn primary') + '</div>' +
+    '<div class="form-actions" style="margin-top:10px">' + aiRunButton('sourcing', 'AI 定制寻访与破冰话术') + command('lc-copy-boolean', '', '复制搜索表达式', 'btn primary') + '</div>' +
+    aiOutputBox('sourcing', 'AI 定制寻访方案（布尔搜索 + 对标企业 + 破冰话术）') +
     '<h3 class="blockgap">建议对标企业与人才池</h3>' +
     '<p class="muted compact" style="margin-top:6px">' + esc(s.targetCompanies) + '</p>' +
     '<h3 class="blockgap">高回复率破冰话术（本岗位定制）</h3>' +
@@ -426,9 +455,12 @@ function renderScreenStep(ind, role) {
     '<label class="field"><span>稳定性与风险控制（0–15）：<b>' + sc.riskScore + '</b></span><input type="range" min="0" max="15" data-lc="screen.riskScore" value="' + sc.riskScore + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('screen', 'AI 深度初筛简历') +
     command('lc-copy-screen-prompt', '', '复制 AI 深度初筛 Prompt') +
     command('lc-save-candidate', '', '一键建档入「候选人跟进」', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('screen', 'AI 深度简历评估与追问建议') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="score-card"><div><div class="meta">综合评估得分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + total + '</div></div>' +
     '<div class="blockgap"><h3>JD 关键词命中分析</h3>' +
@@ -453,9 +485,12 @@ function renderInterviewStep(ind, role) {
     ).join('') +
     '<label class="field wide blockgap"><span>补充针对本位候选人的定制追问（可选）</span><textarea data-lc="customQuestion" rows="2" placeholder="例如：核实简历中第二段实习离职原因与接口性能优化具体指标...">' + esc(lcState.customQuestion) + '</textarea></label>' +
     '<div class="form-actions">' +
+    aiRunButton('interview', 'AI 定制面试题与追问') +
     command('lc-copy-interview-guide', '', '复制面试官提纲') +
     command('lc-export-interview-md', '', '导出面试评分卡 (.md)', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('interview', 'AI 定制面试题与追问清单') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="panel-head"><h2>面试官校准提醒</h2></div>' +
     '<p class="muted compact">1. <strong>先问经历再问假设</strong>：让候选人讲亲手做过的具体案例，追问“你个人写了/决定了哪一步”；<br><br>2. <strong>统一评分红线</strong>：一面重基本功与真实度，复试重业务深度与复杂度，终面重潜力与文化匹配；<br><br>3. <strong>面试结束 24h 内留痕</strong>：把原始笔记粘进下一步「面试纪要分析」，避免凭模糊印象做决定。</p>' +
@@ -480,10 +515,13 @@ function renderNotesStep(ind, role) {
     '<label class="field wide"><span>粘贴面试逐字稿 / 飞书妙记摘要 / 面试官零散笔记</span><textarea data-lc="notes.transcript" rows="8" placeholder="例如：候选人介绍了主导重构订单状态机的背景，为了解决并发超时关单问题，个人设计了乐观锁和补偿任务，上线后异常单下降 85%；但目前手头有竞品 Offer，期望薪资略高于中位线...">' + esc(nt.transcript) + '</textarea></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('notes', 'AI 提炼纪要与录用建议') +
     command('lc-copy-notes-prompt', '', '复制 AI 深度分析 Prompt') +
     command('lc-copy-notes-summary', '', '复制标准化评估纪要') +
     command('lc-apply-notes', '', '回写候选人阶段与评语', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('notes', 'AI 结构化面试纪要与风险评估') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="panel-head"><h2>本地实时纪要体检</h2>' + chip('STAR ' + analysis.starCount + '/4', analysis.starCount >= 3 ? 'green' : 'gold') + '</div>' +
     '<h3>STAR 证据完整度</h3><div class="kw-tags">' +
@@ -554,8 +592,11 @@ function renderOfferStep() {
       '<label class="checklist-item"><input type="checkbox" data-lc-check="offer:' + i + '"' + (of.checked[i] ? ' checked' : '') + '><span>' + esc(item) + '</span></label>'
     ).join('') +
     '<div class="form-actions">' +
+    aiRunButton('offer', 'AI 生成谈薪话术与防鸽策略') +
     command('lc-add-onboarding-action', '', '一键创建入职保温待办', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('offer', 'AI 定制谈薪话术与反挖角策略') +
+    '</section>';
 
   const templates = [
     ['T+1 发 Offer 次日跟进', '你好，正式 Offer 邮件已发到你邮箱，薪资构成、报到日期和食宿说明都在附件里。这两天如果对团队业务或条款有任何疑问随时问我，方便的话确认一下预计签回时间～'],
@@ -1072,8 +1113,103 @@ function lifecycleEvent(cmd, id) {
       });
       return true;
     }
+    case 'lc-copy-ai-output':
+      void copyText(lcState.aiOutputs?.[id] || '', 'AI 生成结果已复制');
+      return true;
+    case 'lc-ai-run':
+      if (!isAiReady()) {
+        notify('请先花 1 分钟配置 AI Key（或查看零成本网页版 AI 教程）');
+        openAiSetupDialog('api');
+        return true;
+      }
+      void runLifecycleAiStep(id, ind, role);
+      return true;
   }
   return false;
+}
+
+async function runLifecycleAiStep(stepId, ind, role) {
+  if (stepId === 'screen' && !lcState.screen.resumeText.trim()) {
+    notify('请先上传或粘贴候选人简历正文，再让 AI 初筛');
+    return;
+  }
+  if (stepId === 'notes' && !lcState.notes.transcript.trim()) {
+    notify('请先粘贴面试逐字稿或面试官笔记，再让 AI 提炼');
+    return;
+  }
+  const company = currentWorkspace().orgName || '本公司';
+  const sys = `你是服务于「${company}」（${ind.name}）的资深招聘专家/HRBP，正在推进岗位「${role.name}」（${lcState.track}）。输出要求：中文、专业、务实、可直接落地执行，严禁出现性别/年龄/院校等就业歧视表述。`;
+  const n = lcState.intakeNotes;
+  const sc = lcState.screen;
+  const nt = lcState.notes;
+  const of = lcState.offer;
+
+  lcState.aiBusy = stepId;
+  render();
+  try {
+    if (stepId === 'intake') {
+      const prompt = `请根据行业「${ind.name}」、岗位「${role.name}」、当前已有信息（业务痛点：${n.bizGoal || '待补充'}；90天目标：${n.first90Days || '待补充'}；硬门槛：${n.mustHave || '待补充'}；薪资带宽：${n.salaryBand}），帮我补全一份可以直接发给用人经理对齐的需求澄清表。请严格返回如下 JSON：\n{"bizGoal":"...","first90Days":"...","mustHave":"每条一行","niceToHave":"..."}`;
+      const raw = await callAiChat(sys, prompt);
+      const obj = parseAiJson(raw);
+      if (obj) {
+        if (obj.bizGoal) n.bizGoal = String(obj.bizGoal);
+        if (obj.first90Days) n.first90Days = String(obj.first90Days);
+        if (obj.mustHave) n.mustHave = String(obj.mustHave);
+        if (obj.niceToHave) n.niceToHave = String(obj.niceToHave);
+        saveLcState();
+        notify('AI 已自动补全「需求发掘」澄清表');
+      } else {
+        n.bizGoal = raw.slice(0, 600);
+        saveLcState();
+        notify('AI 已生成需求建议并填入业务痛点栏');
+      }
+    } else if (stepId === 'jd') {
+      const ch = lcState.channel === 'boss' ? 'BOSS直聘移动端精简风格（350-550字，亮点前置）' : '官网/猎聘完整专业风格';
+      const prompt = `请为「${company}」的「${role.name}」（${lcState.track}）撰写一份「${ch}」的岗位 JD。\n参考信息：业务背景=${n.bizGoal}；90天目标=${n.first90Days}；硬性门槛=${n.mustHave}；加分项=${n.niceToHave}；薪资带宽=${n.salaryBand}。\n要求：只输出可直接发布的 JD 正文，不要客套话。`;
+      const raw = await callAiChat(sys, prompt);
+      lcState.jdDraft = raw;
+      saveLcState();
+      notify('AI 已生成定制 JD 并完成合规自查');
+    } else if (stepId === 'sourcing') {
+      const prompt = `针对「${company}」的「${role.name}」，请输出：\n1. 猎聘/脉脉/GitHub 布尔搜索表达式（1条）\n2. 建议对标的公司/行业池（3-5家）\n3. 2条高回复率破冰私信话术（每条120字内，突出岗位卖点）。\n硬门槛参考：${n.mustHave}`;
+      lcState.aiOutputs.sourcing = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 寻访方案已生成');
+    } else if (stepId === 'screen') {
+      const prompt = `请对照岗位「${role.name}」（硬门槛：${n.mustHave || (role.keywords || []).join('、')}）深度评估以下简历：\n候选人：${sc.candidateName || '未命名'}\n简历正文：\n${sc.resumeText.slice(0, 6000)}\n\n请先用简洁中文给出【核心优势】【潜在风险/疑点】【一面必问的3个追问】，并在最后附一段 JSON 建议打分：\`\`\`json\n{"hardScore":20,"fitScore":24,"evidenceScore":22,"riskScore":12}\n\`\`\`（四项上限分别为 25/30/30/15）。`;
+      const raw = await callAiChat(sys, prompt);
+      const scores = parseAiJson(raw);
+      if (scores) {
+        if (scores.hardScore != null) sc.hardScore = Math.max(0, Math.min(25, Number(scores.hardScore) || 0));
+        if (scores.fitScore != null) sc.fitScore = Math.max(0, Math.min(30, Number(scores.fitScore) || 0));
+        if (scores.evidenceScore != null) sc.evidenceScore = Math.max(0, Math.min(30, Number(scores.evidenceScore) || 0));
+        if (scores.riskScore != null) sc.riskScore = Math.max(0, Math.min(15, Number(scores.riskScore) || 0));
+      }
+      lcState.aiOutputs.screen = raw.replace(/```json[\s\S]*?```/gi, '').trim();
+      saveLcState();
+      notify('AI 深度初筛完成，已同步建议评分');
+    } else if (stepId === 'interview') {
+      const prompt = `请为「${role.name}」设计 4 道高区分度业务面试题（每题附考察维度、高分信号、警惕红旗）。${sc.resumeText.trim() ? '\n请结合该候选人简历重点针对性出题：\n' + sc.resumeText.slice(0, 2500) : ''}`;
+      lcState.aiOutputs.interview = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 定制面试题已生成');
+    } else if (stepId === 'notes') {
+      const prompt = `请将以下「${nt.candidateName || '候选人'}」的「${nt.round}」原始面试笔记整理为标准化评估纪要（包含：1. STAR 关键事实提炼；2. 能力优缺点；3. 潜在风险与待核实项；4. 明确录用/推进建议）：\n\n${nt.transcript.slice(0, 6000)}`;
+      lcState.aiOutputs.notes = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 面试纪要分析完成');
+    } else if (stepId === 'offer') {
+      const prompt = `候选人「${of.candidateName || '拟录用人选'}」当前月薪 ${of.currMonthly}K×${of.currMonths}薪（补贴${of.currBonus}K），我方拟定 ${of.offerMonthly}K×${of.offerMonths}薪（签字费/补贴${of.offerBonus}K）。请生成：\n1. 电话谈薪核心切入话术（如何算清总包与成长账）\n2. 针对候选人压薪/拿竞品 Offer 逼宫的 2 条应对策略\n3. 发 Offer 后到入职前的关键防鸽动作。`;
+      lcState.aiOutputs.offer = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 谈薪与防鸽策略已生成');
+    }
+  } catch (err) {
+    notify(err.message || 'AI 调用失败，请检查网络或 Key 配置');
+  } finally {
+    lcState.aiBusy = '';
+    render();
+  }
 }
 
 // --- Zero-dependency local resume parser (.txt / .md / .html / .docx / .pdf) ---
@@ -1175,19 +1311,64 @@ function decodePdfLiteral(s) {
 }
 
 function extractPdfOperators(content) {
+  // O(N) linear-time scanner (zero regex backtracking) so malformed/binary PDF streams never freeze the tab
+  const text = content.length > 200000 ? content.slice(0, 200000) : content;
   const chunks = [];
-  const tjRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[((?:[^[\]]|\n)*?)\]\s*TJ/g;
-  let m;
-  let guard = 0;
-  while ((m = tjRe.exec(content)) && guard++ < 5000) {
-    if (m[1] != null) {
-      chunks.push(decodePdfLiteral(m[1]));
-    } else if (m[2] != null) {
-      const inner = [];
-      const partRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
-      let pm;
-      while ((pm = partRe.exec(m[2]))) inner.push(decodePdfLiteral(pm[1]));
-      if (inner.length) chunks.push(inner.join(''));
+  const len = text.length;
+  let i = 0;
+
+  const readLiteral = () => {
+    let out = '';
+    let depth = 1;
+    i++; // skip opening '('
+    while (i < len && depth > 0) {
+      const ch = text[i];
+      if (ch === '\\' && i + 1 < len) {
+        out += ch + text[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) { i++; break; }
+      }
+      if (out.length < 4000) out += ch;
+      i++;
+    }
+    return decodePdfLiteral(out);
+  };
+
+  while (i < len && chunks.length < 5000) {
+    const ch = text[i];
+    if (ch === '(') {
+      const lit = readLiteral();
+      let j = i;
+      while (j < len && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (text[j] === 'T' && text[j + 1] === 'j') {
+        if (lit) chunks.push(lit);
+        i = j + 2;
+      }
+    } else if (ch === '[') {
+      const arrParts = [];
+      i++;
+      const arrLimit = Math.min(len, i + 12000);
+      while (i < arrLimit && text[i] !== ']') {
+        if (text[i] === '(') {
+          arrParts.push(readLiteral());
+        } else {
+          i++;
+        }
+      }
+      if (i < len && text[i] === ']') i++;
+      let j = i;
+      while (j < len && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (text[j] === 'T' && text[j + 1] === 'J' && arrParts.length) {
+        chunks.push(arrParts.join(''));
+        i = j + 2;
+      }
+    } else {
+      i++;
     }
   }
   return chunks.join(' ').replace(/\s{2,}/g, ' ').trim();
@@ -1201,6 +1382,10 @@ async function extractPdfText(u8) {
   while (pos < latin.length && streamCount < 80) {
     const sIdx = latin.indexOf('stream', pos);
     if (sIdx < 0) break;
+    if (sIdx > 0 && /[a-zA-Z]/.test(latin[sIdx - 1])) {
+      pos = sIdx + 6;
+      continue;
+    }
     let dataStart = sIdx + 6;
     if (latin[dataStart] === '\r' && latin[dataStart + 1] === '\n') dataStart += 2;
     else if (latin[dataStart] === '\n') dataStart += 1;
@@ -1214,6 +1399,7 @@ async function extractPdfText(u8) {
 
     pos = eIdx + 9;
     streamCount++;
+    if (streamCount % 8 === 0) await new Promise(r => setTimeout(r, 0));
     const len = dataEnd - dataStart;
     if (len <= 0 || len > 512 * 1024) continue; // Skip empty or giant image/font streams
 

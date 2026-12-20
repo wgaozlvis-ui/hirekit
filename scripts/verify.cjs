@@ -113,6 +113,20 @@ function findBrowserExecutable() {
     await pg.waitForFunction(() => document.querySelector('[data-lc="screen.candidateName"]')?.value === '林远');
     assert.match(await pg.locator('[data-lc="screen.resumeText"]').inputValue(), /Java MySQL Redis/);
 
+    // Regression test: pathological unclosed parentheses/brackets + newlines in PDF stream must NOT freeze tab
+    const evilStream = 'BT\n' + '(\n'.repeat(1200) + '[\n'.repeat(1200) + '(SafeText) Tj\nET';
+    const evilPdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length ' + evilStream.length + ' >>\nstream\n' + evilStream + '\nendstream\n%%EOF', 'utf8');
+    await pg.locator('#resume-upload').setInputFiles({name: '宋明-复杂PDF.pdf', mimeType: 'application/pdf', buffer: evilPdf});
+    await pg.waitForFunction(() => document.querySelector('[data-lc="screen.candidateName"]')?.value === '宋明');
+
+    // Verify AI Copilot Setup & HR Beginner Guide modal (both API and zero-cost Web AI tabs)
+    await pg.locator('#ai-top-btn').click();
+    await pg.locator('#ai-provider-select').selectOption('deepseek');
+    assert.match(await pg.locator('#dialog [name="baseUrl"]').inputValue(), /deepseek\.com/);
+    await pg.locator('[data-ai-tab="free"]').click();
+    assert.match(await pg.locator('#ai-pane-free').innerText(), /豆包网页版/);
+    await dismiss();
+
     // Navigate all 8 pages
     for (const id of ['lifecycle', 'roles', 'cases', 'actions', 'business', 'report', 'sources']) {
       await nav(id);

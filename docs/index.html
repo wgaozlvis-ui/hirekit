@@ -444,6 +444,7 @@ textarea{resize:vertical;line-height:1.6}
    </div>
    <div class="top-right">
     <div class="quick-bar">
+     <button class="q-btn" id="ai-top-btn" data-cmd="ai-setup" title="配置 AI 大模型或查看 HR 小白免费使用教程">🤖 AI 助手</button>
      <button class="q-btn" data-cmd="lc-jump-screen" title="直接上传 PDF/Word/TXT 简历初筛">📄 传简历</button>
      <button class="q-btn" data-cmd="case-new" title="快速登记候选人">＋ 候选人</button>
      <button class="q-btn primary" data-cmd="action-new" title="记录待办跟进">＋ 记跟进</button>
@@ -1421,6 +1422,281 @@ function homeView() {
     }).join('')) + '</section>' + stats;
 }
 
+const AI_STORAGE_KEY = 'hirekit_ai_config';
+
+const AI_PROVIDERS = {
+  zhipu: {
+    id: 'zhipu',
+    name: '智谱 GLM（推荐小白 · 有免费模型）',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    model: 'glm-4-flash',
+    keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    tip: '国内直连无需科学上网，glm-4-flash 长期免费或极低成本，注册即送体验额度。'
+  },
+  deepseek: {
+    id: 'deepseek',
+    name: 'DeepSeek（中文理解强 · 1元用很久）',
+    baseUrl: 'https://api.deepseek.com/v1',
+    model: 'deepseek-chat',
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+    tip: '国内直连，生成 JD、分析面试纪要质量极高；充值 1~10 元即可用数百次。'
+  },
+  qwen: {
+    id: 'qwen',
+    name: '阿里云通义千问（百炼平台）',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    model: 'qwen-plus',
+    keyUrl: 'https://bailian.console.aliyun.com/',
+    tip: '阿里云百炼提供新人免费 Token 额度，适合企业合规采购。'
+  },
+  moonshot: {
+    id: 'moonshot',
+    name: 'Kimi / Moonshot（长文本简历强）',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    model: 'moonshot-v1-8k',
+    keyUrl: 'https://platform.moonshot.cn/console/api-keys',
+    tip: '擅长一次性读取超长 PDF 简历与多页面试记录。'
+  },
+  custom: {
+    id: 'custom',
+    name: '自定义 / 企业内网模型（OpenAI 兼容）',
+    baseUrl: 'http://localhost:11434/v1',
+    model: 'qwen2.5:7b',
+    keyUrl: '',
+    tip: '支持企业私有化 Ollama、vLLM、OneAPI 或 OpenAI 官方接口。'
+  }
+};
+
+function getAiConfig() {
+  try {
+    const raw = localStorage.getItem(AI_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        provider: parsed.provider || 'zhipu',
+        baseUrl: String(parsed.baseUrl || AI_PROVIDERS.zhipu.baseUrl).trim(),
+        model: String(parsed.model || AI_PROVIDERS.zhipu.model).trim(),
+        apiKey: String(parsed.apiKey || '').trim()
+      };
+    }
+  } catch {}
+  return {
+    provider: 'zhipu',
+    baseUrl: AI_PROVIDERS.zhipu.baseUrl,
+    model: AI_PROVIDERS.zhipu.model,
+    apiKey: ''
+  };
+}
+
+function saveAiConfig(cfg) {
+  try {
+    localStorage.setItem(AI_STORAGE_KEY, JSON.stringify({
+      provider: cfg.provider || 'zhipu',
+      baseUrl: String(cfg.baseUrl || '').trim(),
+      model: String(cfg.model || '').trim(),
+      apiKey: String(cfg.apiKey || '').trim()
+    }));
+  } catch {}
+}
+
+function isAiReady() {
+  const cfg = getAiConfig();
+  return Boolean(cfg.baseUrl && cfg.model && (cfg.apiKey || cfg.provider === 'custom'));
+}
+
+function aiStatusLabel() {
+  const cfg = getAiConfig();
+  if (!isAiReady()) return '🤖 AI 助手 / 教程';
+  const p = AI_PROVIDERS[cfg.provider];
+  return '🤖 AI 已连 · ' + (p ? p.id.toUpperCase() : '自定义');
+}
+
+async function callAiChat(systemPrompt, userPrompt, opts = {}) {
+  const cfg = getAiConfig();
+  if (!cfg.baseUrl || !cfg.model || (!cfg.apiKey && cfg.provider !== 'custom')) {
+    throw new Error('尚未配置 AI 模型 Key，请先点击「🤖 AI 助手 / 教程」完成 1 分钟配置。');
+  }
+  const url = cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs || 45000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(cfg.apiKey ? {'Authorization': 'Bearer ' + cfg.apiKey} : {})
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: opts.temperature ?? 0.4,
+        messages: [
+          {role: 'system', content: systemPrompt},
+          {role: 'user', content: userPrompt}
+        ]
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('API Key 无效或未开通对应模型权限（HTTP ' + res.status + '），请核对 Key 是否复制完整。');
+      }
+      if (res.status === 402 || res.status === 429) {
+        throw new Error('当前账号余额不足或调用太频繁（HTTP ' + res.status + '），可更换智谱免费模型或充值后重试。');
+      }
+      throw new Error('AI 接口返回异常（HTTP ' + res.status + '）：' + errText.slice(0, 120));
+    }
+    const data = await res.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (!content) throw new Error('AI 返回内容为空，请重试。');
+    return String(content).trim();
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('AI 响应超时（超过 45 秒），请稍后重试或缩短输入文本。');
+    }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(err?.message || ''))) {
+      throw new Error('无法直连该接口（可能是网络断开或接口不支持浏览器跨域 CORS）。建议换用「智谱 GLM / DeepSeek」，或使用「📋 复制 Prompt → 免费网页版 AI」。');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseAiJson(text) {
+  const cleaned = String(text || '').trim();
+  const block = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const raw = block ? block[1].trim() : cleaned;
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try { return JSON.parse(raw.slice(start, end + 1)); } catch {}
+  }
+  return null;
+}
+
+function openAiSetupDialog(initialTab = 'api') {
+  const cfg = getAiConfig();
+  const p = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.zhipu;
+  const providerOpts = Object.values(AI_PROVIDERS).map(item =>
+    '<option value="' + esc(item.id) + '"' + (item.id === cfg.provider ? ' selected' : '') + '>' + esc(item.name) + '</option>'
+  ).join('');
+
+  openDialog(
+    '🤖 AI 招聘助手配置 & HR 小白使用教程',
+    '<p class="muted compact">HireKit 支持 <strong>两种方式</strong> 驱动全流程招聘：既可以花 1 分钟接上大模型在工作台内 <strong>一键生成</strong>，也可以 <strong>零配置、不花一分钱</strong> 配合网页版 AI 使用。</p>' +
+    '<div class="tabs" id="ai-guide-tabs" style="margin:12px 0">' +
+      '<button type="button" class="tab ' + (initialTab === 'api' ? 'selected' : '') + '" data-ai-tab="api">方式一：1 分钟直连 AI（一键生成）</button>' +
+      '<button type="button" class="tab ' + (initialTab === 'free' ? 'selected' : '') + '" data-ai-tab="free">方式二：不配 API 怎么用（零成本网页版）</button>' +
+    '</div>' +
+
+    '<div id="ai-pane-api" style="' + (initialTab === 'api' ? '' : 'display:none') + '">' +
+      '<div class="info-banner" style="margin-bottom:12px">' +
+        '<div><strong>📘 小白 3 步上手教程（完全不用懂代码）：</strong><br>' +
+        '1️⃣ 点击下方「去官网获取 Key」注册账号（推荐 <strong>智谱 GLM-4-Flash</strong> 免费额度，或 <strong>DeepSeek</strong> 充 1 元可用很久）；<br>' +
+        '2️⃣ 在服务商页面点「创建新的 API Key」并复制那串以 <code>sk-</code> 或字符开头的密钥；<br>' +
+        '3️⃣ 粘贴到下方输入框，点 <strong>「🔌 测试连接并保存」</strong>，之后全流程 7 个步骤都会解锁「✨ AI 一键生成」按钮！</div>' +
+      '</div>' +
+      '<form id="ai-setup-form" class="blockgap">' +
+        '<div class="form-grid">' +
+          '<label class="field wide"><span>第 1 步 · 选择 AI 服务商（自动填好地址与模型）</span><select name="provider" id="ai-provider-select">' + providerOpts + '</select></label>' +
+          '<div class="field wide"><span class="meta" id="ai-provider-tip">' + esc(p.tip) + (p.keyUrl ? ' 👉 <a href="' + esc(p.keyUrl) + '" target="_blank" rel="noopener noreferrer">点此前往官网免费/低价获取 API Key ↗</a>' : '') + '</span></div>' +
+          '<label class="field wide"><span>第 2 步 · 粘贴你的 API Key（仅存本机浏览器，不上传第三方）</span><input name="apiKey" type="password" placeholder="粘贴 sk-... 或服务商提供的 API Key" value="' + esc(cfg.apiKey) + '"></label>' +
+          '<label class="field"><span>接口地址（Base URL，一般不用改）</span><input name="baseUrl" required value="' + esc(cfg.baseUrl) + '"></label>' +
+          '<label class="field"><span>模型名称（Model）</span><input name="model" required value="' + esc(cfg.model) + '"></label>' +
+        '</div>' +
+        '<p class="meta" id="ai-test-status" style="min-height:20px"></p>' +
+        '<div class="form-actions">' +
+          '<button type="button" class="btn" data-cmd="close">关闭</button>' +
+          '<button type="button" class="btn" id="ai-clear-btn">清空 Key</button>' +
+          '<button type="button" class="btn" id="ai-test-btn">🔌 测试连接</button>' +
+          '<button type="submit" class="btn primary">保存配置</button>' +
+        '</div>' +
+      '</form>' +
+    '</div>' +
+
+    '<div id="ai-pane-free" style="' + (initialTab === 'free' ? '' : 'display:none') + '">' +
+      '<div class="info-banner" style="margin-bottom:12px">' +
+        '<div><strong>💡 不想申请 API Key / 公司内网限制怎么完成不同企业、不同岗位的招聘？</strong><br>' +
+        'HireKit 的 7 个步骤全部内置了<strong>结构化提示词（Prompt）生成器</strong>，结合你选的「行业 + 岗位 + 候选人信息」自动拼好专业指令，零成本配合任意免费网页 AI 即可完成：</div>' +
+      '</div>' +
+      '<dl class="detail-grid">' +
+        '<dt>Step 1 · 点复制按钮</dt><dd>在任意步骤（如 需求发掘 / JD生成 / 简历初筛 / 面试纪要）点击 <strong>「📋 复制 AI Prompt」</strong>。</dd>' +
+        '<dt>Step 2 · 粘到网页 AI</dt><dd>打开任意免费网页 AI（无需配置）：<br>' +
+          '👉 <a href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包网页版 ↗</a> · ' +
+          '<a href="https://kimi.moonshot.cn/" target="_blank" rel="noopener noreferrer">Kimi 智能助手 ↗</a> · ' +
+          '<a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 网页版 ↗</a> · ' +
+          '<a href="https://tongyi.aliyun.com/" target="_blank" rel="noopener noreferrer">通义千问 ↗</a><br>' +
+          '按 <code>Ctrl + V</code> 粘贴发送即可获得针对贵司该岗位的定制输出。</dd>' +
+        '<dt>Step 3 · 粘回工作台</dt><dd>把 AI 生成的 JD、面试题或评估结论粘回 HireKit 对应文本框，继续使用本地红线合规自查、四维评分卡和候选人库管理。</dd>' +
+        '<dt>无网/纯本地兜底</dt><dd>在 Step 0 顶部点击 <strong>「＋ 新建岗位」</strong>，填入贵司岗位的核心关键词与薪资带宽，即使完全不用 AI，工作台也会按你的关键词自动生成 JD 模板、布尔搜索式与简历关键词命中率。</dd>' +
+      '</dl>' +
+      '<div class="form-actions"><button type="button" class="btn primary" data-cmd="close">明白了，开始使用</button></div>' +
+    '</div>'
+  );
+
+  document.querySelectorAll('[data-ai-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.aiTab;
+      document.querySelectorAll('[data-ai-tab]').forEach(x => x.classList.toggle('selected', x.dataset.aiTab === tab));
+      document.querySelector('#ai-pane-api').style.display = tab === 'api' ? '' : 'none';
+      document.querySelector('#ai-pane-free').style.display = tab === 'free' ? '' : 'none';
+    });
+  });
+
+  const form = document.querySelector('#ai-setup-form');
+  const statusEl = document.querySelector('#ai-test-status');
+  const providerSel = document.querySelector('#ai-provider-select');
+
+  providerSel?.addEventListener('change', () => {
+    const next = AI_PROVIDERS[providerSel.value] || AI_PROVIDERS.zhipu;
+    form.elements.baseUrl.value = next.baseUrl;
+    form.elements.model.value = next.model;
+    const tipEl = document.querySelector('#ai-provider-tip');
+    if (tipEl) {
+      tipEl.innerHTML = esc(next.tip) + (next.keyUrl ? ' 👉 <a href="' + esc(next.keyUrl) + '" target="_blank" rel="noopener noreferrer">点此前往官网免费/低价获取 API Key ↗</a>' : '');
+    }
+  });
+
+  const readForm = () => ({
+    provider: form.elements.provider.value,
+    baseUrl: form.elements.baseUrl.value.trim(),
+    model: form.elements.model.value.trim(),
+    apiKey: form.elements.apiKey.value.trim()
+  });
+
+  document.querySelector('#ai-clear-btn')?.addEventListener('click', () => {
+    form.elements.apiKey.value = '';
+    saveAiConfig({...readForm(), apiKey: ''});
+    statusEl.textContent = '已清空本机保存的 API Key。';
+    render();
+  });
+
+  document.querySelector('#ai-test-btn')?.addEventListener('click', async () => {
+    const next = readForm();
+    saveAiConfig(next);
+    statusEl.style.color = 'var(--muted)';
+    statusEl.textContent = '正在向 ' + next.model + ' 发送测试请求...';
+    try {
+      const reply = await callAiChat('你是招聘工作台测试助手，请简短回复。', '请只回复：连接成功', {timeoutMs: 20000});
+      statusEl.style.color = 'var(--green)';
+      statusEl.textContent = '✅ 连接成功！模型回复：' + reply.slice(0, 60);
+      render();
+    } catch (err) {
+      statusEl.style.color = 'var(--red)';
+      statusEl.textContent = '❌ 连接失败：' + err.message;
+    }
+  });
+
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    saveAiConfig(readForm());
+    closeDialog();
+    render();
+    notify(isAiReady() ? 'AI 助手配置已保存，全流程已解锁「✨ AI 一键生成」' : '已保存配置（未填写 Key 时可使用零成本网页版 AI）');
+  });
+}
+
 const recordLists = {role: 'roles', case: 'cases', action: 'actions'};
 const recordNames = {role: '岗位', case: '候选人', action: '事项'};
 const recordFields = {
@@ -2108,8 +2384,31 @@ const lcState = {
     probationMonths: 3,
     probationPct: 100,
     checked: {}
+  },
+  aiBusy: '',
+  aiOutputs: {
+    sourcing: '',
+    screen: '',
+    interview: '',
+    notes: '',
+    offer: ''
   }
 };
+
+function aiRunButton(stepId, label) {
+  const busy = lcState.aiBusy === stepId;
+  return '<button type="button" class="btn primary" data-cmd="lc-ai-run" data-id="' + stepId + '"' + (busy ? ' disabled' : '') + '>' +
+    (busy ? '⏳ AI 生成中...' : '✨ ' + esc(label)) + '</button>';
+}
+
+function aiOutputBox(stepKey, title) {
+  const text = lcState.aiOutputs?.[stepKey];
+  if (!text) return '';
+  return '<div class="q-card blockgap" style="border-color:var(--accent)">' +
+    '<header><strong>✨ ' + esc(title) + '</strong>' + command('lc-copy-ai-output', stepKey, '复制 AI 结果', 'btn sm') + '</header>' +
+    '<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.65;margin:8px 0 0">' + esc(text) + '</pre>' +
+    '</div>';
+}
 
 function getIndustry(id = lcState.industryId) {
   const list = seed.presets?.industries || [];
@@ -2308,9 +2607,12 @@ function lifecycleView() {
   const header = head(
     '全流程招聘引擎',
     '选择行业与岗位类型，一站式走完「需求发掘 → JD 生成自查 → 寻访 → 简历筛选 → 面试题 → 纪要分析 → 谈薪防鸽」全流程。',
-    currentWorkspaceSame
+    '<div class="hgap">' +
+    command('ai-setup', 'api', aiStatusLabel(), isAiReady() ? 'btn' : 'btn primary') +
+    (currentWorkspaceSame
       ? '<span class="chip green">当前工作台已匹配该行业</span>'
-      : command('workspace-industry', ind.id, '将整个工作台切换为「' + ind.shortName + '」示例', 'btn primary')
+      : command('workspace-industry', ind.id, '将整个工作台切换为「' + ind.shortName + '」示例', 'btn')) +
+    '</div>'
   );
 
   const roleOptions = getRoleTemplatesForIndustry(ind);
@@ -2364,6 +2666,7 @@ function renderIntakeStep(ind, role) {
     '<label class="field wide"><span>薪资带宽与职级口径</span><input data-lc="intake.salaryBand" value="' + esc(n.salaryBand) + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('intake', 'AI 补全需求澄清表') +
     command('lc-copy-intake-prompt', '', '复制 AI 需求深挖 Prompt') +
     command('lc-copy-intake-brief', '', '复制需求澄清纪要') +
     command('lc-create-role', '', '一键写入「岗位需求」', 'btn primary') +
@@ -2393,6 +2696,7 @@ function renderJdStep(ind, role) {
     '<textarea id="lc-jd-text" data-lc="jdDraft" rows="16" style="width:100%;line-height:1.75">' + esc(lcState.jdDraft) + '</textarea>' +
     '<div class="split-line blockgap"><span class="meta">当前字数：' + lcState.jdDraft.trim().length + ' 字（建议 BOSS 350–600 字）</span>' +
     '<div class="hgap">' +
+    aiRunButton('jd', 'AI 定制高转化 JD') +
     command('lc-copy-jd-prompt', '', '复制 AI 整改 Prompt') +
     command('lc-copy-jd', '', '复制 JD 正文', 'btn primary') +
     '</div></div></section>';
@@ -2413,7 +2717,8 @@ function renderSourcingStep(ind, role) {
   const left = '<section class="panel"><div class="panel-head"><h2>③ 渠道布尔搜索与目标画像</h2>' + chip(role.name, 'green') + '</div>' +
     '<h3>布尔搜索表达式（可直接粘入猎聘 / 脉脉 / GitHub）</h3>' +
     '<div class="mono-box blockgap" style="margin-top:8px">' + esc(s.booleanQuery) + '</div>' +
-    '<div class="form-actions" style="margin-top:10px">' + command('lc-copy-boolean', '', '复制搜索表达式', 'btn primary') + '</div>' +
+    '<div class="form-actions" style="margin-top:10px">' + aiRunButton('sourcing', 'AI 定制寻访与破冰话术') + command('lc-copy-boolean', '', '复制搜索表达式', 'btn primary') + '</div>' +
+    aiOutputBox('sourcing', 'AI 定制寻访方案（布尔搜索 + 对标企业 + 破冰话术）') +
     '<h3 class="blockgap">建议对标企业与人才池</h3>' +
     '<p class="muted compact" style="margin-top:6px">' + esc(s.targetCompanies) + '</p>' +
     '<h3 class="blockgap">高回复率破冰话术（本岗位定制）</h3>' +
@@ -2475,9 +2780,12 @@ function renderScreenStep(ind, role) {
     '<label class="field"><span>稳定性与风险控制（0–15）：<b>' + sc.riskScore + '</b></span><input type="range" min="0" max="15" data-lc="screen.riskScore" value="' + sc.riskScore + '"></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('screen', 'AI 深度初筛简历') +
     command('lc-copy-screen-prompt', '', '复制 AI 深度初筛 Prompt') +
     command('lc-save-candidate', '', '一键建档入「候选人跟进」', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('screen', 'AI 深度简历评估与追问建议') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="score-card"><div><div class="meta">综合评估得分</div><div style="margin-top:4px">' + chip(verdict[0], verdict[1]) + '</div></div><div class="score-big">' + total + '</div></div>' +
     '<div class="blockgap"><h3>JD 关键词命中分析</h3>' +
@@ -2502,9 +2810,12 @@ function renderInterviewStep(ind, role) {
     ).join('') +
     '<label class="field wide blockgap"><span>补充针对本位候选人的定制追问（可选）</span><textarea data-lc="customQuestion" rows="2" placeholder="例如：核实简历中第二段实习离职原因与接口性能优化具体指标...">' + esc(lcState.customQuestion) + '</textarea></label>' +
     '<div class="form-actions">' +
+    aiRunButton('interview', 'AI 定制面试题与追问') +
     command('lc-copy-interview-guide', '', '复制面试官提纲') +
     command('lc-export-interview-md', '', '导出面试评分卡 (.md)', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('interview', 'AI 定制面试题与追问清单') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="panel-head"><h2>面试官校准提醒</h2></div>' +
     '<p class="muted compact">1. <strong>先问经历再问假设</strong>：让候选人讲亲手做过的具体案例，追问“你个人写了/决定了哪一步”；<br><br>2. <strong>统一评分红线</strong>：一面重基本功与真实度，复试重业务深度与复杂度，终面重潜力与文化匹配；<br><br>3. <strong>面试结束 24h 内留痕</strong>：把原始笔记粘进下一步「面试纪要分析」，避免凭模糊印象做决定。</p>' +
@@ -2529,10 +2840,13 @@ function renderNotesStep(ind, role) {
     '<label class="field wide"><span>粘贴面试逐字稿 / 飞书妙记摘要 / 面试官零散笔记</span><textarea data-lc="notes.transcript" rows="8" placeholder="例如：候选人介绍了主导重构订单状态机的背景，为了解决并发超时关单问题，个人设计了乐观锁和补偿任务，上线后异常单下降 85%；但目前手头有竞品 Offer，期望薪资略高于中位线...">' + esc(nt.transcript) + '</textarea></label>' +
     '</div>' +
     '<div class="form-actions">' +
+    aiRunButton('notes', 'AI 提炼纪要与录用建议') +
     command('lc-copy-notes-prompt', '', '复制 AI 深度分析 Prompt') +
     command('lc-copy-notes-summary', '', '复制标准化评估纪要') +
     command('lc-apply-notes', '', '回写候选人阶段与评语', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('notes', 'AI 结构化面试纪要与风险评估') +
+    '</section>';
 
   const right = '<aside class="panel"><div class="panel-head"><h2>本地实时纪要体检</h2>' + chip('STAR ' + analysis.starCount + '/4', analysis.starCount >= 3 ? 'green' : 'gold') + '</div>' +
     '<h3>STAR 证据完整度</h3><div class="kw-tags">' +
@@ -2603,8 +2917,11 @@ function renderOfferStep() {
       '<label class="checklist-item"><input type="checkbox" data-lc-check="offer:' + i + '"' + (of.checked[i] ? ' checked' : '') + '><span>' + esc(item) + '</span></label>'
     ).join('') +
     '<div class="form-actions">' +
+    aiRunButton('offer', 'AI 生成谈薪话术与防鸽策略') +
     command('lc-add-onboarding-action', '', '一键创建入职保温待办', 'btn primary') +
-    '</div></section>';
+    '</div>' +
+    aiOutputBox('offer', 'AI 定制谈薪话术与反挖角策略') +
+    '</section>';
 
   const templates = [
     ['T+1 发 Offer 次日跟进', '你好，正式 Offer 邮件已发到你邮箱，薪资构成、报到日期和食宿说明都在附件里。这两天如果对团队业务或条款有任何疑问随时问我，方便的话确认一下预计签回时间～'],
@@ -3121,8 +3438,103 @@ function lifecycleEvent(cmd, id) {
       });
       return true;
     }
+    case 'lc-copy-ai-output':
+      void copyText(lcState.aiOutputs?.[id] || '', 'AI 生成结果已复制');
+      return true;
+    case 'lc-ai-run':
+      if (!isAiReady()) {
+        notify('请先花 1 分钟配置 AI Key（或查看零成本网页版 AI 教程）');
+        openAiSetupDialog('api');
+        return true;
+      }
+      void runLifecycleAiStep(id, ind, role);
+      return true;
   }
   return false;
+}
+
+async function runLifecycleAiStep(stepId, ind, role) {
+  if (stepId === 'screen' && !lcState.screen.resumeText.trim()) {
+    notify('请先上传或粘贴候选人简历正文，再让 AI 初筛');
+    return;
+  }
+  if (stepId === 'notes' && !lcState.notes.transcript.trim()) {
+    notify('请先粘贴面试逐字稿或面试官笔记，再让 AI 提炼');
+    return;
+  }
+  const company = currentWorkspace().orgName || '本公司';
+  const sys = `你是服务于「${company}」（${ind.name}）的资深招聘专家/HRBP，正在推进岗位「${role.name}」（${lcState.track}）。输出要求：中文、专业、务实、可直接落地执行，严禁出现性别/年龄/院校等就业歧视表述。`;
+  const n = lcState.intakeNotes;
+  const sc = lcState.screen;
+  const nt = lcState.notes;
+  const of = lcState.offer;
+
+  lcState.aiBusy = stepId;
+  render();
+  try {
+    if (stepId === 'intake') {
+      const prompt = `请根据行业「${ind.name}」、岗位「${role.name}」、当前已有信息（业务痛点：${n.bizGoal || '待补充'}；90天目标：${n.first90Days || '待补充'}；硬门槛：${n.mustHave || '待补充'}；薪资带宽：${n.salaryBand}），帮我补全一份可以直接发给用人经理对齐的需求澄清表。请严格返回如下 JSON：\n{"bizGoal":"...","first90Days":"...","mustHave":"每条一行","niceToHave":"..."}`;
+      const raw = await callAiChat(sys, prompt);
+      const obj = parseAiJson(raw);
+      if (obj) {
+        if (obj.bizGoal) n.bizGoal = String(obj.bizGoal);
+        if (obj.first90Days) n.first90Days = String(obj.first90Days);
+        if (obj.mustHave) n.mustHave = String(obj.mustHave);
+        if (obj.niceToHave) n.niceToHave = String(obj.niceToHave);
+        saveLcState();
+        notify('AI 已自动补全「需求发掘」澄清表');
+      } else {
+        n.bizGoal = raw.slice(0, 600);
+        saveLcState();
+        notify('AI 已生成需求建议并填入业务痛点栏');
+      }
+    } else if (stepId === 'jd') {
+      const ch = lcState.channel === 'boss' ? 'BOSS直聘移动端精简风格（350-550字，亮点前置）' : '官网/猎聘完整专业风格';
+      const prompt = `请为「${company}」的「${role.name}」（${lcState.track}）撰写一份「${ch}」的岗位 JD。\n参考信息：业务背景=${n.bizGoal}；90天目标=${n.first90Days}；硬性门槛=${n.mustHave}；加分项=${n.niceToHave}；薪资带宽=${n.salaryBand}。\n要求：只输出可直接发布的 JD 正文，不要客套话。`;
+      const raw = await callAiChat(sys, prompt);
+      lcState.jdDraft = raw;
+      saveLcState();
+      notify('AI 已生成定制 JD 并完成合规自查');
+    } else if (stepId === 'sourcing') {
+      const prompt = `针对「${company}」的「${role.name}」，请输出：\n1. 猎聘/脉脉/GitHub 布尔搜索表达式（1条）\n2. 建议对标的公司/行业池（3-5家）\n3. 2条高回复率破冰私信话术（每条120字内，突出岗位卖点）。\n硬门槛参考：${n.mustHave}`;
+      lcState.aiOutputs.sourcing = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 寻访方案已生成');
+    } else if (stepId === 'screen') {
+      const prompt = `请对照岗位「${role.name}」（硬门槛：${n.mustHave || (role.keywords || []).join('、')}）深度评估以下简历：\n候选人：${sc.candidateName || '未命名'}\n简历正文：\n${sc.resumeText.slice(0, 6000)}\n\n请先用简洁中文给出【核心优势】【潜在风险/疑点】【一面必问的3个追问】，并在最后附一段 JSON 建议打分：\`\`\`json\n{"hardScore":20,"fitScore":24,"evidenceScore":22,"riskScore":12}\n\`\`\`（四项上限分别为 25/30/30/15）。`;
+      const raw = await callAiChat(sys, prompt);
+      const scores = parseAiJson(raw);
+      if (scores) {
+        if (scores.hardScore != null) sc.hardScore = Math.max(0, Math.min(25, Number(scores.hardScore) || 0));
+        if (scores.fitScore != null) sc.fitScore = Math.max(0, Math.min(30, Number(scores.fitScore) || 0));
+        if (scores.evidenceScore != null) sc.evidenceScore = Math.max(0, Math.min(30, Number(scores.evidenceScore) || 0));
+        if (scores.riskScore != null) sc.riskScore = Math.max(0, Math.min(15, Number(scores.riskScore) || 0));
+      }
+      lcState.aiOutputs.screen = raw.replace(/```json[\s\S]*?```/gi, '').trim();
+      saveLcState();
+      notify('AI 深度初筛完成，已同步建议评分');
+    } else if (stepId === 'interview') {
+      const prompt = `请为「${role.name}」设计 4 道高区分度业务面试题（每题附考察维度、高分信号、警惕红旗）。${sc.resumeText.trim() ? '\n请结合该候选人简历重点针对性出题：\n' + sc.resumeText.slice(0, 2500) : ''}`;
+      lcState.aiOutputs.interview = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 定制面试题已生成');
+    } else if (stepId === 'notes') {
+      const prompt = `请将以下「${nt.candidateName || '候选人'}」的「${nt.round}」原始面试笔记整理为标准化评估纪要（包含：1. STAR 关键事实提炼；2. 能力优缺点；3. 潜在风险与待核实项；4. 明确录用/推进建议）：\n\n${nt.transcript.slice(0, 6000)}`;
+      lcState.aiOutputs.notes = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 面试纪要分析完成');
+    } else if (stepId === 'offer') {
+      const prompt = `候选人「${of.candidateName || '拟录用人选'}」当前月薪 ${of.currMonthly}K×${of.currMonths}薪（补贴${of.currBonus}K），我方拟定 ${of.offerMonthly}K×${of.offerMonths}薪（签字费/补贴${of.offerBonus}K）。请生成：\n1. 电话谈薪核心切入话术（如何算清总包与成长账）\n2. 针对候选人压薪/拿竞品 Offer 逼宫的 2 条应对策略\n3. 发 Offer 后到入职前的关键防鸽动作。`;
+      lcState.aiOutputs.offer = await callAiChat(sys, prompt);
+      saveLcState();
+      notify('AI 谈薪与防鸽策略已生成');
+    }
+  } catch (err) {
+    notify(err.message || 'AI 调用失败，请检查网络或 Key 配置');
+  } finally {
+    lcState.aiBusy = '';
+    render();
+  }
 }
 
 // --- Zero-dependency local resume parser (.txt / .md / .html / .docx / .pdf) ---
@@ -3224,19 +3636,64 @@ function decodePdfLiteral(s) {
 }
 
 function extractPdfOperators(content) {
+  // O(N) linear-time scanner (zero regex backtracking) so malformed/binary PDF streams never freeze the tab
+  const text = content.length > 200000 ? content.slice(0, 200000) : content;
   const chunks = [];
-  const tjRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[((?:[^[\]]|\n)*?)\]\s*TJ/g;
-  let m;
-  let guard = 0;
-  while ((m = tjRe.exec(content)) && guard++ < 5000) {
-    if (m[1] != null) {
-      chunks.push(decodePdfLiteral(m[1]));
-    } else if (m[2] != null) {
-      const inner = [];
-      const partRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
-      let pm;
-      while ((pm = partRe.exec(m[2]))) inner.push(decodePdfLiteral(pm[1]));
-      if (inner.length) chunks.push(inner.join(''));
+  const len = text.length;
+  let i = 0;
+
+  const readLiteral = () => {
+    let out = '';
+    let depth = 1;
+    i++; // skip opening '('
+    while (i < len && depth > 0) {
+      const ch = text[i];
+      if (ch === '\\' && i + 1 < len) {
+        out += ch + text[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) { i++; break; }
+      }
+      if (out.length < 4000) out += ch;
+      i++;
+    }
+    return decodePdfLiteral(out);
+  };
+
+  while (i < len && chunks.length < 5000) {
+    const ch = text[i];
+    if (ch === '(') {
+      const lit = readLiteral();
+      let j = i;
+      while (j < len && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (text[j] === 'T' && text[j + 1] === 'j') {
+        if (lit) chunks.push(lit);
+        i = j + 2;
+      }
+    } else if (ch === '[') {
+      const arrParts = [];
+      i++;
+      const arrLimit = Math.min(len, i + 12000);
+      while (i < arrLimit && text[i] !== ']') {
+        if (text[i] === '(') {
+          arrParts.push(readLiteral());
+        } else {
+          i++;
+        }
+      }
+      if (i < len && text[i] === ']') i++;
+      let j = i;
+      while (j < len && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (text[j] === 'T' && text[j + 1] === 'J' && arrParts.length) {
+        chunks.push(arrParts.join(''));
+        i = j + 2;
+      }
+    } else {
+      i++;
     }
   }
   return chunks.join(' ').replace(/\s{2,}/g, ' ').trim();
@@ -3250,6 +3707,10 @@ async function extractPdfText(u8) {
   while (pos < latin.length && streamCount < 80) {
     const sIdx = latin.indexOf('stream', pos);
     if (sIdx < 0) break;
+    if (sIdx > 0 && /[a-zA-Z]/.test(latin[sIdx - 1])) {
+      pos = sIdx + 6;
+      continue;
+    }
     let dataStart = sIdx + 6;
     if (latin[dataStart] === '\r' && latin[dataStart + 1] === '\n') dataStart += 2;
     else if (latin[dataStart] === '\n') dataStart += 1;
@@ -3263,6 +3724,7 @@ async function extractPdfText(u8) {
 
     pos = eIdx + 9;
     streamCount++;
+    if (streamCount % 8 === 0) await new Promise(r => setTimeout(r, 0));
     const len = dataEnd - dataStart;
     if (len <= 0 || len > 512 * 1024) continue; // Skip empty or giant image/font streams
 
@@ -3624,6 +4086,8 @@ function render() {
     sources: sourcesView
   };
   document.querySelector('#view').innerHTML = (storageError ? '<p class="note">' + esc(storageError) + '</p>' : '') + views[page]();
+  const aiTopBtn = document.querySelector('#ai-top-btn');
+  if (aiTopBtn && typeof aiStatusLabel === 'function') aiTopBtn.textContent = aiStatusLabel();
 }
 
 function navigate(id, writeHash = true) {
@@ -3666,6 +4130,7 @@ document.addEventListener('click', async ev => {
   switch (cmd) {
     case 'nav': navigate(id); break;
     case 'close': closeDialog(); break;
+    case 'ai-setup': openAiSetupDialog(id || 'api'); break;
     case 'tab': filters[page].tab = id; render(); break;
     case 'case-mode': filters.cases.mode = id; render(); break;
     case 'cases-sla':
