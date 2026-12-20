@@ -36,6 +36,16 @@ function findBrowserExecutable() {
   });
 
   try {
+    // 0. Render 192px and 512px PNG app icons from docs/assets/icon.svg
+    const iconSvg = fs.readFileSync(path.join(assetsDir, 'icon.svg'), 'utf8');
+    for (const size of [192, 512]) {
+      const iCtx = await browser.newContext({viewport: {width: size, height: size}, deviceScaleFactor: 1});
+      const iPg = await iCtx.newPage();
+      await iPg.setContent('<!doctype html><body style="margin:0;background:transparent;overflow:hidden">' + iconSvg.replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</body>');
+      await iPg.screenshot({path: path.join(assetsDir, 'icon-' + size + '.png'), omitBackground: true});
+      await iCtx.close();
+    }
+
     const ctx = await browser.newContext({
       viewport: {width: 1440, height: 920},
       deviceScaleFactor: 2,

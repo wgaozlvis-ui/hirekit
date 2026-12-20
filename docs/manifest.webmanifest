@@ -1,12 +1,12 @@
 {
   "name": "HireKit · AI 招聘工作台",
   "short_name": "HireKit",
-  "description": "零依赖全流程多行业招聘 BP 工作台与 13 大 HR AI 技能套件",
+  "description": "Apple-style local-first & cloud-synced full-lifecycle Recruiting Workbench + 13 HR AI Agent Skills",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
+  "theme_color": "#0066dc",
   "lang": "zh-CN",
   "icons": [
     {
@@ -14,6 +14,18 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

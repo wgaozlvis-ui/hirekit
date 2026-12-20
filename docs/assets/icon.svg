@@ -1,12 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1d1d1f"/>
-      <stop offset="100%" stop-color="#3a3a3c"/>
+    <linearGradient id="hk-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a84ff"/>
+      <stop offset="55%" stop-color="#0066dc"/>
+      <stop offset="100%" stop-color="#004bb5"/>
+    </linearGradient>
+    <radialGradient id="hk-glow" cx="0.24" cy="0.18" r="0.72">
+      <stop offset="0%" stop-color="#70d7ff" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#0066dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hk-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#e8f2ff" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="hk-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#30d158"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <rect x="26" y="30" width="76" height="15" rx="7.5" fill="#5ac8fa"/>
-  <rect x="26" y="56.5" width="58" height="15" rx="7.5" fill="#ffffff"/>
-  <rect x="26" y="83" width="40" height="15" rx="7.5" fill="#34c759"/>
+  <!-- macOS Squircle Base -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#hk-bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#hk-glow)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+
+  <!-- Geometric "H" Talent Monogram -->
+  <rect x="31" y="31" width="17" height="66" rx="8.5" fill="url(#hk-glass)"/>
+  <rect x="80" y="50" width="17" height="47" rx="8.5" fill="url(#hk-glass)"/>
+  <path d="M40 64 C54 64, 62 56, 88 56" fill="none" stroke="url(#hk-glass)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Talent Spark / Verification Dot -->
+  <circle cx="88.5" cy="35.5" r="10.5" fill="url(#hk-mint)"/>
+  <circle cx="88.5" cy="35.5" r="10.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
 </svg>
