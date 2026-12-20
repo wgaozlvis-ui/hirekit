@@ -330,7 +330,7 @@ function validState(v) {
       plain(r) && typeof r.id === 'string' && r.id.length > 0 && typeof r[name] === 'string' &&
       (!r.sources || (Array.isArray(r.sources) && r.sources.every(s => sourceIDs.has(s))))
     )) return false;
-    const texts = ['track', 'stage', 'status', 'asOf', 'due', 'scope', 'priority', 'focus', 'role', 'notes', 'reason', 'owner', 'next', 'linkedRoleId', 'localEvidence'];
+    const texts = ['track', 'stage', 'status', 'asOf', 'due', 'scope', 'priority', 'focus', 'role', 'notes', 'reason', 'owner', 'next', 'linkedRoleId', 'localEvidence', 'phone', 'channel', 'expectedSalary', 'interviewer'];
     if (v[key].some(r => texts.some(k => r[k] != null && typeof r[k] !== 'string'))) return false;
     const ids = new Set(v[key].map(r => r.id));
     if (ids.size !== v[key].length) return false;
@@ -548,8 +548,8 @@ function parseCsv(text) {
 
 function exportCasesCsv() {
   const ws = currentWorkspace();
-  const header = ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '进展日期', '跟进日', '下一步', '进展记录'];
-  const lines = [header, ...ds.cases.map(c => [c.name, c.track, c.role, c.stage, c.asOf, c.due, c.next, c.notes])]
+  const header = ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录'];
+  const lines = [header, ...ds.cases.map(c => [c.name, c.track, c.role, c.stage, c.phone || '', c.channel || '', c.expectedSalary || '', c.interviewer || '', c.asOf, c.due, c.next, c.notes])]
     .map(r => r.map(csvCell).join(',')).join('\r\n');
   downloadFile((ws.org || '招聘') + '_候选人台账_' + day() + '.csv', '\uFEFF' + lines, 'text/csv;charset=utf-8');
   notify('已导出 Excel 兼容 CSV 台账（' + ds.cases.length + ' 人）');
@@ -557,9 +557,9 @@ function exportCasesCsv() {
 
 function downloadCsvTemplate() {
   const sample = [
-    ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '进展日期', '跟进日', '下一步', '进展记录'],
-    ['张明远', '社招', '后端开发工程师', '一面通过', day(), reportShift(day(), 2), '协调业务总监安排复试', '5年Java高并发经验，一面算法与数据库扎实'],
-    ['林小语', '校招', '产品经理', '待筛选', day(), reportShift(day(), 1), '电话初筛核实实习产出', '2027届应届生，有2段SaaS产品实习']
+    ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录'],
+    ['张明远', '社招', '后端开发工程师', '一面通过', '138****0001', 'BOSS直聘', '18K·14薪', '陈工', day(), reportShift(day(), 2), '协调业务总监安排复试', '5年Java高并发经验，一面算法与数据库扎实'],
+    ['林小语', '校招', '产品经理', '待筛选', '139****0002', '校招官网', '12K', '周经理', day(), reportShift(day(), 1), '电话初筛核实实习产出', '2027届应届生，有2段SaaS产品实习']
   ].map(r => r.map(csvCell).join(',')).join('\r\n');
   downloadFile('候选人批量导入模板.csv', '\uFEFF' + sample, 'text/csv;charset=utf-8');
   notify('已下载 CSV 导入模板');
@@ -626,9 +626,13 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
     const col = (...names) => hdr.findIndex(h => names.some(n => h.includes(n)));
     const idx = {
       name: col('候选人姓名', '牛人姓名', '姓名', 'name'),
-      track: col('招聘类型', '招聘渠道', '投递渠道', '渠道', '类型', 'track'),
+      track: col('招聘类型', '类型', 'track'),
       role: col('投递职位', '应聘岗位', '应聘职位', '沟通职位', '职位', '岗位', 'role'),
       stage: col('招聘阶段', '当前阶段', '阶段', '状态', 'stage'),
+      phone: col('手机', '电话', '微信', '联系', 'phone'),
+      channel: col('来源渠道', '投递渠道', '招聘渠道', '渠道', 'channel'),
+      expectedSalary: col('期望薪资', '薪资', 'salary'),
+      interviewer: col('面试官', '负责人', 'interviewer'),
       asOf: col('最新进展时间', '进展日期', '确认日期', '更新时间', '投递时间', '日期', 'asof'),
       due: col('跟进日', '下次', 'due'),
       next: col('下一步', '待办', '动作', 'next'),
@@ -649,9 +653,13 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
         const role = (r[idx.role] || '').trim();
         if (!name || !role) { skipped++; continue; }
         const trackRaw = idx.track >= 0 ? (r[idx.track] || '').trim() : '';
-        const track = /校/.test(trackRaw) ? '校招' : '社招';
+        const channelVal = idx.channel >= 0 ? (r[idx.channel] || '').trim() : '';
+        const track = /校/.test(trackRaw + channelVal) ? '校招' : '社招';
         const rawStage = idx.stage >= 0 ? (r[idx.stage] || '').trim() : '';
         const stage = normalizeHrisStage(rawStage);
+        const phone = idx.phone >= 0 ? (r[idx.phone] || '').trim() : '';
+        const expectedSalary = idx.expectedSalary >= 0 ? (r[idx.expectedSalary] || '').trim() : '';
+        const interviewer = idx.interviewer >= 0 ? (r[idx.interviewer] || '').trim() : '';
         const asOf = parseIso(idx.asOf >= 0 ? r[idx.asOf] : '') || day();
         const due = parseIso(idx.due >= 0 ? r[idx.due] : '');
         const next = idx.next >= 0 ? (r[idx.next] || '').trim() : '';
@@ -661,6 +669,10 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
           if (asOf >= (existing.asOf || '')) {
             existing.stage = stage;
             existing.asOf = asOf;
+            if (phone) existing.phone = phone;
+            if (channelVal) existing.channel = channelVal;
+            if (expectedSalary) existing.expectedSalary = expectedSalary;
+            if (interviewer) existing.interviewer = interviewer;
             if (due) existing.due = due;
             if (next) existing.next = next;
             if (notes) existing.notes = [existing.notes, notes].filter(Boolean).join('\n');
@@ -673,7 +685,7 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
         } else {
           draft.cases.push({
             id: 'case-' + crypto.randomUUID(),
-            name, track, role, stage, asOf, due, next, notes,
+            name, track, role, stage, phone, channel: channelVal, expectedSalary, interviewer, asOf, due, next, notes,
             sources: [],
             localUpdatedAt: new Date().toISOString(),
             localEvidence: hrisSourceLabels[sourceType] + ' 批量导入新增（' + file.name + '）'
@@ -767,7 +779,7 @@ const navPages = [
 let page = 'home';
 const filters = {
   roles: {tab: '全部', q: ''},
-  cases: {tab: '全部', q: '', stage: '全部阶段', mode: 'table'},
+  cases: {tab: '全部', q: '', stage: '全部阶段', mode: 'table', sla: ''},
   actions: {tab: '待办', q: ''},
   business: {tab: '全部', q: ''},
   sources: {q: ''}
@@ -902,8 +914,8 @@ function homeView() {
     '<div class="legend">' + g.map((r, i) => '<button data-cmd="role-detail" data-id="' + esc(r.id) + '"><i class="swatch palette' + (i % 5) + '"></i>' + esc(goalLabel(r)) + ' ' + r.target + ' 人</button>').join('') + '</div></div></section>';
 
   const slaStrip = '<section class="sla-strip" aria-label="今日招聘 SLA 风险预警">' +
-    '<button class="sla-card ' + (sla.offerRisk.length ? 'crit' : '') + '" data-cmd="nav" data-id="cases"><div><strong>' + sla.offerRisk.length + ' 人</strong><small>终面通过 / 审批 / 待签 Offer（高危防鸽）</small></div>' + chip(sla.offerRisk.length ? '优先盯紧' : '平稳', sla.offerRisk.length ? 'red' : 'green') + '</button>' +
-    '<button class="sla-card ' + (sla.pendingFb.length ? 'crit' : '') + '" data-cmd="nav" data-id="cases"><div><strong>' + sla.pendingFb.length + ' 人</strong><small>面试反馈滞留超过 48 小时</small></div>' + chip(sla.pendingFb.length ? '立即催收' : '达标', sla.pendingFb.length ? 'red' : 'green') + '</button>' +
+    '<button class="sla-card ' + (sla.offerRisk.length ? 'crit' : '') + '" data-cmd="cases-sla" data-id="offerRisk"><div><strong>' + sla.offerRisk.length + ' 人</strong><small>终面通过 / 审批 / 待签 Offer（点击筛出）</small></div>' + chip(sla.offerRisk.length ? '优先盯紧' : '平稳', sla.offerRisk.length ? 'red' : 'green') + '</button>' +
+    '<button class="sla-card ' + (sla.pendingFb.length ? 'crit' : '') + '" data-cmd="cases-sla" data-id="pendingFb"><div><strong>' + sla.pendingFb.length + ' 人</strong><small>面试反馈滞留超过 48 小时（点击筛出）</small></div>' + chip(sla.pendingFb.length ? '立即催收' : '达标', sla.pendingFb.length ? 'red' : 'green') + '</button>' +
     '<button class="sla-card ' + (sla.overdue ? 'warn' : '') + '" data-cmd="nav" data-id="actions"><div><strong>' + sla.overdue + ' 项</strong><small>已过计划跟进日的候选人或事项</small></div>' + chip(sla.overdue ? '待清理' : '清零', sla.overdue ? 'gold' : 'green') + '</button>' +
     '</section>';
 

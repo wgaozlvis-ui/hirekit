@@ -51,11 +51,13 @@ function casesKanban(records) {
 
 function casesView() {
   const f = filters.cases;
+  const slaSet = f.sla ? new Set((slaSummary()[f.sla] || []).map(x => x.id)) : null;
   const stages = [...new Set(ds.cases.map(r => r.stage).filter(Boolean))].sort();
   const records = ds.cases.filter(r =>
+    (!slaSet || slaSet.has(r.id)) &&
     (f.tab === '全部' || r.track === f.tab) &&
     (f.stage === '全部阶段' || r.stage === f.stage) &&
-    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes)
+    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes, r.phone, r.channel, r.interviewer)
   ).sort((a, b) => Number(openCase(b)) - Number(openCase(a)) || (a.due || '9999').localeCompare(b.due || '9999') || (b.asOf || '').localeCompare(a.asOf || ''));
 
   const modeTabs = '<div class="tabs">' +
@@ -63,11 +65,19 @@ function casesView() {
     '<button class="tab ' + (f.mode === 'kanban' ? 'selected' : '') + '" data-cmd="case-mode" data-id="kanban">看板视图（Kanban）</button>' +
     '</div>';
 
+  const slaBanner = f.sla
+    ? '<div class="hgap" style="margin-bottom:10px">' +
+      chip(f.sla === 'offerRisk' ? '预警筛选：高意向 / 谈薪超时未推进' : '预警筛选：面试后待收反馈 (>3天)', f.sla === 'offerRisk' ? 'red' : 'gold') +
+      command('cases-sla-clear', '', '清除预警筛选', 'btn sm') +
+      '</div>'
+    : '';
+
   const body = f.mode === 'kanban'
     ? casesKanban(records)
     : table(['候选人', '应聘岗位', '最近阶段与预警', '下一步', '跟进日', '进展日期'], records.map(r => {
       const sla = caseSlaFlag(r);
-      return '<tr><td>' + command('case-detail', r.id, r.name, 'table-link') + '</td>' +
+      const subMeta = [r.channel, r.phone, r.interviewer ? '面试官:' + r.interviewer : ''].filter(Boolean).join(' · ');
+      return '<tr><td>' + command('case-detail', r.id, r.name, 'table-link') + (subMeta ? '<div class="meta">' + esc(subMeta) + '</div>' : '') + '</td>' +
         '<td>' + esc(r.role) + '<div class="meta">' + esc(r.track) + '</div></td>' +
         '<td><div class="hgap">' + chip(r.stage, /未通过|淘汰|关闭|放弃/.test(r.stage) ? '' : /待|排期/.test(r.stage) ? 'gold' : 'green') + (sla ? chip(sla.label, sla.level) : '') + '</div></td>' +
         '<td>' + esc(r.next || '待补') + '</td>' +
@@ -87,8 +97,8 @@ function casesView() {
     modeTabs +
     tabs(['全部', '校招', '社招'], f.tab) +
     '<select id="stage-filter" aria-label="筛选阶段">' + ['全部阶段', ...stages].map(v => '<option ' + (f.stage === v ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
-    searchBox('搜索姓名、岗位或进展', f.q) +
-    '</div><div class="split-line" style="margin-bottom:10px"><p class="meta">匹配 ' + records.length + ' 人 / 工作台共 ' + ds.cases.length + ' 人</p>' + command('scope', '', '收录范围', 'link-btn') + '</div>' +
+    searchBox('搜索姓名、岗位、渠道或面试官', f.q) +
+    '</div>' + slaBanner + '<div class="split-line" style="margin-bottom:10px"><p class="meta">匹配 ' + records.length + ' 人 / 工作台共 ' + ds.cases.length + ' 人</p>' + command('scope', '', '收录范围', 'link-btn') + '</div>' +
     body + '</section>';
 }
 
@@ -250,6 +260,48 @@ document.addEventListener('click', async ev => {
     case 'close': closeDialog(); break;
     case 'tab': filters[page].tab = id; render(); break;
     case 'case-mode': filters.cases.mode = id; render(); break;
+    case 'cases-sla':
+      filters.cases.sla = id;
+      filters.cases.tab = '全部';
+      filters.cases.stage = '全部阶段';
+      navigate('cases');
+      break;
+    case 'cases-sla-clear':
+      filters.cases.sla = '';
+      render();
+      break;
+    case 'case-nudge': {
+      const row = ds.cases.find(c => c.id === id);
+      if (!row) break;
+      const target = row.interviewer ? '@' + row.interviewer + ' ' : '';
+      const isOffer = /offer|谈薪|终面/i.test(row.stage || '');
+      const msg = isOffer
+        ? `${target}麻烦同步下【${row.role}】候选人 ${row.name} 的${row.stage}最终结论与薪资定级建议（当前卡点：${row.next || '待推进'}），候选人手头可能还有其他进度，咱们尽量今天内定下来。`
+        : `${target}麻烦抽空在系统里补一下【${row.role}】候选人 ${row.name} 的面试评价和通过/淘汰结论（当前阶段：${row.stage}，下一步：${row.next || '待确认'}），方便我这边及时推进或给候选人反馈，辛苦啦！`;
+      await copyText(msg, '已复制催反馈/跟进话术');
+      break;
+    }
+    case 'case-to-notes': {
+      const row = ds.cases.find(c => c.id === id);
+      if (!row) break;
+      closeDialog();
+      lcState.notes.caseId = row.id;
+      lcState.notes.candidateName = row.name;
+      lcState.step = 'notes';
+      saveLcState();
+      navigate('lifecycle');
+      break;
+    }
+    case 'case-to-offer': {
+      const row = ds.cases.find(c => c.id === id);
+      if (!row) break;
+      closeDialog();
+      lcState.offer.candidateName = row.name;
+      lcState.step = 'offer';
+      saveLcState();
+      navigate('lifecycle');
+      break;
+    }
     case 'case-advance': {
       const [cid, nextStage] = id.split('|');
       const row = ds.cases.find(c => c.id === cid);

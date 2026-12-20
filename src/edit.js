@@ -20,6 +20,10 @@ const recordFields = {
     {key: 'track', label: '招聘类型', options: ['校招', '社招'], required: true},
     {key: 'role', label: '应聘岗位', required: true, roleList: true},
     {key: 'linkedRoleId', label: '关联用人需求', kind: 'roleRef', wide: true},
+    {key: 'phone', label: '手机 / 微信', hint: '方便电话邀约与回访'},
+    {key: 'channel', label: '来源渠道', list: ['BOSS直聘', '猎聘', '内部推荐', '校招官网', '脉脉', '智联/前程']},
+    {key: 'expectedSalary', label: '期望薪资', hint: '如 18K·14薪'},
+    {key: 'interviewer', label: '对接面试官', hint: '如 陈工 / 苏总监'},
     {key: 'stage', label: '当前阶段', required: true, options: ['待筛选', '邀约中', '待一面', '一面待反馈', '一面通过', '复试已排期', '复试待反馈', '二面通过', '待终面', '终面待反馈', '终面通过', '终面未通过', '录用审批中', 'Offer 已发', 'Offer 已签回', '已入职', '已淘汰', '已退出', '暂缓']},
     {key: 'asOf', label: '进展确认日期', kind: 'date', required: true},
     {key: 'due', label: '下次跟进日期', kind: 'date'},
@@ -116,6 +120,12 @@ function recordDetail(type, row) {
     return '<details class="hist"><summary><time>' + esc(recordDateTime(item.at)) + '</time>' + esc(item.summary) + '</summary>' + changes + evidence + '</details>';
   }).join('');
   const toggle = type === 'action' ? command('action-toggle', row.id, isDone(row) ? '重新打开' : '标记完成') : '';
+  const caseQuick = type === 'case'
+    ? command('case-nudge', row.id, '📋 复制催反馈/跟进话术') +
+      command('case-to-notes', row.id, '📝 写面试纪要') +
+      command('case-to-offer', row.id, '💰 谈薪测算')
+    : '';
+  const delBtn = (type === 'role' && row.key) ? '' : command(type + '-delete', row.id, '删除', 'btn danger');
   openDialog(
     recordLabel(row),
     current +
@@ -123,7 +133,7 @@ function recordDetail(type, row) {
     local +
     initial +
     (past ? '<h3 class="sources-heading">变更记录</h3>' + past : '') +
-    '<div class="form-actions">' + toggle + command(type + '-edit', row.id, '编辑' + recordNames[type], 'btn primary') + '</div>'
+    '<div class="form-actions">' + delBtn + caseQuick + toggle + command(type + '-edit', row.id, '编辑' + recordNames[type], 'btn primary') + '</div>'
   );
 }
 
@@ -274,8 +284,17 @@ function toggleRecordAction(row) {
   });
 }
 
+function deleteRecordPrompt(type, row) {
+  openDialog(
+    '确认删除' + recordNames[type],
+    '<p>确定要删除「<strong>' + esc(recordLabel(row)) + '</strong>」吗？删除后将从当前工作台移除（已保留在操作前的历史备份中）。</p>' +
+    '<div class="form-actions"><button class="btn" data-cmd="' + type + '-detail" data-id="' + esc(row.id) + '">取消</button>' +
+    '<button class="btn danger" data-cmd="' + type + '-delete-confirm" data-id="' + esc(row.id) + '">确认删除</button></div>'
+  );
+}
+
 function recordEvent(cmd, id) {
-  const match = /^(role|case|action)-(new|detail|edit|toggle)$/.exec(cmd);
+  const match = /^(role|case|action)-(new|detail|edit|toggle|delete|delete-confirm)$/.exec(cmd);
   if (!match) return false;
   const [, type, operation] = match;
   if (operation === 'toggle' && type !== 'action') return false;
@@ -284,6 +303,15 @@ function recordEvent(cmd, id) {
   if (!row) { notify('未找到这条记录，请刷新列表。'); return true; }
   if (operation === 'detail') recordDetail(type, row);
   else if (operation === 'edit') recordEditor(type, row);
+  else if (operation === 'delete') deleteRecordPrompt(type, row);
+  else if (operation === 'delete-confirm') {
+    void saveChange(draft => {
+      draft.cleanSlate = true;
+      draft[recordLists[type]] = draft[recordLists[type]].filter(item => item.id !== id);
+    }, '删除' + recordNames[type] + ' · ' + recordLabel(row), type, id).then(ok => {
+      if (ok) notify('已删除「' + recordLabel(row) + '」');
+    });
+  }
   else toggleRecordAction(row);
   return true;
 }

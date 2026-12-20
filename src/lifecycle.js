@@ -390,8 +390,13 @@ function renderScreenStep(ind, role) {
   const verdict = total >= 80 ? ['强烈推荐推进', 'green'] : total >= 65 ? ['建议沟通核实后推进', 'gold'] : ['暂不建议推进', 'red'];
   const match = analyzeResumeMatch(sc.resumeText, role);
 
+  const batchCount = (sc.batch || []).filter(item => item.total >= 65).length;
   const batchHtml = (sc.batch || []).length > 1
-    ? '<div class="batch-list">' + sc.batch.map((item, i) =>
+    ? '<div class="batch-list">' +
+      '<div class="split-line" style="margin-bottom:8px"><span class="meta">已解析 ' + sc.batch.length + ' 份简历 · 其中 ' + batchCount + ' 份达到推荐阈值（≥65分）</span>' +
+      (batchCount ? command('lc-batch-save-all', '', '一键批量入库合格候选人 (' + batchCount + ')', 'btn sm primary') : '') +
+      '</div>' +
+      sc.batch.map((item, i) =>
       '<div class="batch-row ' + (item.fileName === sc.fileName ? 'active' : '') + '">' +
       '<div><strong>' + esc(item.candidateName || item.fileName) + '</strong> <span class="meta">(' + esc(item.fileName) + ')</span></div>' +
       '<div class="hgap">' + chip('命中 ' + item.ratio + '%', item.ratio >= 60 ? 'green' : 'gold') + chip(item.total + ' 分', item.total >= 80 ? 'green' : item.total >= 65 ? 'gold' : 'red') +
@@ -833,6 +838,44 @@ function lifecycleEvent(cmd, id) {
         });
         render();
       }
+      return true;
+    }
+    case 'lc-batch-save-all': {
+      const items = (lcState.screen.batch || []).filter(item => item.total >= 65);
+      if (!items.length) { notify('暂无达到推荐阈值（≥65分）的候选人'); return true; }
+      const roleName = role.name;
+      let added = 0;
+      let skipped = 0;
+      saveChange(draft => {
+        for (const item of items) {
+          const name = (item.candidateName || item.fileName || '').replace(/\.[^.]+$/, '').trim() || '未命名候选人';
+          const candidateRow = {
+            name,
+            track: lcState.track,
+            role: roleName
+          };
+          if (recordDuplicate('case', draft.cases, candidateRow)) {
+            skipped += 1;
+            continue;
+          }
+          added += 1;
+          draft.cases.unshift({
+            id: uid('c'),
+            name,
+            track: lcState.track,
+            role: roleName,
+            stage: '简历筛选通过',
+            next: '约一面',
+            due: futureDay(2),
+            asOf: day(),
+            notes: `批量初筛 ${item.total} 分（关键词命中 ${item.ratio}%）；来源文件：${item.fileName}`,
+            localUpdatedAt: new Date().toISOString(),
+            localEvidence: '批量简历初筛自动入库'
+          });
+        }
+      }, `批量初筛入库 ${added} 位候选人` + (skipped ? `（跳过重复 ${skipped} 位）` : '')).then(() => {
+        notify(`已批量入库 ${added} 位候选人` + (skipped ? `，跳过 ${skipped} 位重复` : ''));
+      });
       return true;
     }
     case 'lc-step':

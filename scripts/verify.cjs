@@ -97,6 +97,9 @@ function findBrowserExecutable() {
     assert.equal(await pg.locator('.batch-row').count(), 2);
     assert.equal(await pg.locator('[data-lc="screen.candidateName"]').inputValue(), '王明哲');
     assert.match(await pg.locator('.lc-grid > aside').innerText(), /40%/);
+    if (await pg.locator('[data-cmd="lc-batch-save-all"]').count()) {
+      await b('lc-batch-save-all').click();
+    }
 
     // Also test a compressed PDF stream (FlateDecode) + malformed stream to ensure zero hang
     const zlib = require('node:zlib');
@@ -178,6 +181,29 @@ function findBrowserExecutable() {
     await pg.locator('#csv-upload').setInputFiles({name: 'batch.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleCsv, 'utf8')});
     await pg.locator('[data-search]').fill('赵凌云CSV');
     assert.equal(await pg.locator('#view tbody tr').count(), 1);
+
+    // Verify candidate detail quick actions: nudge, jump to notes, delete with confirm
+    await pg.locator('#view tbody tr [data-cmd="case-detail"]').first().click();
+    await b('case-nudge', '', '#dialog').click();
+    await b('case-to-notes', '', '#dialog').click();
+    assert.equal(await pg.locator('[data-lc="notes.candidateName"]').inputValue(), '赵凌云CSV');
+
+    await nav('cases');
+    await pg.locator('[data-search]').fill('赵凌云CSV');
+    await pg.locator('#view tbody tr [data-cmd="case-detail"]').first().click();
+    await b('case-delete', '', '#dialog').click();
+    await b('case-delete-confirm', '', '#dialog').click();
+    await pg.waitForFunction(() => !document.querySelector('#dialog').open);
+    assert.equal(await pg.locator('#view tbody tr .empty').count(), 1);
+    await pg.locator('[data-search]').fill('');
+
+    // Verify Home SLA alert card -> filtered Candidates -> clear SLA filter
+    await nav('home');
+    if (await pg.locator('[data-cmd="cases-sla"]').count()) {
+      await pg.locator('[data-cmd="cases-sla"]').first().click();
+      await b('cases-sla-clear').waitFor();
+      await b('cases-sla-clear').click();
+    }
 
     // Test Feishu Hire exported CSV auto-detection & stage normalization ("Offer 沟通" -> "Offer 已发")
     const feishuCsv = '\uFEFF候选人姓名,投递职位,招聘阶段,投递渠道,最新进展时间\n吴思哲飞书,AI应用工程师,Offer 沟通,社招内推,2026/12/15\n';
