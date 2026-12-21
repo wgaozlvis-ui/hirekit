@@ -65,6 +65,12 @@ function findBrowserExecutable() {
     await pg.locator('#lc-jd-text').waitFor();
     await pg.screenshot({path: path.join(assetsDir, 'preview-lifecycle-jd.png')});
 
+    await pg.locator('.flow-config').click();
+    await pg.locator('#flow-template').selectOption({label: '校招批次'});
+    await pg.locator('[data-flow="apply"]').click();
+    await pg.locator('#dialog').screenshot({path: path.join(assetsDir, 'preview-workflow.png')});
+    await pg.keyboard.press('Escape');
+
     // 3. Lifecycle Studio - Resume Screening & Keyword Match + 4D Scorecard
     await pg.locator('.stepper [data-cmd="lc-step"][data-id="screen"]').click();
     await pg.locator('[data-lc="screen.candidateName"]').fill('陈知行（示例）');
@@ -93,6 +99,7 @@ function findBrowserExecutable() {
       screenshots: [
         'docs/assets/preview-home.png',
         'docs/assets/preview-lifecycle-jd.png',
+        'docs/assets/preview-workflow.png',
         'docs/assets/preview-lifecycle-screen.png',
         'docs/assets/preview-kanban.png',
         'docs/assets/preview-report.png'

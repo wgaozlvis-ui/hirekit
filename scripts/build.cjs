@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const dataDir = path.join(root, 'data');
 const srcDir = path.join(root, 'src');
 
-const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8').replace(/^\uFEFF/, '');
+const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 
 const workspace = JSON.parse(read(dataDir, 'workspace.json'));
 const roles = JSON.parse(read(dataDir, 'roles.json'));
@@ -75,7 +75,7 @@ for (const [indId, pack] of Object.entries(presets.demoPacks || {})) {
   }
 }
 
-const scripts = ['base.js', 'ai.js', 'edit.js', 'report.js', 'lifecycle.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
+const scripts = ['workflow.js', 'base.js', 'ai.js', 'edit.js', 'report.js', 'lifecycle.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
 new vm.Script(scripts);
 
 const pageTitle = [seed.workspace?.ownerName, seed.workspace?.productName || 'HireKit'].filter(Boolean).join(' · ');

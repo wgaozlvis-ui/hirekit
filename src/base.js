@@ -71,6 +71,7 @@ const emptyState = (industryId = 'tech-ai') => {
     activeIndustry: industryId,
     customWorkspace: {},
     customTemplates: [],
+    workflows: {},
     revision: 'initial',
     roles: structuredClone(pack.roles),
     cases: structuredClone(pack.cases),
@@ -81,6 +82,10 @@ const emptyState = (industryId = 'tech-ai') => {
 };
 
 let ds = emptyState('tech-ai');
+if (seed.workflowSetup && validWorkflows(seed.workflowSetup.workflows)) {
+  ds.customTemplates = seed.workflowSetup.customTemplates || [];
+  ds.workflows = seed.workflowSetup.workflows || {};
+}
 let storageError = '';
 let linkedFileHandle = null;
 let linkedFileName = '';
@@ -139,6 +144,10 @@ async function pushToCloudGist({silent = false} = {}) {
   };
   let lcPayload = null;
   try { lcPayload = JSON.parse(localStorage.getItem(STORE + '.lifecycle.v1') || 'null'); } catch {}
+  if (lcPayload) {
+    delete lcPayload.flowDrafts;
+    delete lcPayload.flowPerson;
+  }
   const content = JSON.stringify({
     format: STORE,
     exportedAt: new Date().toISOString(),
@@ -205,7 +214,8 @@ async function pullFromCloudGist({silent = false} = {}) {
     if (!validState(incoming)) throw Error('云端数据格式校验未通过');
     if (decoded.lifecycle && typeof decoded.lifecycle === 'object') {
       try {
-        localStorage.setItem(STORE + '.lifecycle.v1', JSON.stringify(decoded.lifecycle));
+        const incomingDrafts = {...decoded.lifecycle, flowDrafts: lcState.flowDrafts || {}, flowPerson: ''};
+        localStorage.setItem(STORE + '.lifecycle.v1', JSON.stringify(incomingDrafts));
         if (typeof restoreLcState === 'function') restoreLcState();
       } catch {}
     }
@@ -284,7 +294,11 @@ function exportStandaloneHtml() {
       scope: pack.scope || '',
       initialChecks: ds.checks || {},
       sources: pack.sources || [],
-      presets: seed.presets || {}
+      presets: seed.presets || {},
+      workflowSetup: {
+        workflows: ds.workflows || {}, customTemplates: ds.customTemplates || [],
+        industry: lcState.industryId, role: lcState.roleId, track: lcState.track
+      }
     };
     const clone = document.documentElement.cloneNode(true);
     const seedEl = clone.querySelector('#seed');
@@ -345,6 +359,7 @@ function plain(v) {
 
 function validState(v) {
   if (!plain(v) || v.version !== 1 || typeof v.revision !== 'string' || !plain(v.checks) || !Array.isArray(v.history)) return false;
+  if (!validWorkflows(v.workflows)) return false;
   if (v.customWorkspace != null && !plain(v.customWorkspace)) return false;
   if (v.customTemplates != null && !Array.isArray(v.customTemplates)) return false;
   const pack = packOf(v.activeIndustry || 'tech-ai');
@@ -420,6 +435,7 @@ dialog.addEventListener('click', e => {
 });
 
 function rowState(data, type, id) {
+  if (type === 'workflow') return data.workflows?.[id] ?? null;
   if (type === 'check') return data.checks[id] ?? null;
   const arr = {role: 'roles', case: 'cases', action: 'actions'}[type];
   return arr ? data[arr].find(r => r.id === id) ?? null : null;
