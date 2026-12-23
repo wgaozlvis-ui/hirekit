@@ -62,7 +62,9 @@ const lcState = {
 
 function aiRunButton(stepId, label) {
   const busy = lcState.aiBusy === stepId;
-  if (!isAiReady()) label = '离线提示词';
+  const localReady = typeof catalogRoleForTemplate === 'function' && catalogRoleForTemplate(getRoleTemplate(), getIndustry());
+  if (localReady) label = '岗位库直出';
+  else if (!isAiReady()) label = '离线提示词';
   return '<button type="button" class="btn primary" data-cmd="lc-ai-run" data-id="' + stepId + '"' + (busy ? ' disabled' : '') + '>' +
     (busy ? '⏳ AI 生成中...' : '✨ ' + esc(label)) + '</button>';
 }
@@ -71,7 +73,7 @@ function aiOutputBox(stepKey, title) {
   const text = lcState.aiOutputs?.[stepKey];
   if (!text) return '';
   return '<div class="q-card blockgap" style="border-color:var(--accent)">' +
-    '<header><strong>✨ ' + esc(title) + '</strong>' + command('lc-copy-ai-output', stepKey, '复制 AI 结果', 'btn sm') + '</header>' +
+    '<header><strong>' + (text.startsWith('【岗位库直出】') ? '▦ ' : '✨ ') + esc(title) + '</strong>' + command('lc-copy-ai-output', stepKey, text.startsWith('【岗位库直出】') ? '复制岗位库结果' : '复制 AI 结果', 'btn sm') + '</header>' +
     '<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.65;margin:8px 0 0">' + esc(text) + '</pre>' +
     '</div>';
 }
@@ -90,6 +92,53 @@ function getRoleTemplatesForIndustry(ind = getIndustry()) {
 function getRoleTemplate(ind = getIndustry(), roleId = lcState.roleId) {
   const roles = getRoleTemplatesForIndustry(ind);
   return roles.find(r => r.id === roleId) || roles[0];
+}
+
+function runLocalCatalogStep(stepId, ind, role) {
+  const catalog = catalogRoleForTemplate(role, ind);
+  if (!catalog) return false;
+  const prefix = '【岗位库直出】';
+  const n = lcState.intakeNotes;
+  if (stepId === 'screen' && !lcState.screen.resumeText.trim()) {
+    notify('请先上传或粘贴候选人简历正文，再进行本地规则初筛');
+    return true;
+  }
+  if (stepId === 'notes' && !lcState.notes.transcript.trim()) {
+    notify('请先粘贴面试逐字稿或面试官笔记，再进行本地 STAR 分析');
+    return true;
+  }
+  if (stepId === 'intake') {
+    lcState.aiOutputs.intake = prefix + ' 已加载「' + catalog.title + '」的业务目标、硬性要求、加分项和薪资参考。\n\n用人方还需核对：\n' +
+      (catalog.clarifyQuestions || []).map((q, i) => (i + 1) + '. ' + q).join('\n');
+  } else if (stepId === 'jd') {
+    syncDraftJd();
+    lcState.aiOutputs.jd = prefix + ' 已根据当前需求草稿生成 JD。薪资带宽：' + (n.salaryBand || catalog.salary?.display || '待核') + '。发布前请人工确认城市、职级和汇报关系。';
+  } else if (stepId === 'sourcing') {
+    const source = role.sourcing || {};
+    lcState.aiOutputs.sourcing = prefix + ' 已生成本地寻访包。\n\n布尔搜索：' + (source.booleanQuery || (catalog.keywords || []).join(' OR ')) +
+      '\n\n目标公司：' + (source.targetCompanies || '按行业、业务场景和技术栈补充') +
+      '\n\n首条破冰：' + (source.outreach?.[0] || '请结合岗位首月交付目标撰写首条沟通');
+  } else if (stepId === 'screen') {
+    rescoreResume();
+    const match = analyzeResumeMatch(lcState.screen.resumeText, role);
+    lcState.aiOutputs.screen = prefix + ' 已完成规则初筛。\n命中：' + match.matched.join('、') +
+      '\n未见：' + (match.missing.join('、') || '暂无') + '\n仅了解：' + (match.mentions?.join('、') || '暂无') +
+      '\n量化证据：' + (match.numbers.join('、') || '暂无') + '\n结论仅供人工复核，不改变候选人阶段。';
+  } else if (stepId === 'interview') {
+    lcState.aiOutputs.interview = prefix + ' 已按岗位库面试锚点生成提纲。\n\n' + (catalog.interviewAnchors || []).map((q, i) =>
+      (i + 1) + '. ' + q.dimension + '\n问题：' + q.question + '\n高分信号：' + q.goodSignal + '\n警惕：' + q.redFlag).join('\n\n');
+  } else if (stepId === 'notes') {
+    const a = analyzeTranscript(lcState.notes.transcript);
+    lcState.aiOutputs.notes = prefix + ' 已完成本地纪要分析。\nSTAR 完整度：' + a.starCount + '/4\n量化证据：' +
+      (a.quant.join('、') || '暂无') + '\n风险提示：' + (a.risks.join('、') || '暂无') + '\n请根据原始纪要和人工判断回写结论。';
+  } else if (stepId === 'offer') {
+    lcState.aiOutputs.offer = prefix + ' 已加载岗位薪资参考：' + (catalog.salary?.display || '待核') + '。\n' +
+      (catalog.salary?.variable || '绩效和补贴按公司制度核准') + '\n\n发 Offer 前仍需核实候选人真实薪资结构、竞品 Offer、到岗日和合同条款。';
+  } else return false;
+  saveLcState();
+  render();
+  notify('岗位库已生成「' + stepId + '」结果，未调用大模型');
+  return true;
 }
 
 function buildJdDraft(ind, role, channel, track) {
@@ -408,6 +457,7 @@ function renderIntakeStep(ind, role) {
     command('lc-copy-intake-prompt', '', '复制 AI 需求深挖 Prompt') +
     command('lc-copy-intake-brief', '', '复制需求澄清纪要') +
     command('lc-create-role', '', '一键写入「岗位需求」', 'btn primary') +
+    aiOutputBox('intake', '岗位库需求澄清结果') +
     '</div></section>';
 
   const right = '<aside class="panel"><div class="panel-head"><h2>用人经理访谈清单</h2><span class="meta">打勾记录已对齐项</span></div>' +
@@ -1276,6 +1326,7 @@ function lifecycleEvent(cmd, id) {
       void copyText(document.querySelector('#dialog textarea').value, '已复制离线提示词');
       return true;
     case 'lc-ai-run':
+      if (runLocalCatalogStep(id, ind, role)) return true;
       if (!isAiReady()) {
         const task = {intake: '列出需要向用人方确认的问题', jd: '起草 JD 并标明待核项', sourcing: '设计寻访关键词和沟通话术',
           screen: '逐项列出简历证据与待核项', interview: '设计结构化面试问题', notes: '按 STAR 梳理面试记录', offer: '列出谈薪前待核实的事项'}[id];

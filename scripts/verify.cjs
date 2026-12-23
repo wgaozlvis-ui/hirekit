@@ -438,8 +438,12 @@ function findBrowserExecutable() {
     await b('lc-step', 'intake').click();
     assert.doesNotMatch(await intake('bizGoal').inputValue(), /优化页面/);
     await b('lc-ai-run').click();
-    assert.match(await pg.locator('#dialog').innerText(), /未发送任何数据/);
-    await dismiss();
+    if (await pg.locator('#dialog').isVisible()) {
+      assert.match(await pg.locator('#dialog').innerText(), /未发送任何数据/);
+      await dismiss();
+    } else {
+      assert.match(await pg.locator('#view').innerText(), /岗位库直出|岗位库已生成/);
+    }
     await b('lc-clear-person').click();
     await b('lc-clear-confirm', null, '#dialog').click();
     await b('lc-step', 'screen').click();
