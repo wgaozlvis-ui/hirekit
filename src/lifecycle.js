@@ -157,6 +157,7 @@ function loadTemplateIntoState(indId, roleId, reset = false) {
   const ind = getIndustry(indId);
   const role = getRoleTemplate(ind, roleId);
   if (!ind || !role) return;
+  const catalog = catalogRoleForTemplate(role, ind);
   const drafts = lcState.roleDrafts ||= {};
   const previous = lcState.industryId + '/' + lcState.roleId;
   const key = ind.id + '/' + role.id;
@@ -175,7 +176,7 @@ function loadTemplateIntoState(indId, roleId, reset = false) {
     mustHave: role.intake.mustHave.join('\n'),
     niceToHave: role.intake.niceToHave.join('\n'),
     owner: role._meta?.owner || '用人部门负责人',
-    salaryBand: '按职级带宽核定（示例）',
+    salaryBand: catalog?.salary?.display || '按职级带宽核定（示例）',
     hc: String(role._meta?.hc || 2)
   };
   lcState.jdDraft = buildJdDraft(ind, role, lcState.channel, lcState.track);
@@ -344,6 +345,7 @@ function lifecycleView() {
   const industries = seed.presets?.industries || [];
   const ind = getIndustry();
   const role = getRoleTemplate(ind);
+  const catalog = catalogRoleForTemplate(role, ind);
   const currentWorkspaceSame = (ds.activeIndustry || 'tech-ai') === ind.id;
 
   const header = head(
@@ -352,7 +354,7 @@ function lifecycleView() {
     '<div class="hgap">' +
     command('ai-setup', 'api', aiStatusLabel(), isAiReady() ? 'btn' : 'btn primary') +
     (currentWorkspaceSame
-      ? '<span class="chip green">当前工作台已匹配该行业</span>'
+      ? '<span class="chip green">当前工作台已匹配该行业' + (catalog ? ' · 岗位库已就绪' : '') + '</span>'
       : command('workspace-industry', ind.id, '将整个工作台切换为「' + ind.shortName + '」示例', 'btn')) +
     '</div>'
   );

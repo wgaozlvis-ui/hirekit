@@ -12,7 +12,7 @@ function rolesView() {
     '<td>' + esc(r.key ? r.target + ' 人目标' : r.hc != null ? r.hc + ' 个名额' : '待核') + '</td>' +
     '<td>' + esc(r.asOf || '—') + '</td></tr>'
   ).join('');
-  return head('岗位需求', '按个人目标、部门名额和评审储备统一管理招聘岗位。', command('nav', 'lifecycle', '✦ 从需求发掘建岗', 'btn') + command('role-new', '', '＋ 新增岗位', 'btn primary')) +
+  return head('岗位需求', '按个人目标、部门名额和评审储备统一管理招聘岗位。', command('job-catalog-open', '', '▦ 岗位信息数据库', 'btn') + command('nav', 'lifecycle', '✦ 从需求发掘建岗', 'btn') + command('role-new', '', '＋ 新增岗位', 'btn primary')) +
     '<section class="panel"><div class="toolbar">' +
     tabs(['全部', ...new Set(ds.roles.map(r => r.scope).filter(Boolean))], f.tab) +
     searchBox('搜索岗位、负责人或模块', f.q) +
@@ -261,6 +261,8 @@ document.addEventListener('click', async ev => {
     case 'nav': navigate(id); break;
     case 'close': closeDialog(); break;
     case 'ai-setup': openAiSetupDialog(id || 'api'); break;
+    case 'job-catalog-open': openJobCatalogDialog(); break;
+    case 'job-catalog-use': useJobCatalogRole(id); break;
     case 'tab': filters[page].tab = id; render(); break;
     case 'case-mode': filters.cases.mode = id; render(); break;
     case 'cases-sla':

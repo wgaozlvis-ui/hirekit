@@ -1,0 +1,846 @@
+{
+  "version": 1,
+  "asOf": "2026-12-10",
+  "currency": "人民币/月，K=千元",
+  "salaryNote": "岗位库薪资为招聘规划参考区间，按城市、职级、候选人证据和公司薪酬制度复核后使用，不代表实时市场报价。",
+  "industries": [
+    {
+      "id": "tech-ai",
+      "name": "互联网 / AI 产研",
+      "shortName": "互联网产研",
+      "roles": [
+        {
+          "id": "catalog-tech-backend",
+          "industryId": "tech-ai",
+          "templateId": "tech-backend",
+          "title": "后端 / AI 全栈工程师",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "8-15K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "15-25K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "25-40K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 8-15K · 中级 15-25K · 高级 25-40K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "扎实掌握 Java / Go / Node.js 至少一门主力语言与关系型数据库索引调优",
+              "能清晰讲出自己主导过的接口设计、异常处理与上线验证闭环",
+              "具备基本排查线上日志、定位性能瓶颈的能力"
+            ],
+            "niceToHave": [
+              "有 LLM Tool Calling / RAG 工程落地或高并发交易系统经验",
+              "有开源项目、技术博客或校赛获奖经历"
+            ]
+          },
+          "keywords": [
+            "Java",
+            "Go",
+            "TypeScript",
+            "MySQL",
+            "Redis"
+          ],
+          "clarifyQuestions": [
+            "这个岗位目前最紧急要接手哪一个存量模块？首月交付验收标准是什么？",
+            "团队更看重“从 0 到 1 搭系统”还是“复杂存量代码重构与稳定性治理”？",
+            "当前核心技术栈中，哪一项绝对不能降级，哪一项可以入职后再补？",
+            "一面和复试分别由谁负责？能否约定面试结束后 24 小时内给书面评语？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "工程深度与并发边界",
+              "question": "挑一个你亲手负责过的后端或全栈项目，如果支付回调和超时关单并发冲突，你会怎么设计状态机与幂等防重？",
+              "goodSignal": "能讲清数据库唯一约束/乐观锁/状态流转表、补偿机制及真实压测或验证方法。",
+              "redFlag": "只背“加分布式锁”概念，说不清锁失效、重试边界或实际怎么验证修复。"
+            },
+            {
+              "dimension": "问题定位与抗压复盘",
+              "question": "你遇到过最棘手的一次线上故障或性能抖动是什么？请按时间线还原排查动作和最终根因。",
+              "goodSignal": "有监控指标、日志证据、止血方案和事后防复发机制，主语是“我做了什么”。",
+              "redFlag": "全程讲“我们团队重启了一下就好了”，缺乏个人动作和根因证据。"
+            },
+            {
+              "dimension": "跨角色协作与风险意识",
+              "question": "如果产品经理在上线前一天临时加一个会影响表结构的改动，你会怎么沟通与处理？",
+              "goodSignal": "先评估影响面与风险成本，给出分阶段上线或降级替代方案，不情绪化硬顶也不盲从。",
+              "redFlag": "要么无条件妥协留下线上隐患，要么直接拒绝不给替代方案。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-tech-pm",
+          "industryId": "tech-ai",
+          "templateId": "tech-pm",
+          "title": "B 端 SaaS / AI 产品经理",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "7-14K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "14-24K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "24-35K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 7-14K · 中级 14-24K · 高级 24-35K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "能把模糊业务诉求抽象成清晰的流程图、状态机与权限规则",
+              "有真实上线功能的完整闭环（调研 → PRD → 跟进研发 → 数据验证）",
+              "会用 SQL 或数据分析工具独立验证上线效果"
+            ],
+            "niceToHave": [
+              "做过审批流/权限中心/报表系统或 AI Workflow 产品设计",
+              "有直接面向 B 端客户或一线业务方做需求访谈的经验"
+            ]
+          },
+          "keywords": [
+            "PRD",
+            "SQL"
+          ],
+          "clarifyQuestions": [
+            "该岗位当前更偏“标准产品抽象”还是“大客户定制方案落地”？",
+            "新人入职后最先负责哪一条子业务线，向谁汇报？",
+            "衡量这个岗位转正/年度优秀的 2 个硬指标是什么？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "B 端抽象与需求取舍",
+              "question": "一个大客户要求在标准审批流里加一个非常特殊的例外逻辑，你如何判断是做成通用配置、做定制，还是劝退？",
+              "goodSignal": "会从客户价值、复用率、维护成本和替代方案四个维度拆解，而不是非黑即白。",
+              "redFlag": "只说“客户给钱就做”或“坚决不接定制”，缺乏商业与架构权衡。"
+            },
+            {
+              "dimension": "数据复盘与自我迭代",
+              "question": "你主导上线过的功能中，哪一次上线后数据不及预期？你是怎么排查原因并二次迭代的？",
+              "goodSignal": "能给出具体指标基线、拆解漏斗归因，并说明二次改版后的真实对比结果。",
+              "redFlag": "声称所有上线功能都很成功，或完全不知道上线后的数据表现。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-tech-qa",
+          "industryId": "tech-ai",
+          "templateId": "tech-qa",
+          "title": "测试开发工程师（QA / SDET）",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "7-13K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "13-22K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "22-32K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 7-13K · 中级 13-22K · 高级 22-32K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "熟悉测试设计方法，能快速拆解异常流与并发边界场景",
+              "熟练使用 Python / Java 编写接口自动化或 UI 自动化脚本",
+              "熟悉 Git、抓包工具与基础 Linux / SQL 排查命令"
+            ],
+            "niceToHave": [
+              "有 Pytest / Playwright / JMeter 性能压测或 CI 门禁搭建经验"
+            ]
+          },
+          "keywords": [
+            "Python",
+            "Java",
+            "JavaScript",
+            "HTTP",
+            "SQL"
+          ],
+          "clarifyQuestions": [
+            "目前团队手工测试和自动化测试的时间占比大约是多少？",
+            "更希望候选人先稳住迭代质量，还是优先搭建测试工具/自动化框架？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "测试工程化与数据治理",
+              "question": "核心下单接口每周都在改字段，测试环境数据还经常被同事写脏，你怎么保证自动化用例不天天误报？",
+              "goodSignal": "提出测试账号/造数接口隔离、清理钩子、契约校验与分层断言思路。",
+              "redFlag": "只说“出问题就手动改脚本或重跑”，缺少稳定性治理意识。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    },
+    {
+      "id": "manufacturing",
+      "name": "智能制造 / 电子硬件",
+      "shortName": "智能制造",
+      "roles": [
+        {
+          "id": "catalog-mfg-pie",
+          "industryId": "manufacturing",
+          "templateId": "mfg-pie",
+          "title": "PIE / 制程工艺工程师",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "6-10K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "10-18K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "18-28K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 6-10K · 中级 10-18K · 高级 18-28K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "工科背景（材料/机械/电子/工业工程等），懂基础制程工艺或产线异常处理",
+              "能熟练使用 Excel / Minitab 做良率统计与 SPC/CPK 过程能力分析",
+              "愿意深入产线一线定位真因，沟通推动跨部门整改"
+            ],
+            "niceToHave": [
+              "熟悉 PCB / 半导体封装 / SMT / 汽车电子工艺流程",
+              "掌握 FMEA、DOE 实验设计或 8D 报告编写"
+            ]
+          },
+          "keywords": [],
+          "clarifyQuestions": [
+            "该岗位主要驻场哪条产线/车间？是否需要倒班或短期出差客户现场？",
+            "当前产线最痛的良率瓶颈工序是什么？期望候选人偏工艺参数优化还是设备夹具改善？",
+            "薪资结构里固定薪资、绩效、食宿补贴分别是多少？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "现场排查与 4M1E 逻辑",
+              "question": "某核心工序连续三天良率从 97% 掉到 91%，现场操作员说“没改任何参数”，你会按什么顺序排查？",
+              "goodSignal": "能按人机料法环测（4M1E）结合批次对比、来料检验、治具磨损和温湿度记录做控制变量排查。",
+              "redFlag": "只靠猜测“可能机器坏了”，没有批次隔离和量化排查逻辑。"
+            },
+            {
+              "dimension": "跨部门协同与数据说服",
+              "question": "当你提出的工艺优化方案需要产线停机 2 小时验证，但生产主管因赶交期强烈反对时，你怎么推动？",
+              "goodSignal": "会测算当前不良损失 vs 停机成本，争取换线窗口/小批量试跑，用数据对齐共同目标。",
+              "redFlag": "只会说“找领导压他”或直接放弃改进。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-mfg-embedded",
+          "industryId": "manufacturing",
+          "templateId": "mfg-embedded",
+          "title": "嵌入式软件工程师（MCU / Linux）",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "8-14K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "14-24K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "24-36K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 8-14K · 中级 14-24K · 高级 24-36K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "精通 C/C++，熟悉 STM32/RTOS 或嵌入式 Linux 驱动开发",
+              "能看懂基础硬件原理图，熟练使用示波器/逻辑分析仪联调",
+              "熟悉 UART/SPI/I2C/CAN/Modbus 等至少 2 种常见通信协议"
+            ],
+            "niceToHave": [
+              "有工业自动化、机器人电控、汽车电子或 OTA 升级量产经验"
+            ]
+          },
+          "keywords": [
+            "C++",
+            "SPI",
+            "I2C",
+            "UART",
+            "CAN",
+            "RTOS",
+            "Linux"
+          ],
+          "clarifyQuestions": [
+            "主控平台是 MCU+RTOS 还是 Linux 应用/驱动层？",
+            "是否需要独立画板或主要与硬件工程师联调？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "底层调试与实时性意识",
+              "question": "串口或 CAN 总线在高负载下偶尔丢帧，但单独低速测试完全正常，你会怎么用代码和仪器定位？",
+              "goodSignal": "会从中断优先级、DMA 缓冲溢出、波特率误差、总线终端电阻和逻辑分析仪抓波形多维度定位。",
+              "redFlag": "只知道加延时 `delay()` 碰运气。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-mfg-qe",
+          "industryId": "manufacturing",
+          "templateId": "mfg-qe",
+          "title": "质量工程师（SQE / PQE / CQE）",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "6-10K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "10-18K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "18-28K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 6-10K · 中级 10-18K · 高级 18-28K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "熟悉 ISO9001/IATF16949 等质量体系基础与五大核心工具概念",
+              "具备严谨的数据留痕习惯与客观沟通能力",
+              "能独立输出清晰的 8D 改善报告并跟进验证有效性"
+            ],
+            "niceToHave": [
+              "有电子/汽车/精密制造大客户审厂或供应商辅导经验",
+              "英语读写良好（面向海外客户报告）"
+            ]
+          },
+          "keywords": [
+            "SPC",
+            "FMEA",
+            "MSA",
+            "Excel"
+          ],
+          "clarifyQuestions": [
+            "这个岗位偏向来料（SQE）、制程（PQE）还是客诉（CQE）？出差频率大概是多少？",
+            "主要对接国内客户还是海外大客户，对英语报告有没有硬要求？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "质量防呆意识与专业底线",
+              "question": "如果供应商交上来的 8D 报告写着“加强员工培训”，你会怎么判断这份整改是否有效、怎么打回？",
+              "goodSignal": "指出“加强培训”属于弱管控，要求补充失效机理复现、防错防呆（Poka-Yoke）措施与批次验证数据。",
+              "redFlag": "认为“写了培训和罚款就算闭环了”。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    },
+    {
+      "id": "ecommerce-ops",
+      "name": "电商 / 内容消费与运营",
+      "shortName": "电商与内容",
+      "roles": [
+        {
+          "id": "catalog-ec-growth",
+          "industryId": "ecommerce-ops",
+          "templateId": "ec-growth",
+          "title": "电商运营 / 信息流投放优化师",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "6-10K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "10-18K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "18-28K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 6-10K · 中级 10-18K · 高级 18-28K",
+            "months": 12,
+            "variable": "固定薪资 + 绩效，按投放/GMV口径核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "熟悉抖音巨量千川/京东快车/天猫直通车至少一个主流商业化投放或店铺后台",
+              "对 CTR、CVR、客单价、投产比（ROI）敏感，能用数据拆解掉量原因",
+              "能把投放数据反馈给内容/设计团队，推动高转化素材迭代"
+            ],
+            "niceToHave": [
+              "独立操盘过月消耗 10 万+ 投放账户，或有 0–1 起盘单品经验",
+              "会用 Python / AI 工具做竞品拆解与脚本批量生产"
+            ]
+          },
+          "keywords": [
+            "Excel"
+          ],
+          "clarifyQuestions": [
+            "当前核心渠道是抖音信息流/直播、货架电商（京东/天猫）还是多平台兼顾？",
+            "团队是否有专职剪辑/美工配合素材，还是需要运营自己上手？",
+            "绩效提成按 GMV 还是按净 ROI / 毛利核算？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "增长漏斗归因能力",
+              "question": "一条原本 ROI 2.5 的爆款投放计划，这周突然消耗掉了一半、转化成本涨了 30%，你会按什么顺序排查？",
+              "goodSignal": "按曝光→CTR→CVR→客单价拆解，区分素材衰退、定向人群疲劳、竞品抢量、页面/库存异常或大盘波动。",
+              "redFlag": "只说“提价重发一条计划”，不会分层定位到底是前端点击还是后端承接出了问题。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-ec-content",
+          "industryId": "ecommerce-ops",
+          "templateId": "ec-content",
+          "title": "短视频编导 / AI 内容创作者",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "6-10K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "10-18K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "18-28K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 6-10K · 中级 10-18K · 高级 18-28K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "能独立完成选题拆解、黄金前 3 秒钩子撰写与分镜脚本交付",
+              "有真实上线作品集（附播放/完播/互动/转化数据，而非纯理论）",
+              "对平台算法与评论区用户真实反馈敏感"
+            ],
+            "niceToHave": [
+              "熟练结合 AI 工具（脚本润色、AI 绘图/视频生成、智能剪辑）提效"
+            ]
+          },
+          "keywords": [],
+          "clarifyQuestions": [
+            "内容核心目标是品牌涨粉、带货转化还是短剧/付费内容？",
+            "需要候选人出镜或自己剪辑吗，还是只负责选题+脚本+现场把控？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "爆款方法论与复盘客观度",
+              "question": "请选一条你最满意的作品和一条数据扑街的作品，分别复盘前 3 秒、中段留存和结尾转化到底差在哪？",
+              "goodSignal": "能结合具体完播曲线和评论区反馈拆出可迁移规律，敢直面失败作品的真实问题。",
+              "redFlag": "把失败全归咎于“限流/运气不好”，讲不出内容结构本身的问题。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    },
+    {
+      "id": "corporate-fn",
+      "name": "企业职能 / 综合管理",
+      "shortName": "企业职能",
+      "roles": [
+        {
+          "id": "catalog-fn-hrbp",
+          "industryId": "corporate-fn",
+          "templateId": "fn-hrbp",
+          "title": "招聘 BP / 人力资源专员",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "6-10K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "10-18K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "18-28K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 6-10K · 中级 10-18K · 高级 18-28K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "熟悉招聘全流程（需求澄清、渠道寻访、初筛面试、谈薪跟进与入职转化）",
+              "沟通有条理、抗压务实，能建立清晰的候选人与业务方信任感",
+              "具备基础数据统计与复盘意识，不靠拍脑袋推进招聘"
+            ],
+            "niceToHave": [
+              "会用 AI 工具（Claude/Codex/飞书自动化等）做简历初筛、JD 审计或周报脚本",
+              "接触过薪酬、绩效、员工关系等其他 HR 模块"
+            ]
+          },
+          "keywords": [
+            "HR"
+          ],
+          "clarifyQuestions": [
+            "该岗位当前招聘与其他 HR 模块（绩效/员工关系/培训）的工作占比分别是多少？",
+            "主要对接哪个业务部门？岗位难点在简历量不足、面试转化低还是谈薪竞争力？",
+            "是否有向综合 HRBP 轮岗或跨模块成长的空间？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "业务诊断与向上/横向推动",
+              "question": "如果一个紧急岗位推了 15 份简历给业务方全被拒，你会怎么排查问题并推动业务方一起破局？",
+              "goodSignal": "先分类复盘被拒原因，带 3 份典型简历和市场人才分布数据找用人经理重新校准画像，而不是埋头继续盲推。",
+              "redFlag": "只说“继续加大打招呼数量”或抱怨业务方要求太高。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-fn-finance",
+          "industryId": "corporate-fn",
+          "templateId": "fn-finance",
+          "title": "财务 BP / 经营分析专员",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "7-12K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "12-20K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "20-30K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 7-12K · 中级 12-20K · 高级 20-30K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "财会/经管基础扎实，熟练使用 Excel 函数/透视表或 BI 工具处理大表",
+              "能把财务数字翻译成业务听得懂的经营建议",
+              "极度严谨，对口径一致性和数据时效有底线要求"
+            ],
+            "niceToHave": [
+              "熟悉 ERP/SAP/金蝶系统，或会用 SQL/Python 自动化核对报表",
+              "CPA/ACCA 部分科目通过"
+            ]
+          },
+          "keywords": [
+            "Excel"
+          ],
+          "clarifyQuestions": [
+            "该岗位偏传统核算还是偏前端业务预算与经营分析？",
+            "每月结账期工作节奏如何，是否有固定的跨部门经营复盘会？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "业财联动拆解力",
+              "question": "某业务线本月营收涨了 20%，但净毛利反而下降了 5 个百分点，你会怎么快速拆解定位原因？",
+              "goodSignal": "能拆解产品结构变化、折扣让利、获客/渠道返点成本、履约/原材料涨价及跨期费用确认口径。",
+              "redFlag": "只看总账科目表，不知道结合业务定价和订单结构下钻。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    },
+    {
+      "id": "biopharma",
+      "name": "生物医药 / 医疗大健康",
+      "shortName": "生物医药",
+      "roles": [
+        {
+          "id": "catalog-bio-cra",
+          "industryId": "biopharma",
+          "templateId": "bio-cra",
+          "title": "临床监查员（CRA / SCRA）",
+          "track": "社招",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "8-14K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "14-23K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "23-35K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 8-14K · 中级 14-23K · 高级 23-35K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "药学、临床医学、护理或生物相关专业本科及以上，持有有效 GCP 证书",
+              "熟悉药物临床试验全流程（启动/监查/关中心）及 EDC/CTMS 系统操作",
+              "能接受高频跨城出差，具备严谨的原始数据核对（SDV）习惯与医院伦理沟通能力"
+            ],
+            "niceToHave": [
+              "有肿瘤/自免/慢病 III 期大中心独立监查或国家局现场核查迎检经验"
+            ]
+          },
+          "keywords": [
+            "GCP",
+            "CRA",
+            "CRC",
+            "SOP"
+          ],
+          "clarifyQuestions": [
+            "目前负责的适应症领域（肿瘤/慢病/器械）与临床分期是什么？是否接受跨领域转型？",
+            "单人同时跟进几家研究中心（Site）？月均出差天数及差旅补贴标准是多少？",
+            "该项目处于刚启动入组还是即将锁库迎检的关键期？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "GCP 合规底线与研究者沟通",
+              "question": "你在中心做 SDV 时发现一份关键入排标准原始病历缺失，但研究者表示“先入组后面再补记录”，你会怎么处理与沟通？",
+              "goodSignal": "坚守不可篡改/不可伪造原则，按 SOP 如实记录方案偏离并评估受试者安全，同时以专业合作姿态协助中心规范后续流程。",
+              "redFlag": "为赶入组进度妥协默许事后补造记录，或处理方式过于僵硬激化矛盾。"
+            },
+            {
+              "dimension": "项目推动与问题闭环",
+              "question": "请还原一次你所负责中心入组进度严重滞后或迎检发现重大质疑的经历，你做了哪些具体动作扭转局面？",
+              "goodSignal": "拆解筛选失败率、研究者精力、流程卡点，给出协助预筛、优化伦理/药房衔接等实操动作与前后入组对比。",
+              "redFlag": "只归咎于“医院太忙/医生不配合”，缺少主动破局方案。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-bio-ra",
+          "industryId": "biopharma",
+          "templateId": "bio-ra",
+          "title": "医疗器械注册 / 质量体系工程师（RA / QA）",
+          "track": "校社招均可",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "7-12K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "12-20K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "20-30K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 7-12K · 中级 12-20K · 高级 20-30K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "生物医学工程、药学、医疗器械相关背景，熟悉 NMPA 医疗器械注册法规与申报流程",
+              "具备极强的法规检索、技术文档撰写与跨研发/检验所沟通能力",
+              "熟悉 ISO13485 或医疗器械生产质量管理规范（GMP）"
+            ],
+            "niceToHave": [
+              "独立拿过二类/三类医疗器械注册证，或熟悉 FDA 510(k) / CE MDR 申报"
+            ]
+          },
+          "keywords": [],
+          "clarifyQuestions": [
+            "产品属于有源器械、无源耗材还是体外诊断试剂（IVD）？属于二类还是三类？",
+            "当前阶段偏国内注册申报、海外注册（CE/FDA）还是工厂 GMP 体系维护？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "变更控制与法规敏感度",
+              "question": "研发团队临近送检前临时修改了一个核心元器件供应商，作为注册/体系工程师，你需要评估哪些法规与验证影响？",
+              "goodSignal": "能系统评估是否涉及型检补测、安规/EMC 复测、生物相容性评估、风险管理报告更新及变更备案/许可变更路径。",
+              "redFlag": "认为“只要功能一样就不用重测或记录”。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    },
+    {
+      "id": "finance-b2b",
+      "name": "金融 / 企服 B2B 销售",
+      "shortName": "金融与B2B销售",
+      "roles": [
+        {
+          "id": "catalog-b2b-ka",
+          "industryId": "finance-b2b",
+          "templateId": "b2b-ka",
+          "title": "B2B 企服大客户销售（KA）",
+          "track": "社招",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "8-15K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "15-28K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "28-45K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 8-15K · 中级 15-28K · 高级 28-45K",
+            "months": 12,
+            "variable": "固定薪资 + 绩效/提成，提成口径须单独核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "2 年以上 B2B 软件/企服/解决方案销售经验，有可验证的独立成单与回款记录",
+              "擅长摸清大客户多角色决策链（使用者/技术把关人/采购/预算拍板人）",
+              "目标感强、抗拒绝能力强，习惯用 CRM 管道数据管理商机推进"
+            ],
+            "niceToHave": [
+              "单客年合同额（ACV）20 万以上成功签约案例",
+              "具备制造业、零售或金融行业大客户服务经验"
+            ]
+          },
+          "keywords": [
+            "B2B",
+            "SaaS"
+          ],
+          "clarifyQuestions": [
+            "当前线索来源是市场部 MQL 分配、SDR 邀约还是销售纯冷启动陌生拜访？",
+            "单客平均客单价（ACV）和典型成交周期（1 个月 vs 6 个月）是多少？",
+            "无责底薪、阶梯提成比例、回款结算节点及试用期业绩考核门槛怎么定？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "临场异议处理与价值锚定",
+              "question": "现场演练（Role-play）：我现在是客户方 IT 总监，我对你们产品很感兴趣，但觉得“比竞品贵了 30%，而且今年预算已经锁死了”。请直接向我回应。",
+              "goodSignal": "先共情不硬怼价格，通过提问挖出真实痛点成本、对比 ROI/隐性实施成本，并探寻分期试跑或明年预算立项切口。",
+              "redFlag": "一上来就急着承诺打折降价，或只会机械背诵产品功能列表。"
+            },
+            {
+              "dimension": "商机复盘诚实度与方法论",
+              "question": "讲一个你丢掉的最大单子，复盘到底输在哪个决策角色或哪个推进环节？",
+              "goodSignal": "敢承认自身漏掉关键决策人或过晚暴露竞品风险，并能讲出后续如何改进赢单检查表。",
+              "redFlag": "全程归咎于“公司产品不行/价格太贵”，毫无自我复盘。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        },
+        {
+          "id": "catalog-b2b-presales",
+          "industryId": "finance-b2b",
+          "templateId": "b2b-presales",
+          "title": "售前解决方案架构师",
+          "track": "社招",
+          "levels": [
+            {
+              "level": "应届/初级",
+              "monthlyK": "8-15K"
+            },
+            {
+              "level": "中级",
+              "monthlyK": "15-25K"
+            },
+            {
+              "level": "高级",
+              "monthlyK": "25-38K"
+            }
+          ],
+          "salary": {
+            "display": "应届/初级 8-15K · 中级 15-25K · 高级 25-38K",
+            "months": 12,
+            "variable": "固定薪资为主，绩效和补贴按公司制度核准"
+          },
+          "requirements": {
+            "mustHave": [
+              "懂技术架构又懂业务价值翻译，能把复杂系统讲给非技术老板听懂",
+              "具备优秀的 PPT 方案撰写、招投标应答与现场 Demo 控场能力",
+              "能快速识别客户非标定制雷区，在售前阶段做好预期管理"
+            ],
+            "niceToHave": [
+              "有研发/实施转售前背景，熟悉私有化部署、安全合规或系统集成方案"
+            ]
+          },
+          "keywords": [
+            "B2B"
+          ],
+          "clarifyQuestions": [
+            "售前团队目前与销售的配比是多少？是否需要承担部分招投标商务文件撰写？",
+            "客户以标准化 SaaS 居多，还是需要大量私有化集成与定制评估？"
+          ],
+          "interviewAnchors": [
+            {
+              "dimension": "现场救场与边界守卫",
+              "question": "销售为了签单向客户口头承诺了一个我们产品根本做不到的定制功能，客户在宣讲会上当场追问上线时间，你现场怎么接话？",
+              "goodSignal": "当场先稳住客户不拆销售台，用“先摸清底层业务场景→给出当前标准替代方案+评估排期”把承诺拉回可控范围，会后立即与销售对齐红线。",
+              "redFlag": "当场硬怼销售丢单，或者跟着销售一起乱拍胸脯埋雷。"
+            }
+          ],
+          "source": "公司岗位模板的结构化规划参考"
+        }
+      ]
+    }
+  ]
+}

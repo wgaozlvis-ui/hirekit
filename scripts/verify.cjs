@@ -371,6 +371,17 @@ function findBrowserExecutable() {
     assert.match(await pg.locator('#dialog').innerText(), /建议面试题/);
     await dismiss();
 
+    // Structured job catalog should open without AI and load a role template.
+    await nav('roles');
+    await b('job-catalog-open').click();
+    assert.match(await pg.locator('#dialog').innerText(), /岗位信息数据库/);
+    assert.match(await pg.locator('#dialog').innerText(), /8-15K/);
+    await pg.locator('#job-catalog-search').fill('Java');
+    assert.ok(await pg.locator('#job-catalog-body .catalog-card').count() >= 1);
+    await b('job-catalog-use', null, '#dialog').first().click();
+    await pg.waitForFunction(() => location.hash === '#lifecycle');
+    assert.match(await pg.locator('#lc-role').innerText(), /后端/);
+
     // Weekly report reconcile + TXT & Markdown export
     await nav('report');
     assert.equal(await pg.locator('#report-week').inputValue(), '2026-12-07');

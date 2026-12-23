@@ -14,6 +14,7 @@ const roles = JSON.parse(read(dataDir, 'roles.json'));
 const business = JSON.parse(read(dataDir, 'business.json'));
 const pipeline = JSON.parse(read(dataDir, 'pipeline.json'));
 const presets = JSON.parse(read(dataDir, 'presets.json'));
+const jobCatalog = JSON.parse(read(dataDir, 'job_catalog.json'));
 
 const sources = [
   ...(workspace.sources || []),
@@ -43,7 +44,8 @@ const seed = {
   scope: pipeline.scope,
   initialChecks: pipeline.initialChecks || {},
   sources,
-  presets
+  presets,
+  jobCatalog
 };
 
 const sourceIds = new Set(sources.map(s => s.id));
@@ -75,7 +77,7 @@ for (const [indId, pack] of Object.entries(presets.demoPacks || {})) {
   }
 }
 
-const scripts = ['base.js', 'ai.js', 'edit.js', 'report.js', 'lifecycle.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
+const scripts = ['base.js', 'ai.js', 'edit.js', 'report.js', 'catalog.js', 'lifecycle.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
 new vm.Script(scripts);
 
 const pageTitle = [seed.workspace?.ownerName, seed.workspace?.productName || 'HireKit'].filter(Boolean).join(' · ');
