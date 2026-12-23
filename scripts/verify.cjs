@@ -446,6 +446,8 @@ function findBrowserExecutable() {
     assert.equal(await pg.locator('.score-big').innerText(), '—');
     assert.equal(await pg.locator('[data-cmd="lc-save-candidate"]').count(), 0);
 
+    await require('./verify-workflows.cjs')(browser, outPath);
+
     // Mobile horizontal overflow check on all 8 pages
     const mobile = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, timezoneId: 'Asia/Shanghai'});
     const mp = await mobile.newPage();
@@ -459,9 +461,10 @@ function findBrowserExecutable() {
     assert.deepEqual(errors, [], 'Unexpected browser page errors: ' + errors.join('; '));
     console.log(JSON.stringify({
       status: 'ok',
-      mode: 'full-e2e-v2',
+      mode: 'full-e2e',
       checks: [
         'build', 'funnel', 'navigation-8-pages', 'lifecycle-7-steps',
+        'workflow-editor', 'workflow-templates', 'workflow-scope', 'workflow-actions', 'workflow-restore', 'workflow-mobile',
         'jd-live-compliance-audit', 'resume-keyword-match-save', 'pdf-unicode', 'skill-evidence',
         'interview-scorecard-export', 'transcript-star-analyzer',
         'offer-comp-calculator', 'industry-workspace-switch',

@@ -222,6 +222,7 @@ function render() {
 
 function navigate(id, writeHash = true) {
   if (!navPages.some(n => n[0] === id)) id = 'home';
+  if (id !== 'lifecycle') temporaryTool = null;
   page = id;
   if (writeHash && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
   closeDialog();
@@ -296,7 +297,7 @@ document.addEventListener('click', async ev => {
       }
       lcState.notes.caseId = row.id;
       lcState.notes.candidateName = row.name;
-      lcState.step = 'notes';
+      openFlowTool('notes');
       saveLcState();
       navigate('lifecycle');
       break;
@@ -311,7 +312,7 @@ document.addEventListener('click', async ev => {
       }
       lcState.offer.caseId = row.id;
       lcState.offer.candidateName = row.name;
-      lcState.step = 'offer';
+      openFlowTool('offer');
       saveLcState();
       navigate('lifecycle');
       break;
@@ -464,7 +465,7 @@ document.addEventListener('click', async ev => {
       if (!targetInd || id === (ds.activeIndustry || 'tech-ai')) break;
       openDialog(
         '切换行业示例工作台 · ' + targetInd.name,
-        '<p>将工作台的岗位需求、候选人跟进、业务面试题与周报对账切换为「' + esc(targetInd.name) + '」完整示例。切换前可先导出当前 JSON 备份。</p>' +
+        '<p>将工作台的岗位需求、候选人跟进、业务面试题与周报对账切换为「' + esc(targetInd.name) + '」完整示例。本地记录和自定义流程会被替换，切换前会下载当前 JSON 备份。</p>' +
         '<div class="form-actions"><button class="btn" data-cmd="close">取消</button><button class="btn primary" data-cmd="workspace-industry-confirm" data-id="' + esc(id) + '">确认切换行业示例</button></div>'
       );
       break;
@@ -472,6 +473,7 @@ document.addEventListener('click', async ev => {
     case 'workspace-industry-confirm': {
       const targetInd = (seed.presets?.industries || []).find(i => i.id === id);
       if (!targetInd) break;
+      exportBackup();
       reportWeek = '';
       if (typeof syncLifecycleIndustry === 'function') syncLifecycleIndustry(id);
       await saveChange(d => Object.assign(d, emptyState(id)), '已切换至「' + targetInd.name + '」示例工作台', 'switch-industry', id);

@@ -1,6 +1,6 @@
 {
   "name": "hirekit",
-  "version": "3.8.0",
+  "version": "3.10.0",
   "description": "HireKit — Apple-style local-first & cloud-synced full-lifecycle Recruiting Workbench (6 industries, Kanban, SLA alerts, CSV import/export, Labor Law check) + 13 HR AI Agent Skills.",
   "private": false,
   "license": "MIT",

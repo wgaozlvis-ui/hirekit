@@ -340,7 +340,7 @@ textarea{resize:vertical;line-height:1.6}
 .ind-card strong{font-size:13.5px;color:var(--ink)}
 .ind-card small{font-size:12px;color:var(--sub);line-height:1.45}
 
-.stepper{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0 16px;background:rgba(118,118,128,.1);padding:4px;border-radius:12px}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:6px;margin:0 0 16px;background:rgba(118,118,128,.1);padding:4px;border-radius:12px}
 .step-btn{padding:8px 8px;border-radius:9px;border:0;background:transparent;text-align:left;display:flex;flex-direction:column;gap:2px}
 .step-btn:hover{background:rgba(255,255,255,.55)}
 .step-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -415,11 +415,62 @@ textarea{resize:vertical;line-height:1.6}
 .meta time{font-variant-numeric:tabular-nums}
 
 @media(min-width:1500px){.frame{grid-template-columns:244px minmax(0,1fr)}.panel{padding:22px 24px}.side{padding:24px 16px}}
-@media(max-width:1180px){.stepper{grid-template-columns:repeat(4,minmax(0,1fr))}.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-grid{grid-template-columns:1fr}.reality-pill{grid-template-columns:1fr}}
+@media(max-width:1180px){.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-grid{grid-template-columns:1fr}.reality-pill{grid-template-columns:1fr}}
 @media(max-width:1050px){.frame{grid-template-columns:196px minmax(0,1fr)}.side{padding-inline:10px}.brand{padding-inline:4px}.overview-grid{grid-template-columns:1fr}.panel{padding:16px}.hero-left,.hero-chart{padding:18px}.hero{grid-template-columns:1fr 1.1fr}main{padding-inline:18px}}
 @media(max-width:800px){.frame{display:block}.side{height:auto;position:static;display:block;padding:12px 16px 0;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 0 10px;gap:8px;font-size:15px}.brand>div{display:flex;align-items:center;gap:10px}.brand small{margin:0}.side-foot,.nav-break{display:none}nav{display:flex;flex-direction:row;overflow-x:auto;padding-bottom:9px;gap:4px}.nav-btn{flex:none;padding:6px 10px;min-height:32px}.nav-btn .ico{display:none}.top{position:static;height:auto;padding:8px 16px}.quick-bar{display:none}.hero{grid-template-columns:1fr}main{padding:18px 16px 32px}.page-head{margin-bottom:14px}.search{margin-left:0}.funnel-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.sla-strip{grid-template-columns:1fr}}
-@media(max-width:620px){.page-head{align-items:flex-start}.page-head h1{font-size:22px}.cards,.ind-grid,.q-signals,.score-grid,.comp-summary{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.funnel-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-left{padding:16px 18px}.hero-num strong{font-size:38px}.hero-chart{padding:16px 18px;gap:9px}.legend{grid-template-columns:1fr 1fr}.top{font-size:11.5px}.panel{padding:15px}.detail-grid{grid-template-columns:83px minmax(0,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:1}.table-wrap table{min-width:540px}.src-line{align-items:flex-start}.nav-btn{font-size:12.5px}#dialog-body{padding:18px}.history-stats{grid-template-columns:1fr;gap:10px}.history-stats>div+div{border-left:0;border-top:1px solid var(--line-soft);padding:10px 0 0}}
+@media(max-width:620px){.page-head{align-items:flex-start}.page-head h1{font-size:22px}.cards,.ind-grid,.q-signals,.score-grid,.comp-summary{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.funnel-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-left{padding:16px 18px}.hero-num strong{font-size:38px}.hero-chart{padding:16px 18px;gap:9px}.legend{grid-template-columns:1fr 1fr}.top{font-size:11.5px}.panel{padding:15px}.detail-grid{grid-template-columns:83px minmax(0,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:1}.table-wrap table{min-width:540px}.src-line{align-items:flex-start}.nav-btn{font-size:12.5px}#dialog-body{padding:18px}.history-stats{grid-template-columns:1fr;gap:10px}.history-stats>div+div{border-left:0;border-top:1px solid var(--line-soft);padding:10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* The workflow adapts to the number of steps and the available width. */
+.flow-bar,.flow-bar>div,.flow-templates,.flow-tools,#flow-additions,.flow-controls{display:flex;align-items:center;gap:10px}
+.flow-bar{justify-content:space-between;margin:14px 0 8px}
+.flow-bar b{font-size:15px}
+.flow-config,.flow-add{color:var(--accent);background:#fff;border-color:rgba(0,113,227,.24)}
+.stepper .step-btn{min-width:0;overflow-wrap:anywhere}
+.flow-title,.flow-check,.flow-scope,.flow-footer .btn{overflow-wrap:anywhere;white-space:normal;min-width:0}
+.flow-title span{color:var(--accent);margin-right:8px;font-variant-numeric:tabular-nums}
+.flow-footer{border-top:1px solid var(--line-soft);padding-top:16px}
+.flow-record{margin:12px 0}
+.flow-record .field{min-width:0}
+.flow-check{display:flex;align-items:flex-start;gap:10px;padding:12px 0;line-height:1.5;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.flow-check input{margin-top:4px;accent-color:var(--accent);flex-shrink:0}
+dialog:has(#flow-editor){width:min(720px,calc(100vw - 22px));background:#fff;max-height:92dvh}
+#flow-editor{font-size:14px}
+.flow-scope{font-weight:600;line-height:1.5}
+.flow-templates{margin:12px 0;flex-wrap:wrap}
+#flow-editor select{flex:1;min-width:0;padding:8px}
+#flow-editor .meta{line-height:1.6}
+#flow-list{margin:10px 0}
+.flow-row{display:grid;grid-template-columns:32px minmax(0,1fr) 88px auto;gap:6px;align-items:center;border-bottom:1px solid var(--line-soft);padding:7px 0}
+.flow-grip{font-weight:650;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;cursor:grab;text-align:center;user-select:none;padding:10px 0;border-radius:6px}
+.flow-grip:hover,.flow-row.flow-over{background:var(--accent-soft);color:var(--accent)}
+.flow-row input,.flow-row textarea{min-width:0;width:100%;padding:8px 10px}
+.flow-kind{text-align:center;font-size:12px;color:var(--sub)}
+.flow-tools{gap:3px}
+.flow-tools button{min-height:32px;min-width:32px;background:var(--paper);border-radius:7px;font-size:17px}
+.flow-tools button:last-child{color:#b7372d;font-size:13px;padding:0 8px}
+.flow-tools button:hover:not(:disabled){background:var(--accent-soft)}
+.flow-tools button:disabled{opacity:.3}
+.flow-row details{grid-column:2/-1;min-width:0}
+.flow-row summary{cursor:pointer;font-size:13px;color:var(--accent);padding:4px 0}
+#flow-additions{padding:4px 0 12px}
+.flow-controls{position:sticky;bottom:0;padding:12px 0;background:white;border-top:1px solid var(--line);flex-wrap:wrap;box-shadow:0 24px #fff}
+#flow-error{flex:1;color:#b7372d;font-size:12px}
+@media(max-width:620px){
+  dialog:has(#flow-editor) #dialog-body{padding:16px 12px}
+  .flow-row{grid-template-columns:22px minmax(0,1fr) auto;gap:4px}
+  .flow-kind{display:none}
+  .flow-row input{padding:10px 6px;font-size:14px}
+  .flow-tools button{min-height:38px;min-width:32px}
+  .flow-controls{gap:6px}
+  #flow-editor .btn,#flow-editor .link-btn{font-size:13px;padding:8px}
+  #flow-error:not(:empty){order:-1;flex-basis:100%}
+  .flow-templates,#flow-additions{gap:5px}
+  .flow-bar>div{gap:6px;flex-wrap:wrap}
+  .flow-bar .meta{font-size:12px}
+  .flow-record{grid-template-columns:1fr}
+  .flow-check{font-size:14px}
+}
 </style>
 <!-- PDF.js 5.6.205, Mozilla Foundation
 
@@ -643,6 +694,380 @@ textarea{resize:vertical;line-height:1.6}
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="seed">{"workspace":{"org":"星云数科","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"招聘 BP","subtitle":"产研校招与社招全流程跟进、对账与周报工作台（示例数据）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["campusDev","campusProduct","campusTest","socialDev"],"pinnedActions":["act-1","act-2","act-3"],"period":{"title":"双月入职目标","label":"11.01 — 12.31","start":"2026-11-01","end":"2026-12-31","note":"示例排期：12 月 24 日前完成核心 Offer 签回，12 月 25–31 日做补位与入职验收。点击右侧「核对」可随时更新各岗位累计数据。","planSourceId":"src-okr"},"highlights":[{"date":"12.10","title":"Q4 产研校招复试通道提速","note":"例会明确核心后端与 AI 全栈岗位优先安排双人联面，反馈时效压至 24 小时内。","sourceId":"src-meeting"},{"date":"12.09","title":"交易引擎组新增 3 个社招后端名额","note":"同步暂缓 1 个通用前端储备岗，寻访重心切向高并发 Java / Go 工程师。","sourceId":"src-dept-req"},{"date":"12.08","title":"渠道 JD 整改完成并上线","note":"去除模糊职责描述，补充首月交付目标与技术栈，岗位投递转化率提升。","sourceId":"src-jd-audit"}]},"asOf":"2026-12-10","roles":[{"id":"goal-campus-dev","title":"校招开发（后端 / AI 全栈）","shortLabel":"校招开发","track":"校招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":4,"key":"campusDev","priority":"P0 · 优先寻访","focus":"核实候选人独立负责的接口、数据表与上线验收过程，优先有真实业务项目或开源贡献者。","notes":"已有 2 名候选人进入终面阶段，本周继续补足优质候补池。","sources":["src-okr","src-meeting","src-profile"]},{"id":"goal-campus-pm","title":"校招产品经理（SaaS / AI 应用）","shortLabel":"校招产品","track":"校招","scope":"个人目标","status":"待终试","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"campusProduct","priority":"P1 · 正常推进","focus":"重点考察复杂业务流程抽象能力、需求优先级取舍以及上线后数据复盘习惯。","notes":"1 人已签回 Offer，另 1 个名额有 2 位复试通过候选人待终面比选。","sources":["src-okr","src-profile"]},{"id":"goal-campus-qa","title":"校招测试开发工程师","shortLabel":"校招测开","track":"校招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"campusTest","priority":"P1 · 稳步补充","focus":"关注接口自动化脚本编写能力、边界场景拆解以及线上故障排查思路。","notes":"本周安排 3 场一面，重点筛查自动化测试实战深度。","sources":["src-okr","src-profile"]},{"id":"goal-social-dev","title":"社招核心研发（Java / Go）","shortLabel":"社招开发","track":"社招","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"socialDev","priority":"P0 · 核心攻坚","focus":"3–6 年中大型交易/履约系统经验，能独立主导核心链路性能优化与稳定性治理。","notes":"需强化猎聘精准寻访与内推激励，同步校准薪资带宽。","sources":["src-okr","src-dept-req"]},{"id":"dept-trade-java","title":"交易引擎高级 Java 工程师","track":"社招","scope":"部门需求","status":"面试中","asOf":"2026-12-09","owner":"陈工（交易引擎负责人）","reqNumber":"REQ-2026-114","hcApproval":"已批准","agreedStart":"2027-01-15","hc":3,"priority":"P0 · 紧急补位","focus":"订单状态机设计、分布式事务与对账容错，首月需接手核心结算模块重构。","notes":"业务方要求尽量在 12 月底前锁定至少 2 份签回 Offer。","sources":["src-dept-req","src-jd-audit"]},{"id":"dept-ai-agent","title":"AI 应用工程师（Agent 方向）","track":"校社招均可","scope":"部门需求","status":"寻访中","asOf":"2026-12-09","owner":"苏总监（AI 平台组）","reqNumber":"REQ-2026-119","hcApproval":"已批准","agreedStart":"2027-02-01","hc":2,"priority":"P0 · 战略新增","focus":"熟悉 LLM Tool Calling、RAG 评测集建设与工作流编排，重工程落地轻纯调参。","notes":"JD 已按 jd-auditor 整改并同步至 BOSS 直聘与脉脉。","sources":["src-dept-req","src-jd-audit"]},{"id":"dept-data-pm","title":"商业数据产品经理","track":"社招","scope":"部门需求","status":"需求待核对","asOf":"2026-12-08","owner":"周经理（数据中台）","reqNumber":"REQ-2026-122","hcApproval":"审批中","hc":1,"priority":"P2 · 常规推进","focus":"负责经营分析看板与指标口径治理，要求熟练使用 SQL 自主取数验证。","notes":"待与用人经理二次确认职级范围及是否接受 2 年经验高潜候选人。","sources":["src-dept-req"]},{"id":"dept-fe-paused","title":"通用前端工程师（储备）","track":"社招","scope":"评审储备","status":"暂缓招聘","asOf":"2026-12-09","owner":"韩工（前端架构组）","reqNumber":"REQ-2026-098","hcApproval":"已批准","hc":1,"priority":"P3 · 暂缓","focus":"原定用于内部中后台组件库升级，Q4 资源优先向交易引擎与 AI 方向倾斜。","notes":"已通知渠道暂停主动外呼，优质简历仅入人才库沉淀，不排面试。","sources":["src-dept-req"]}],"business":[{"id":"biz-order-engine","title":"高并发订单状态机与库存一致性","context":"交易引擎在促销与批量下单场景下需要同时处理锁库存、超时取消、部分退款与幂等重试，任何状态流转异常都会直接造成资损或超卖。","roles":["交易引擎高级 Java 工程师","校招开发（后端 / AI 全栈）"],"focus":"与用人经理对齐：本次更看重从 0 到 1 设计表结构的能力，还是在存量复杂系统中定位并发死锁与重构的经验；明确入职首月要交付的模块。","question":"如果同一笔订单在支付回调瞬间恰好触发超时关单，你的系统如何避免“已扣款却被关单”或重复释放库存？请结合你亲手改过的并发问题说明排查和验证方式。","sources":["biz-handbook","biz-review"]},{"id":"biz-agent-eval","title":"AI Agent 工具编排与线上效果评测","context":"AI 平台组负责将大模型接入客服问答、内部知识检索与报表生成，痛点不在写出第一版 Demo，而在于把幻觉率、工具调用失败率与延迟压到生产可用线以下。","roles":["AI 应用工程师（Agent 方向）","校招产品经理（SaaS / AI 应用）"],"focus":"确认团队当前处于“快速验证场景”还是“工程化降本提稳”阶段，避免招来只做过 Prompt 玩具却没做过评测与降级策略的候选人。","question":"当你负责的 Agent 上线后，业务反馈“偶尔答非所问或漏调工具”，你会如何搭建评测集、拆解根因（检索/提示词/工具 schema），并量化证明新版本真的变好了？","sources":["biz-handbook","biz-review"]},{"id":"biz-saas-workflow","title":"企业 SaaS 多级审批流与权限配置","context":"B 端客户常有跨部门预算审批、角色数据隔离与异常加签需求。如果产品抽象不够通用，很容易陷入每个大客户单独写死代码的定制泥潭。","roles":["校招产品经理（SaaS / AI 应用）","商业数据产品经理"],"focus":"与业务方确认新人前期是先接手标准配置表单，还是直接参与大客户定制评审；提前明确验收指标（如配置耗时下降、工单减少）。","question":"某客户提出“超过预算 10% 时需动态加签财务总监，但紧急项目允许先执行后补签”。你会如何设计规则配置界面与审批人视角，并定义上线后看哪些指标？","sources":["biz-handbook"]},{"id":"biz-reconcile","title":"跨渠道支付结算与双边对账","context":"平台对接多家支付渠道与供应商，跨日结算、部分退款与手续费差异极易产生长短款。研发必须建立自动化对账与可追溯调账机制。","roles":["交易引擎高级 Java 工程师"],"focus":"对齐财务与研发边界：候选人是否需要直接对接财务核对账差，以及当前历史账差基线与容忍度。","question":"请举一笔跨日部分退款案例，说明平台账单与渠道账单如何做三方核对；遇到少退或重复入账时，如何做隔离、人工调账留痕以及防止二次触发？","sources":["biz-review"]},{"id":"biz-qa-gate","title":"核心发布门禁与接口自动化回归","context":"迭代提速后，纯手工回归无法覆盖高频发布的订单与权限接口，测开需要把高风险链路沉淀为 CI 门禁里的稳定自动化用例，而不是堆砌一跑就红的脆弱脚本。","roles":["校招测试开发工程师"],"focus":"向测试主管确认当前团队自动化覆盖率基线与主要技术栈（Python/Java + Pytest/Playwright），区分“会写脚本”与“能设计测试数据治理”。","question":"如果核心下单接口每周改动两次、测试环境数据又经常被同事污染，你会怎样设计接口自动化用例的数据隔离和失败定位机制？","sources":["biz-handbook","biz-review"]},{"id":"biz-metrics","title":"经营看板指标口径治理与异动归因","context":"业务、运营与财务经常在同一指标上算出不同数字（如转化率分母不一致、剔除测试单口径不同），数据产品需建立统一指标字典并支持快速下钻归因。","roles":["商业数据产品经理","校招产品经理（SaaS / AI 应用）"],"focus":"核实该岗位偏“底层数仓建模沟通”还是“业务分析与看板设计”，面试重点考察用 SQL 自证结论的能力。","question":"周一早会发现上周付费转化率环比掉了 12%，你会在 30 分钟内按什么顺序拆解维度排查，怎么区分是埋点故障、渠道流量变化还是页面改版导致？","sources":["biz-review"]}],"cases":[{"id":"cand-1","name":"周明轩","track":"社招","role":"交易引擎高级 Java 工程师","linkedRoleId":"dept-trade-java","stage":"一面通过","asOf":"2026-12-09","due":"2026-12-12","next":"协调交易引擎负责人与架构师排定二面档期","notes":"5 年电商订单与结算经验，一面算法与分布式事务表现扎实；期望薪资在预算中位线内。","sources":["src-sheet"]},{"id":"cand-2","name":"陆知遥","track":"校招","role":"校招开发（后端 / AI 全栈）","linkedRoleId":"dept-ai-agent","stage":"终面通过","asOf":"2026-12-10","due":"2026-12-11","next":"跟进薪酬审批并准备谈薪电话","notes":"有 2 段大模型应用与后端实习，现场手写 Tool Calling 容错逻辑清晰；手头有 1 个竞品 Offer，需加快审批。","sources":["src-sheet","src-offer-log"]},{"id":"cand-3","name":"沈思远","track":"校招","role":"校招产品经理（SaaS / AI 应用）","stage":"Offer 已签回","asOf":"2026-12-06","due":"","next":"入职前两周同步宿舍与导师对接信息","notes":"已完成 Offer 签回与三方寄送，意向稳定，约定年后提前实习。","sources":["src-sheet","src-offer-log"]},{"id":"cand-4","name":"许嘉宁","track":"校招","role":"校招开发（后端 / AI 全栈）","stage":"已入职","asOf":"2026-12-02","due":"","next":"完成首月融入回访","notes":"12 月 2 日正式报到实习，目前负责内部数据同步工具模块，导师反馈上手很快。","sources":["src-offer-log"]},{"id":"cand-5","name":"顾清河","track":"校招","role":"校招测试开发工程师","stage":"复试已排期","asOf":"2026-12-10","due":"2026-12-12","next":"会前 30 分钟发会议提醒并确认测试主管出席","notes":"一面 Python 自动化框架与边界场景拆解得分高，复试重点看稳定性排查实战。","sources":["src-sheet"]},{"id":"cand-6","name":"唐景行","track":"社招","role":"AI 应用工程师（Agent 方向）","linkedRoleId":"dept-ai-agent","stage":"复试待反馈","asOf":"2026-12-09","due":"2026-12-11","next":"向 AI 平台组苏总监催收二面书面评语","notes":"3 年全栈 + 1 年 RAG/Agent 落地经验，候选人重点关注团队算力预算与业务闭环。","sources":["src-sheet"]},{"id":"cand-7","name":"叶舒瑶","track":"校招","role":"校招产品经理（SaaS / AI 应用）","stage":"待终面","asOf":"2026-12-08","due":"2026-12-13","next":"预约产研 VP 终面并提前同步候选人作品集","notes":"B 端审批流实习经历贴合，表达有条理；终面需提前帮候选人了解公司产品矩阵。","sources":["src-sheet"]},{"id":"cand-8","name":"程子墨","track":"社招","role":"交易引擎高级 Java 工程师","linkedRoleId":"dept-trade-java","stage":"录用审批中","asOf":"2026-12-10","due":"2026-12-12","next":"跟进 HRD 审批节点，获批后当日发正式 Offer","notes":"7 年支付与清结算背景，终面评价 S 级；在职看机会，入职周期约 30 天。","sources":["src-sheet","src-offer-log"]},{"id":"cand-9","name":"方亦舟","track":"校招","role":"校招测试开发工程师","stage":"一面待反馈","asOf":"2026-12-10","due":"2026-12-11","next":"汇总一面面试官评分，决定是否推进复试","notes":"简历项目偏功能测试，需核对接口脚本编写是否独立完成。","sources":["src-sheet"]},{"id":"cand-10","name":"宋怀安","track":"社招","role":"商业数据产品经理","linkedRoleId":"dept-data-pm","stage":"终面未通过","asOf":"2026-12-05","due":"","next":"已礼貌发感谢信并归档人才库","notes":"看板呈现能力强，但 SQL 自主分析与复杂指标拆解深度未达用人方预期。","sources":["src-sheet","src-funnel"]}],"actions":[{"id":"act-1","title":"锁定本周 3 场核心研发与产品复试排期","role":"校招开发 / 交易引擎 Java","due":"2026-12-11","status":"待推进","owner":"林辰","reason":"优先保住周明轩、陆知遥、叶舒瑶 3 位高潜候选人的推进节奏，防止被竞品截胡。","sources":["src-meeting","src-sheet"],"asOf":"2026-12-10"},{"id":"act-2","title":"催收 AI 平台组与测开组 2 份超 24h 面试反馈","role":"AI 应用工程师 / 校招测开","due":"2026-12-11","status":"等待反馈","owner":"林辰","reason":"唐景行与方亦舟面试已结束，需在今日下班前拿齐书面结论并给候选人同步预期。","sources":["src-meeting"],"asOf":"2026-12-10"},{"id":"act-3","title":"跟进程子墨与陆知遥薪酬审批并准备谈薪策略","role":"交易引擎 Java / 校招开发","due":"2026-12-12","status":"进行中","owner":"林辰","reason":"核对薪酬带宽、年终奖口径及入职日期，确保获批后 2 小时内完成沟通。","sources":["src-offer-log"],"asOf":"2026-12-10"},{"id":"act-4","title":"与数据中台周经理二次对齐商业数据 PM 职级与画像","role":"商业数据产品经理","due":"2026-12-14","status":"待核对","owner":"林辰","reason":"结合宋怀安终面未通过的复盘，补充 SQL 实操门槛到 JD 与初筛题中。","sources":["src-dept-req","src-funnel"],"asOf":"2026-12-10"},{"id":"act-5","title":"整理 12 月第二周产研招聘漏斗周报并同步例会","role":"产研招聘整体","due":"2026-12-13","status":"待推进","owner":"林辰","reason":"使用周报页导出 Markdown 草稿，补充各渠道投递-一面转化率对比。","sources":["src-funnel"],"asOf":"2026-12-10"}],"stats":[{"id":"stat-1","period":"11.15 — 12.08","title":"有效沟通候选人","value":"246","unit":"人","detail":"渠道 JD 整改后，核心技术岗主动投递与回复率较上月提升 18%。","sources":["src-funnel","src-jd-audit"]},{"id":"stat-2","period":"11.15 — 12.08","title":"累计安排有效面试","value":"34","unit":"场","detail":"整体到面率 76%，通过初筛结构化评分表减少无效面试耗时。","sources":["src-funnel"]},{"id":"stat-3","period":"11.01 — 12.10","title":"Offer 推进与签回","value":"3 / 2","unit":"发 / 签","detail":"已发放 3 份 Offer、签回 2 份、已到岗 1 人，另有 2 份在审批流中。","sources":["src-offer-log"]}],"scope":"本示例工作台收录当前周期内进入筛选、面试或 Offer 阶段的关键产研候选人（共 10 位虚构样本），用于演示阶段追踪、跟进提醒、对账与周报生成。实际使用时可通过「新增候选人」或修改 data/pipeline.json 接入你的真实记录。","initialChecks":{"campusDev":{"issued":2,"signed":1,"hired":1,"asOf":"2026-12-10","evidence":"核对 Q4 Offer 签回与入职台账（12.10）"},"campusProduct":{"issued":1,"signed":1,"hired":0,"asOf":"2026-12-10","evidence":"1 名校招产品已签三方，约定 2027 年 2 月提前实习入职"}},"sources":[{"id":"src-okr","title":"2026 年 11—12 月产研招聘 OKR 与交付排期（示例文档）","date":"2026-11-05","url":"","note":"可在 data/roles.json 中替换为团队真实的飞书 / Notion / Confluence 文档链接。"},{"id":"src-meeting","title":"招聘 BP 双周例会纪要 · 12 月 10 日","date":"2026-12-10","url":"","note":"对齐 Q4 冲刺阶段面试官档期与复试反馈 SLA。"},{"id":"src-dept-req","title":"交易引擎与 AI 平台组 Q4 编制需求清单","date":"2026-12-09","url":"","note":"明确各小组补位优先级与暂缓名额口径。"},{"id":"src-jd-audit","title":"招聘渠道 JD 合规与转化率自查报告 v1.2","date":"2026-12-08","url":"","note":"结合 jd-auditor Skill 输出的渠道职位整改记录。"},{"id":"src-profile","title":"2027 届产研校招人才画像与面试评分卡 v2.0","date":"2026-11-20","url":"","note":"定义开发、产品、测开三类校招岗的硬门槛与加分项。"},{"id":"biz-handbook","title":"产研业务全景与面试官对齐手册（示例）","date":"2026-12-06","url":"","note":"用于招聘 BP 快速理解各业务线核心链路，减少“只背 JD 不懂业务”的筛选误差。"},{"id":"biz-review","title":"Q4 产研面试复盘与高区分度题库汇总","date":"2026-12-08","url":"","note":"沉淀自业务面试官高频追问与挂人共性原因。"},{"id":"src-sheet","title":"Q4 产研候选人跟进总表（校招 + 社招示例）","date":"2026-12-10","url":"","note":"记录所有在流程候选人的最近一次面试状态与下次联系节点。"},{"id":"src-funnel","title":"产研招聘漏斗阶段复盘 · 11.15–12.08","date":"2026-12-08","url":"","note":"基于招聘渠道导出数据清洗去重后的阶段转化分析。"},{"id":"src-offer-log","title":"周期 Offer 发放与签回核对台账","date":"2026-12-10","url":"","note":"用于与招聘系统审批流交叉核对入职交付数。"}],"presets":{"industries":[{"id":"tech-ai","name":"互联网 / AI 产研","shortName":"互联网产研","tagline":"后端 / AI 全栈 / 产品经理 / 测试开发","demoOrg":"星云数科（示例）","roleTemplates":[{"id":"tech-backend","name":"后端 / AI 全栈工程师","track":"校社招均可","intake":{"bizGoal":"承接核心交易/AI 应用服务研发，缓解高并发迭代与工程稳定性瓶颈。","first90Days":"第 1 月跑通本地调试与独立交付 2 个中小需求；第 2–3 月接手 1 个核心模块重构或接口压测优化。","mustHave":["扎实掌握 Java / Go / Node.js 至少一门主力语言与关系型数据库索引调优","能清晰讲出自己主导过的接口设计、异常处理与上线验证闭环","具备基本排查线上日志、定位性能瓶颈的能力"],"niceToHave":["有 LLM Tool Calling / RAG 工程落地或高并发交易系统经验","有开源项目、技术博客或校赛获奖经历"],"clarifyQuestions":["这个岗位目前最紧急要接手哪一个存量模块？首月交付验收标准是什么？","团队更看重“从 0 到 1 搭系统”还是“复杂存量代码重构与稳定性治理”？","当前核心技术栈中，哪一项绝对不能降级，哪一项可以入职后再补？","一面和复试分别由谁负责？能否约定面试结束后 24 小时内给书面评语？"]},"jd":{"highlights":"核心产研团队直招｜高并发业务 + AI 工程真实场景｜代码评审规范，拒绝纯 CRUD 堆砌","responsibilities":["参与核心业务后端服务或 AI 应用编排链路的设计、开发与性能调优；","负责接口规范制定、数据库表结构设计与线上监控告警完善，保障系统高可用；","与产品、测试紧密协作，推进需求从技术方案评审到灰度上线全流程闭环；","沉淀可复用的工程组件、自动化脚本或 AI 提效工具，提升团队研发效能。"],"requirements":["计算机相关专业或同等工程基础，熟练使用 Java / Go / TypeScript 中至少一门主力语言；","熟悉 MySQL / Redis 常见原理，能独立定位慢查询、并发锁冲突或内存异常；","有完整的项目或实习交付经历，能清楚说明个人负责边界与线上验证方式；","具备良好的工程文档习惯与跨角色沟通效率。"],"bonus":["有高并发订单/支付系统，或大模型 Agent / RAG 工程评测实战经验；","有活跃 GitHub 开源作品或高质量技术复盘文章。"]},"sourcing":{"booleanQuery":"(Java OR Go OR 全栈) AND (高并发 OR 订单 OR 微服务 OR Agent OR RAG) AND (MySQL OR Redis) -外包 -培训","targetCompanies":"头部及中腰部 SaaS、电商交易平台、AI 应用创业团队、云厂商研发部","outreach":["【直给业务亮点版】你好，看到你在过往项目中做过核心接口优化与高并发链路治理，和我们产研核心组正在招的后端/AI全栈岗非常契合。这个岗位直接参与主链路架构与 AI 工程落地，团队节奏务实、反馈快（24h 出结果），方便发份简历聊聊细节吗？","【技术共鸣版】你好，刷到你简历里提到的 Redis/MySQL 性能排查和自动化工具实践挺扎实的。我们这边刚拿到新编制，正在找能独当一面的后端/全栈同学，不画大饼，首月就有清晰业务模块上手。如果有看机会的打算，我可以先把团队技术栈和薪资范围发你参考。"]},"interview":[{"q":"挑一个你亲手负责过的后端或全栈项目，如果支付回调和超时关单并发冲突，你会怎么设计状态机与幂等防重？","dimension":"工程深度与并发边界","goodSignal":"能讲清数据库唯一约束/乐观锁/状态流转表、补偿机制及真实压测或验证方法。","redFlag":"只背“加分布式锁”概念，说不清锁失效、重试边界或实际怎么验证修复。"},{"q":"你遇到过最棘手的一次线上故障或性能抖动是什么？请按时间线还原排查动作和最终根因。","dimension":"问题定位与抗压复盘","goodSignal":"有监控指标、日志证据、止血方案和事后防复发机制，主语是“我做了什么”。","redFlag":"全程讲“我们团队重启了一下就好了”，缺乏个人动作和根因证据。"},{"q":"如果产品经理在上线前一天临时加一个会影响表结构的改动，你会怎么沟通与处理？","dimension":"跨角色协作与风险意识","goodSignal":"先评估影响面与风险成本，给出分阶段上线或降级替代方案，不情绪化硬顶也不盲从。","redFlag":"要么无条件妥协留下线上隐患，要么直接拒绝不给替代方案。"}]},{"id":"tech-pm","name":"B 端 SaaS / AI 产品经理","track":"校社招均可","intake":{"bizGoal":"梳理复杂 B 端业务流程与 AI 赋能场景，提升客户配置效率与核心功能采纳率。","first90Days":"第 1 月完成核心用户访谈与 1 个标准模块 PRD 落地；第 2–3 月负责上线数据复盘与迭代规划。","mustHave":["能把模糊业务诉求抽象成清晰的流程图、状态机与权限规则","有真实上线功能的完整闭环（调研 → PRD → 跟进研发 → 数据验证）","会用 SQL 或数据分析工具独立验证上线效果"],"niceToHave":["做过审批流/权限中心/报表系统或 AI Workflow 产品设计","有直接面向 B 端客户或一线业务方做需求访谈的经验"],"clarifyQuestions":["该岗位当前更偏“标准产品抽象”还是“大客户定制方案落地”？","新人入职后最先负责哪一条子业务线，向谁汇报？","衡量这个岗位转正/年度优秀的 2 个硬指标是什么？"]},"jd":{"highlights":"直接面向真实 B 端高频业务｜从需求访谈到数据复盘完整闭环｜深度结合 AI 工作流提效","responsibilities":["深入一线业务与客户场景，识别流程卡点并输出高质量 PRD、原型及验收标准；","推进权限配置、审批流或 AI 助手等核心模块的迭代上线，协调研发与测试按期交付；","建立功能上线后的数据追踪指标，通过漏斗分析与用户反馈持续优化产品体验。"],"requirements":["逻辑严谨，具备优秀的信息结构化能力与复杂业务流程抽象能力；","有完整的软件/互联网产品项目或实习经验，能展示亲手产出的原型、PRD 与复盘数据；","掌握基础 SQL 或数据看板分析能力，习惯用事实与数据而非直觉做决策。"],"bonus":["熟悉企业 SaaS、ERP/CRM/HRIS 或 AI Agent 应用场景；","具备基础前端/脚本常识，能与研发高效对齐技术实现边界。"]},"sourcing":{"booleanQuery":"(产品经理 OR B端产品 OR AI产品) AND (SaaS OR 审批流 OR 权限 OR 数据看板 OR Agent) AND (PRD OR SQL)","targetCompanies":"企服 SaaS 厂商、飞书/钉钉生态 ISV、垂直行业数字化软件公司","outreach":["【直给业务亮点版】你好，看到你在过往经历里做过 B 端流程抽象和数据复盘，正好匹配我们正在招的 SaaS/AI 产品经理岗位。这边业务场景真实、研发配合度高，不用天天写无意义的 PPT，方便聊聊你的求职偏好吗？"]},"interview":[{"q":"一个大客户要求在标准审批流里加一个非常特殊的例外逻辑，你如何判断是做成通用配置、做定制，还是劝退？","dimension":"B 端抽象与需求取舍","goodSignal":"会从客户价值、复用率、维护成本和替代方案四个维度拆解，而不是非黑即白。","redFlag":"只说“客户给钱就做”或“坚决不接定制”，缺乏商业与架构权衡。"},{"q":"你主导上线过的功能中，哪一次上线后数据不及预期？你是怎么排查原因并二次迭代的？","dimension":"数据复盘与自我迭代","goodSignal":"能给出具体指标基线、拆解漏斗归因，并说明二次改版后的真实对比结果。","redFlag":"声称所有上线功能都很成功，或完全不知道上线后的数据表现。"}]},{"id":"tech-qa","name":"测试开发工程师（QA / SDET）","track":"校社招均可","intake":{"bizGoal":"建设核心接口自动化与发布质量门禁，压缩回归测试耗时并降低线上逃逸缺陷率。","first90Days":"第 1 月熟悉核心链路并接管迭代测试；第 2–3 月把高频核心接口接入 CI 自动化回归。","mustHave":["熟悉测试设计方法，能快速拆解异常流与并发边界场景","熟练使用 Python / Java 编写接口自动化或 UI 自动化脚本","熟悉 Git、抓包工具与基础 Linux / SQL 排查命令"],"niceToHave":["有 Pytest / Playwright / JMeter 性能压测或 CI 门禁搭建经验"],"clarifyQuestions":["目前团队手工测试和自动化测试的时间占比大约是多少？","更希望候选人先稳住迭代质量，还是优先搭建测试工具/自动化框架？"]},"jd":{"highlights":"告别纯手工点点点｜深度参与 CI 自动化门禁与质量效能建设｜技术成长路径清晰","responsibilities":["参与需求评审与技术方案评审，提前识别设计隐患并制定测试策略与用例；","基于 Python / Java 编写核心接口与端到端自动化脚本，接入 CI 发布门禁；","协助定位复杂线上缺陷，推动测试数据隔离与质量度量看板落地。"],"requirements":["具备扎实的软件测试基础，善于挖掘边界条件、权限越权与并发异常场景；","至少熟练使用 Python / Java / JavaScript 之一编写自动化测试脚本；","熟悉 HTTP 协议、SQL 查询与常见抓包/日志定位工具。"],"bonus":["熟悉 Playwright / Pytest / JMeter 压测工具，或有质量平台开发经验。"]},"sourcing":{"booleanQuery":"(测试开发 OR 测开 OR 自动化测试) AND (Python OR Java) AND (Pytest OR Playwright OR 接口自动化 OR CI)","targetCompanies":"中大型互联网研发中心、金融科技、SaaS 软件测试效能团队","outreach":["【直给业务亮点版】你好，看你简历里做过接口自动化与测试数据治理，我们产研组正在扩招测开工程师，自动化占比高、可以直接参与发布门禁建设，不是纯点页面的测试岗，有兴趣了解下具体团队情况吗？"]},"interview":[{"q":"核心下单接口每周都在改字段，测试环境数据还经常被同事写脏，你怎么保证自动化用例不天天误报？","dimension":"测试工程化与数据治理","goodSignal":"提出测试账号/造数接口隔离、清理钩子、契约校验与分层断言思路。","redFlag":"只说“出问题就手动改脚本或重跑”，缺少稳定性治理意识。"}]}],"reality":{"painPoints":"简历包装与 AI 代写泛滥、算法/Agent 岗真工程与“调包侠”难区分、多 Offer 竞品截胡率高","mustVerify":"剥离“我们团队”水分核实个人代码/系统边界；面试结束 24h 内回收反馈；终面后尽快推进审批防截胡"}},{"id":"manufacturing","name":"智能制造 / 电子硬件","shortName":"智能制造","tagline":"PIE 工艺 / 嵌入式软件 / 硬件研发 / QE 质量","demoOrg":"精工智造科技（示例）","roleTemplates":[{"id":"mfg-pie","name":"PIE / 制程工艺工程师","track":"校社招均可","intake":{"bizGoal":"提升核心产线直通率（FPY）与良率稳定性，缩短新产品导入（NPI）周期。","first90Days":"第 1 月熟悉关键工序 SOP 与设备参数；第 2–3 月独立主导 1 项良率异常改善（8D 闭环）。","mustHave":["工科背景（材料/机械/电子/工业工程等），懂基础制程工艺或产线异常处理","能熟练使用 Excel / Minitab 做良率统计与 SPC/CPK 过程能力分析","愿意深入产线一线定位真因，沟通推动跨部门整改"],"niceToHave":["熟悉 PCB / 半导体封装 / SMT / 汽车电子工艺流程","掌握 FMEA、DOE 实验设计或 8D 报告编写"],"clarifyQuestions":["该岗位主要驻场哪条产线/车间？是否需要倒班或短期出差客户现场？","当前产线最痛的良率瓶颈工序是什么？期望候选人偏工艺参数优化还是设备夹具改善？","薪资结构里固定薪资、绩效、食宿补贴分别是多少？"]},"jd":{"highlights":"A股/头部智造产线核心技术岗｜包食宿/完善导师带教｜真实良率攻坚项目，技术沉淀扎实","responsibilities":["负责新产品试产导入（NPI）及量产阶段核心工序的工艺参数优化与 SOP 编制；","监控产线直通率与过程能力（CPK），针对良率波动主导根因排查与 8D 改善闭环；","协同研发、设备与品质团队推进治具改进、降本增效与制程自动化升级。"],"requirements":["本科及以上学历，电子、材料、化工、机械或工业工程相关专业；","具备较强的数据分析与现场问题排查能力，熟悉常见统计分析或实验设计方法；","抗压务实，能与产线、设备、品质多方高效协同推进整改落地。"],"bonus":["有 PCB、SMT、半导体封测或精密制造实习/量产良率提升案例；","熟悉 SPC、FMEA、DOE、Minitab 或工业自动化数据采集工具。"]},"sourcing":{"booleanQuery":"(工艺工程师 OR PIE OR 制程工程师) AND (良率 OR NPI OR SPC OR CPK OR 8D OR PCB OR SMT)","targetCompanies":"PCB/IC载板龙头、汽车电子 Tier1、新能源电芯/电控制造、精密模组大厂","outreach":["【直给亮点版】你好，看到你在过往经历里参与过产线良率分析与工艺参数优化，和我们智能制造事业部正在招的 PIE 工艺工程师非常匹配。岗位成长路径清晰、团队导师制完善，且提供完善的食宿福利，方便发份简历进一步沟通吗？"]},"interview":[{"q":"某核心工序连续三天良率从 97% 掉到 91%，现场操作员说“没改任何参数”，你会按什么顺序排查？","dimension":"现场排查与 4M1E 逻辑","goodSignal":"能按人机料法环测（4M1E）结合批次对比、来料检验、治具磨损和温湿度记录做控制变量排查。","redFlag":"只靠猜测“可能机器坏了”，没有批次隔离和量化排查逻辑。"},{"q":"当你提出的工艺优化方案需要产线停机 2 小时验证，但生产主管因赶交期强烈反对时，你怎么推动？","dimension":"跨部门协同与数据说服","goodSignal":"会测算当前不良损失 vs 停机成本，争取换线窗口/小批量试跑，用数据对齐共同目标。","redFlag":"只会说“找领导压他”或直接放弃改进。"}]},{"id":"mfg-embedded","name":"嵌入式软件工程师（MCU / Linux）","track":"校社招均可","intake":{"bizGoal":"负责工业控制板卡/智能设备底层驱动、通信协议栈与固件稳定性开发。","first90Days":"第 1 月熟悉硬件原理图与代码框架；第 2–3 月独立完成 1 个外设驱动或通信模块联调。","mustHave":["精通 C/C++，熟悉 STM32/RTOS 或嵌入式 Linux 驱动开发","能看懂基础硬件原理图，熟练使用示波器/逻辑分析仪联调","熟悉 UART/SPI/I2C/CAN/Modbus 等至少 2 种常见通信协议"],"niceToHave":["有工业自动化、机器人电控、汽车电子或 OTA 升级量产经验"],"clarifyQuestions":["主控平台是 MCU+RTOS 还是 Linux 应用/驱动层？","是否需要独立画板或主要与硬件工程师联调？"]},"jd":{"highlights":"硬核工业与智能硬件量产平台｜软硬协同深度联调｜核心研发团队直招","responsibilities":["负责智能设备底层驱动、实时控制逻辑及通信协议栈的设计、编码与调试；","配合硬件工程师完成新板卡 Bring-up、信号完整性排查与长期老化稳定性测试；","优化固件功耗、启动速度与 OTA 远程升级可靠性，沉淀标准化代码模块。"],"requirements":["电子、自动化、计算机等相关专业，具备扎实的 C/C++ 编程与内存管理基础；","熟悉常用外设接口（SPI/I2C/UART/CAN）及至少一种 RTOS 或嵌入式 Linux 开发环境；","会看基础电路原理图，能使用示波器、逻辑分析仪独立定位软硬件联调问题。"],"bonus":["有电机控制、传感器融合、CANopen/EtherCAT 或完整量产产品交付经历。"]},"sourcing":{"booleanQuery":"(嵌入式软件 OR 固件开发) AND (C语言 OR C++) AND (STM32 OR FreeRTOS OR Linux驱动 OR CAN OR Modbus)","targetCompanies":"工业自动化厂商、机器人/无人机企业、新能源 BMS/电控研发中心","outreach":["【技术共鸣版】你好，看到你做过基于 FreeRTOS/Linux 的外设驱动和协议栈联调，我们硬件研发中心正在扩招嵌入式软件工程师，做的是核心量产主控平台，软硬协同氛围很好，方便交流一下你的看机会方向吗？"]},"interview":[{"q":"串口或 CAN 总线在高负载下偶尔丢帧，但单独低速测试完全正常，你会怎么用代码和仪器定位？","dimension":"底层调试与实时性意识","goodSignal":"会从中断优先级、DMA 缓冲溢出、波特率误差、总线终端电阻和逻辑分析仪抓波形多维度定位。","redFlag":"只知道加延时 `delay()` 碰运气。"}]},{"id":"mfg-qe","name":"质量工程师（SQE / PQE / CQE）","track":"校社招均可","intake":{"bizGoal":"守住来料、制程或客户端质量底线，降低客诉 PPM 并建立标准化预防机制。","first90Days":"第 1 月接手常规异常单与检验标准核对；第 2–3 月独立主导客户/供应商审核与 8D 闭环。","mustHave":["熟悉 ISO9001/IATF16949 等质量体系基础与五大核心工具概念","具备严谨的数据留痕习惯与客观沟通能力","能独立输出清晰的 8D 改善报告并跟进验证有效性"],"niceToHave":["有电子/汽车/精密制造大客户审厂或供应商辅导经验","英语读写良好（面向海外客户报告）"],"clarifyQuestions":["这个岗位偏向来料（SQE）、制程（PQE）还是客诉（CQE）？出差频率大概是多少？","主要对接国内客户还是海外大客户，对英语报告有没有硬要求？"]},"jd":{"highlights":"精密制造大客户质量体系实战｜系统掌握质量五大工具｜职业生命周期长、越老越吃香","responsibilities":["负责来料/制程/客户端异常的快速围堵、真因分析及 8D 整改验证闭环；","参与新产品导入阶段质量评审（APQP/PPAP），完善检验规范与控制计划；","定期输出质量周报与 PPM 趋势分析，推动供应商或产线落实预防措施。"],"requirements":["理工科背景优先，逻辑清晰、原则性强且善于跨部门协调；","了解 SPC、FMEA、MSA、8D 等常用质量分析工具，熟练使用 Excel 做数据统计；","对细节敏感，能基于事实证据推动问题根治，拒绝流于形式的敷衍报告。"],"bonus":["熟悉 IATF16949 / VDA6.3 体系，或有电子/半导体/汽车供应链质量工作经验。"]},"sourcing":{"booleanQuery":"(质量工程师 OR PQE OR SQE OR CQE) AND (8D OR FMEA OR SPC OR IATF16949 OR 客诉)","targetCompanies":"电子制造 EMS、精密器件、汽车零部件、医疗器械品质管理部","outreach":["【直给亮点版】你好，看到你在过往经历中独立处理过客诉 8D 闭环和制程 SPC 监控，我们品质部正在招质量工程师，体系规范、大客户项目历练多，发展非常稳健，方便聊聊吗？"]},"interview":[{"q":"如果供应商交上来的 8D 报告写着“加强员工培训”，你会怎么判断这份整改是否有效、怎么打回？","dimension":"质量防呆意识与专业底线","goodSignal":"指出“加强培训”属于弱管控，要求补充失效机理复现、防错防呆（Poka-Yoke）措施与批次验证数据。","redFlag":"认为“写了培训和罚款就算闭环了”。"}]}],"reality":{"painPoints":"产线驻厂/倒班/异地园区易劝退、核心工艺与半导体/电池人才竞业限制极严、工科人才地域集中","mustVerify":"前置讲清食宿/班车/倒班与补贴口径；面试必考 4M1E/8D 现场排查与仪器实操；发 Offer 前必查前东家竞业协议"}},{"id":"ecommerce-ops","name":"电商 / 内容消费与运营","shortName":"电商与内容","tagline":"电商运营 / 信息流投放 / 短视频编导 / 商业化销售","demoOrg":"轻舟新消费（示例）","roleTemplates":[{"id":"ec-growth","name":"电商运营 / 信息流投放优化师","track":"校社招均可","intake":{"bizGoal":"提升抖音/天猫/京东核心单品 ROI 与复购率，打通素材测试到承接页转化的增长闭环。","first90Days":"第 1 月接管日常商品/投放账户盯盘与日报复盘；第 2–3 月独立跑通 1–2 个高 ROI 爆品计划。","mustHave":["熟悉抖音巨量千川/京东快车/天猫直通车至少一个主流商业化投放或店铺后台","对 CTR、CVR、客单价、投产比（ROI）敏感，能用数据拆解掉量原因","能把投放数据反馈给内容/设计团队，推动高转化素材迭代"],"niceToHave":["独立操盘过月消耗 10 万+ 投放账户，或有 0–1 起盘单品经验","会用 Python / AI 工具做竞品拆解与脚本批量生产"],"clarifyQuestions":["当前核心渠道是抖音信息流/直播、货架电商（京东/天猫）还是多平台兼顾？","团队是否有专职剪辑/美工配合素材，还是需要运营自己上手？","绩效提成按 GMV 还是按净 ROI / 毛利核算？"]},"jd":{"highlights":"高增长新消费品牌直招｜投放预算充足、激励透明｜数据驱动而非盲目熬夜","responsibilities":["负责主流电商/信息流渠道（抖音千川、京东、天猫等）的日常运营与投放策略优化；","围绕点击率、转化率与投产比（ROI）进行日/周度复盘，快速定位消耗与转化瓶颈；","协同内容编导与视觉团队持续迭代高转化短视频素材与商品详情页卖点。"],"requirements":["对电商转化漏斗与用户消费心理敏感，熟练使用 Excel/透视表进行多维复盘；","有完整的店铺运营或信息流投放实战/实习经历，能讲清自己调优前后的核心指标变化；","具备快速测试与复盘迭代习惯，结果导向强。"],"bonus":["熟悉巨量千川、随心推、京东京准通，或擅长用 AI 工具辅助素材拆解与脚本撰写。"]},"sourcing":{"booleanQuery":"(电商运营 OR 信息流投放 OR 千川投手) AND (ROI OR 转化率 OR 抖音 OR 京东 OR 天猫)","targetCompanies":"新消费品牌电商部、头部 MCN/代运营机构、快消品数字营销中心","outreach":["【直给亮点版】你好，看到你在过往运营中做过信息流素材测试和 ROI 优化，我们品牌电商部正在招运营/投放同学，品类复购高、有专门的内容团队配合素材，提成口径透明，有兴趣聊聊吗？"]},"interview":[{"q":"一条原本 ROI 2.5 的爆款投放计划，这周突然消耗掉了一半、转化成本涨了 30%，你会按什么顺序排查？","dimension":"增长漏斗归因能力","goodSignal":"按曝光→CTR→CVR→客单价拆解，区分素材衰退、定向人群疲劳、竞品抢量、页面/库存异常或大盘波动。","redFlag":"只说“提价重发一条计划”，不会分层定位到底是前端点击还是后端承接出了问题。"}]},{"id":"ec-content","name":"短视频编导 / AI 内容创作者","track":"校社招均可","intake":{"bizGoal":"稳定产出高完播、高转化的口播/剧情/种草视频，用 AI 工具提升内容产能与测试速度。","first90Days":"第 1 月摸透目标受众痛点并跑通周更脚本节奏；第 2–3 月沉淀出 2–3 套可复制的爆款内容模型。","mustHave":["能独立完成选题拆解、黄金前 3 秒钩子撰写与分镜脚本交付","有真实上线作品集（附播放/完播/互动/转化数据，而非纯理论）","对平台算法与评论区用户真实反馈敏感"],"niceToHave":["熟练结合 AI 工具（脚本润色、AI 绘图/视频生成、智能剪辑）提效"],"clarifyQuestions":["内容核心目标是品牌涨粉、带货转化还是短剧/付费内容？","需要候选人出镜或自己剪辑吗，还是只负责选题+脚本+现场把控？"]},"jd":{"highlights":"鼓励 AI 辅助创作提效｜爆款激励上不封顶｜直接拿数据说话，拒绝无意义改稿","responsibilities":["洞察目标受众情绪与痛点，负责短视频/信息流脚本的选题策划、结构撰写与分镜设计；","把控拍摄节奏与后期剪辑呈现，持续打磨前 3 秒留存与引导互动/转化钩子；","拆解行业爆款结构并结合后台完播率、转化数据持续迭代内容模板。"],"requirements":["网感好、节奏感强，能够提供个人主导的真实作品链接与核心数据表现；","具备结构化拆解爆款的能力，能说清“为什么这条火了、下一条怎么复用”；","擅长跨岗位协同（运营/拍摄/剪辑），交付守时稳定。"],"bonus":["熟练使用剪映/PR 及主流 AI 生成工具（图像/视频/配音/脚本工作流）。"]},"sourcing":{"booleanQuery":"(短视频编导 OR 内容策划 OR 短剧编剧 OR AI视频) AND (脚本 OR 爆款 OR 完播率 OR 抖音)","targetCompanies":"MCN 机构、短剧/网文内容公司、新消费品牌内容团队","outreach":["【直给亮点版】你好，看到你的作品集里前 3 秒留存和情绪节奏拿捏得很准。我们内容增长团队正在招编导/AI内容创作者，团队非常鼓励用 AI 工具提效、爆款奖励直接透明，方便发下近期代表作聊聊吗？"]},"interview":[{"q":"请选一条你最满意的作品和一条数据扑街的作品，分别复盘前 3 秒、中段留存和结尾转化到底差在哪？","dimension":"爆款方法论与复盘客观度","goodSignal":"能结合具体完播曲线和评论区反馈拆出可迁移规律，敢直面失败作品的真实问题。","redFlag":"把失败全归咎于“限流/运气不好”，讲不出内容结构本身的问题。"}]}],"reality":{"painPoints":"历史 ROI/GMV/爆款数据极易注水或蹭团队功劳、人员流动性高、底薪+阶梯提成口径极易引发争议","mustVerify":"要求带脱敏后台数据复盘（重点追问掉量归因）；编导/主播增加试稿或试镜；书面明确提成结算周期与退货扣减口径"}},{"id":"corporate-fn","name":"企业职能 / 综合管理","shortName":"企业职能","tagline":"招聘 BP / 综合 HR / 财务 BP / 法务合规","demoOrg":"明远集团（示例）","roleTemplates":[{"id":"fn-hrbp","name":"招聘 BP / 人力资源专员","track":"校社招均可","intake":{"bizGoal":"保障核心业务部门关键岗位按期高质量到岗，同时用数据化和 AI 工具提升招聘人效与雇主体验。","first90Days":"第 1 月独立接管 3–5 个核心岗位全流程交付；第 2–3 月输出部门招聘漏斗诊断并优化至少 1 项提效流程。","mustHave":["熟悉招聘全流程（需求澄清、渠道寻访、初筛面试、谈薪跟进与入职转化）","沟通有条理、抗压务实，能建立清晰的候选人与业务方信任感","具备基础数据统计与复盘意识，不靠拍脑袋推进招聘"],"niceToHave":["会用 AI 工具（Claude/Codex/飞书自动化等）做简历初筛、JD 审计或周报脚本","接触过薪酬、绩效、员工关系等其他 HR 模块"],"clarifyQuestions":["该岗位当前招聘与其他 HR 模块（绩效/员工关系/培训）的工作占比分别是多少？","主要对接哪个业务部门？岗位难点在简历量不足、面试转化低还是谈薪竞争力？","是否有向综合 HRBP 轮岗或跨模块成长的空间？"]},"jd":{"highlights":"业务深度贴合的 HRBP 成长路径｜鼓励 AI 数字化提效｜多模块接触机会","responsibilities":["深度对接核心业务部门，完成用人需求澄清、人才画像对齐与渠道寻访交付；","统筹面试排期、候选人体验维护、谈薪沟通与 Offer 签回转化，确保关键节点按期闭环；","定期产出招聘漏斗分析与复盘报告，并结合数字化/AI 工具持续优化招聘流程效率。"],"requirements":["具备完整的招聘执行或 HR 实习/工作经验，熟悉主流招聘渠道运营规则；","逻辑清晰、沟通真诚得体，能够快速理解业务术语并与不同层级面试官顺畅对齐；","结果导向、自驱力强，习惯通过数据台账与结构化复盘持续迭代工作方法。"],"bonus":["具备 HR × AI 实战经验（自动化报表、简历筛选工作流、自建轻量工具等）；","熟悉劳动法基础及绩效/员工关系协同事务。"]},"sourcing":{"booleanQuery":"(招聘BP OR 招聘专员 OR HRBP) AND (校招 OR 社招 OR 产研招聘) AND (漏斗 OR 复盘 OR AI提效)","targetCompanies":"规范化中大型科技/制造企业人力中心、专业猎头顾问转甲方","outreach":["【直给亮点版】你好，看到你在过往招聘中不仅交付扎实，还会用数据分析和 AI 工具提效。我们人力团队正在招招聘 BP，对接核心业务线且有横向接触其他 HR 模块的成长空间，方便聊聊吗？"]},"interview":[{"q":"如果一个紧急岗位推了 15 份简历给业务方全被拒，你会怎么排查问题并推动业务方一起破局？","dimension":"业务诊断与向上/横向推动","goodSignal":"先分类复盘被拒原因，带 3 份典型简历和市场人才分布数据找用人经理重新校准画像，而不是埋头继续盲推。","redFlag":"只说“继续加大打招呼数量”或抱怨业务方要求太高。"}]},{"id":"fn-finance","name":"财务 BP / 经营分析专员","track":"校社招均可","intake":{"bizGoal":"支撑业务线预算编制、毛利测算与经营月报分析，及时预警费用超支与回款风险。","first90Days":"第 1 月接管常规费用核对与月度经营数据底稿；第 2–3 月独立输出 1 份业务线专题降本分析。","mustHave":["财会/经管基础扎实，熟练使用 Excel 函数/透视表或 BI 工具处理大表","能把财务数字翻译成业务听得懂的经营建议","极度严谨，对口径一致性和数据时效有底线要求"],"niceToHave":["熟悉 ERP/SAP/金蝶系统，或会用 SQL/Python 自动化核对报表","CPA/ACCA 部分科目通过"],"clarifyQuestions":["该岗位偏传统核算还是偏前端业务预算与经营分析？","每月结账期工作节奏如何，是否有固定的跨部门经营复盘会？"]},"jd":{"highlights":"深度参与业务经营决策｜告别纯录凭证｜完善财税与商业分析成长体系","responsibilities":["负责对接业务部门的年度预算编制、月度滚动预测与费用执行跟踪；","定期产出毛利、人效、回款等经营分析报告，识别异常波动并提出可执行改进建议；","优化财务数据台账与自动化核对流程，保障报表口径准确与按期交付。"],"requirements":["财务、会计、审计或经济管理相关专业，具备扎实的财会准则与财务分析基础；","精通 Excel 数据建模与可视化呈现，具备敏锐的数字洞察力与严谨核对习惯；","沟通清晰有同理心，能站在业务视角沟通预算约束与资源配置。"],"bonus":["熟悉 PowerBI / SQL / Python 自动化处理报表，或具备制造业/SaaS 业财融合经验。"]},"sourcing":{"booleanQuery":"(财务BP OR 经营分析 OR 预算分析) AND (毛利 OR 预算 OR Excel OR PowerBI OR SQL)","targetCompanies":"上市集团财务部、四大审计转甲方、互联网/制造业务财务中心","outreach":["【直给亮点版】你好，看到你在过往经历中做过预算滚动预测和经营毛利分析，我们财务中心正在招财务 BP，直接对接业务经营决策而非纯后台核算，方便进一步交流吗？"]},"interview":[{"q":"某业务线本月营收涨了 20%，但净毛利反而下降了 5 个百分点，你会怎么快速拆解定位原因？","dimension":"业财联动拆解力","goodSignal":"能拆解产品结构变化、折扣让利、获客/渠道返点成本、履约/原材料涨价及跨期费用确认口径。","redFlag":"只看总账科目表，不知道结合业务定价和订单结构下钻。"}]}],"reality":{"painPoints":"易招到只做纯事务不懂业务的后台型候选人、跨部门推动力仅靠聊天很难验证","mustVerify":"增加 30 分钟实操案例/Excel 建模或业务诊断测试；重点核实推动业务方落地的真实阻力与结果"}},{"id":"biopharma","name":"生物医药 / 医疗大健康","shortName":"生物医药","tagline":"临床监查 CRA / 医疗器械注册 RA / 质量体系","demoOrg":"康泰生物医药","reality":{"painPoints":"执业资格/GCP/学历专业硬门槛极高、CRA 高频出差流失快、学术推广与临床数据合规红线极严","mustVerify":"初筛即核验执业资格/GCP 证书与真实中心医院项目经历；前置确认出差频率与补贴；严守反商业贿赂与数据真实性红线"},"roleTemplates":[{"id":"bio-cra","name":"临床监查员（CRA / SCRA）","track":"社招","intake":{"bizGoal":"保障 II/III 期临床试验研究中心启动、受试者入组进度与监查数据质量，确保顺利通过核查。","first90Days":"第 1 月完成方案与 SOP 培训并接手 2–3 家研究中心；第 2–3 月独立完成常规监查访视（RMV）与关键数据质疑闭环。","mustHave":["药学、临床医学、护理或生物相关专业本科及以上，持有有效 GCP 证书","熟悉药物临床试验全流程（启动/监查/关中心）及 EDC/CTMS 系统操作","能接受高频跨城出差，具备严谨的原始数据核对（SDV）习惯与医院伦理沟通能力"],"niceToHave":["有肿瘤/自免/慢病 III 期大中心独立监查或国家局现场核查迎检经验"],"clarifyQuestions":["目前负责的适应症领域（肿瘤/慢病/器械）与临床分期是什么？是否接受跨领域转型？","单人同时跟进几家研究中心（Site）？月均出差天数及差旅补贴标准是多少？","该项目处于刚启动入组还是即将锁库迎检的关键期？"]},"jd":{"highlights":"核心创新药管线直招｜合规体系完善、无盲目冲量｜清晰 CRA → SCRA → CTM 晋升通道","responsibilities":["负责临床试验研究中心的筛选、伦理递交协助、中心启动（SIV）及常规监查访视（RMV）；","严格执行原始数据核对（SDV/SDR），及时发现并跟进方案偏离、SAE 上报与数据质疑闭环；","维护与研究者（PI）、研究护士及 CRC 的专业合作关系，保障受试者权益与试验进度。"],"requirements":["临床医学、药学、生命科学或护理相关专业本科及以上，持有有效 GCP 培训证书；","具备 1 年以上 CRA 独立监查经验（优秀 CRC/应届硕士可放宽），熟悉临床试验法规与 SOP；","细致严谨、抗压务实，能适应跨区域出差并按时输出高质量监查报告。"],"bonus":["具备肿瘤/心血管/创新生物药 III 期临床监查或 NMPA 核查迎检成功经历；","具备良好的英文医学文献与英文监查报告读写能力。"]},"sourcing":{"booleanQuery":"(CRA OR 临床监查员 OR SCRA) AND (GCP OR III期 OR 肿瘤 OR SDV OR 伦理 OR CRO)","targetCompanies":"头部 CRO（药明/泰格/昆泰/精鼎）、创新药企临床运营部、大型医疗器械临床部","outreach":["【专业务实版】你好，看到你在过往项目中独立负责过多家三甲中心的 III 期监查与数据核查，和我们创新药临床运营部正在招的 CRA 岗位非常匹配。这边管线稳健、合规要求清晰、单人负责中心数合理，方便发份简历进一步交流吗？"]},"interview":[{"q":"你在中心做 SDV 时发现一份关键入排标准原始病历缺失，但研究者表示“先入组后面再补记录”，你会怎么处理与沟通？","dimension":"GCP 合规底线与研究者沟通","goodSignal":"坚守不可篡改/不可伪造原则，按 SOP 如实记录方案偏离并评估受试者安全，同时以专业合作姿态协助中心规范后续流程。","redFlag":"为赶入组进度妥协默许事后补造记录，或处理方式过于僵硬激化矛盾。"},{"q":"请还原一次你所负责中心入组进度严重滞后或迎检发现重大质疑的经历，你做了哪些具体动作扭转局面？","dimension":"项目推动与问题闭环","goodSignal":"拆解筛选失败率、研究者精力、流程卡点，给出协助预筛、优化伦理/药房衔接等实操动作与前后入组对比。","redFlag":"只归咎于“医院太忙/医生不配合”，缺少主动破局方案。"}]},{"id":"bio-ra","name":"医疗器械注册 / 质量体系工程师（RA / QA）","track":"校社招均可","intake":{"bizGoal":"按计划推进二类/三类医疗器械注册申报与发补回复，维护 ISO13485 质量体系稳定通过审厂。","first90Days":"第 1 月梳理在研产品注册资料清单与检验标准；第 2–3 月独立完成 1 个产品补充资料或体系内审闭环。","mustHave":["生物医学工程、药学、医疗器械相关背景，熟悉 NMPA 医疗器械注册法规与申报流程","具备极强的法规检索、技术文档撰写与跨研发/检验所沟通能力","熟悉 ISO13485 或医疗器械生产质量管理规范（GMP）"],"niceToHave":["独立拿过二类/三类医疗器械注册证，或熟悉 FDA 510(k) / CE MDR 申报"],"clarifyQuestions":["产品属于有源器械、无源耗材还是体外诊断试剂（IVD）？属于二类还是三类？","当前阶段偏国内注册申报、海外注册（CE/FDA）还是工厂 GMP 体系维护？"]},"jd":{"highlights":"高壁垒合规技术岗位｜完整参与产品取证上市全过程｜职业积累复利强","responsibilities":["负责医疗器械国内（NMPA）注册资料编写、检验送检跟进、临床评价及审评发补回复；","参与研发设计转换评审，提前识别法规与标准符合性风险；","协助维护 ISO13485 / GMP 质量管理体系，应对监管部门体系核查与客户审核。"],"requirements":["生物医学工程、医疗器械、药学或理工科相关专业本科及以上；","熟悉医疗器械注册管理办法及核心标准检索方法，文档逻辑严谨细致；","善于与研发、临床、检测机构及审评老师清晰高效沟通。"],"bonus":["有完整独立取证经验（二类/三类/IVD）或海外 CE MDR / FDA 注册经历。"]},"sourcing":{"booleanQuery":"(医疗器械注册 OR 注册工程师 OR RA OR 体系工程师) AND (NMPA OR 二类 OR 三类 OR ISO13485 OR IVD)","targetCompanies":"IVD/有源/高值耗材医疗器械企业、专业医疗器械注册咨询机构","outreach":["【直给亮点版】你好，看到你过往独立跟进过二/三类医疗器械注册资料编写与发补闭环，我们法规注册部正在招注册工程师，在研管线清晰、研发配合度高，方便进一步沟通下岗位详情吗？"]},"interview":[{"q":"研发团队临近送检前临时修改了一个核心元器件供应商，作为注册/体系工程师，你需要评估哪些法规与验证影响？","dimension":"变更控制与法规敏感度","goodSignal":"能系统评估是否涉及型检补测、安规/EMC 复测、生物相容性评估、风险管理报告更新及变更备案/许可变更路径。","redFlag":"认为“只要功能一样就不用重测或记录”。"}]}]},{"id":"finance-b2b","name":"金融 / 企服 B2B 销售","shortName":"金融与B2B销售","tagline":"B2B 大客户销售 KA / 售前解决方案 / 风控合规","demoOrg":"致远企服金科","reality":{"painPoints":"业绩数据（ARR/回款）极易注水、底薪与高提成博弈激烈、客户资源迁移存在合规边界、信用背调要求严","mustVerify":"面试必须做 10 分钟真实客户异议 Role-play 演练；核实“个人独立开拓”还是“继承存量老客”；严格查验金融/大客户合规背调"},"roleTemplates":[{"id":"b2b-ka","name":"B2B 企服大客户销售（KA）","track":"社招","intake":{"bizGoal":"拓展中大型企业年度付费客户，完成季度新签 ARR 与续约回款指标。","first90Days":"第 1 月吃透产品价值与行业标杆案例，搭建 30+ 有效商机漏斗；第 2–3 月完成首批标杆客户签约回款。","mustHave":["2 年以上 B2B 软件/企服/解决方案销售经验，有可验证的独立成单与回款记录","擅长摸清大客户多角色决策链（使用者/技术把关人/采购/预算拍板人）","目标感强、抗拒绝能力强，习惯用 CRM 管道数据管理商机推进"],"niceToHave":["单客年合同额（ACV）20 万以上成功签约案例","具备制造业、零售或金融行业大客户服务经验"],"clarifyQuestions":["当前线索来源是市场部 MQL 分配、SDR 邀约还是销售纯冷启动陌生拜访？","单客平均客单价（ACV）和典型成交周期（1 个月 vs 6 个月）是多少？","无责底薪、阶梯提成比例、回款结算节点及试用期业绩考核门槛怎么定？"]},"jd":{"highlights":"高续费率 B2B 标杆产品｜成熟售前与案例支撑｜上不封顶透明阶梯提成","responsibilities":["负责目标行业中大型客户的开拓、高层拜访、需求挖掘与商务谈判，完成季度新签与回款目标；","联动售前解决方案专家与交付团队，定制高匹配度方案并推进 POC 验证及招投标闭环；","规范维护 CRM 商机阶段与预测准确率，沉淀可复制的大客户打单方法论。"],"requirements":["具备 2 年以上 B2B 企服/SaaS/软件解决方案销售经验，过往业绩可核验；","具备复杂项目推进与多角色决策链攻克能力，逻辑敏锐、商务表达得体；","高度结果导向，有强烈的拿单企图心与扎实的客户长期经营意识。"],"bonus":["有 20 万+ 客单价项目独立赢单经验，或有知名企服/云厂商大客户销售背景。"]},"sourcing":{"booleanQuery":"(大客户销售 OR KA销售 OR 企服销售 OR SaaS销售) AND (B2B OR 解决方案 OR 招投标 OR 回款 OR ARR) -电销","targetCompanies":"头部企服 SaaS（钉钉/飞书/用友/金蝶生态）、云厂商政企部、垂直行业数字化软件商","outreach":["【业绩共鸣版】你好，看到你在过往 B2B 项目中独立跑通了多个几十万级客单的招投标与回款闭环。我们企服大客户团队正在扩编，产品口碑和续约率很稳、提成规则完全透明，有兴趣了解下具体区域和激励方案吗？"]},"interview":[{"q":"现场演练（Role-play）：我现在是客户方 IT 总监，我对你们产品很感兴趣，但觉得“比竞品贵了 30%，而且今年预算已经锁死了”。请直接向我回应。","dimension":"临场异议处理与价值锚定","goodSignal":"先共情不硬怼价格，通过提问挖出真实痛点成本、对比 ROI/隐性实施成本，并探寻分期试跑或明年预算立项切口。","redFlag":"一上来就急着承诺打折降价，或只会机械背诵产品功能列表。"},{"q":"讲一个你丢掉的最大单子，复盘到底输在哪个决策角色或哪个推进环节？","dimension":"商机复盘诚实度与方法论","goodSignal":"敢承认自身漏掉关键决策人或过晚暴露竞品风险，并能讲出后续如何改进赢单检查表。","redFlag":"全程归咎于“公司产品不行/价格太贵”，毫无自我复盘。"}]},{"id":"b2b-presales","name":"售前解决方案架构师","track":"社招","intake":{"bizGoal":"支撑重点大客户技术交流、方案标书撰写与 POC 演示，提升复杂项目赢单率。","first90Days":"第 1 月掌握核心产品架构与行业标准方案库；第 2–3 月独立支撑 5+ 重点客户方案宣讲与标书交付。","mustHave":["懂技术架构又懂业务价值翻译，能把复杂系统讲给非技术老板听懂","具备优秀的 PPT 方案撰写、招投标应答与现场 Demo 控场能力","能快速识别客户非标定制雷区，在售前阶段做好预期管理"],"niceToHave":["有研发/实施转售前背景，熟悉私有化部署、安全合规或系统集成方案"],"clarifyQuestions":["售前团队目前与销售的配比是多少？是否需要承担部分招投标商务文件撰写？","客户以标准化 SaaS 居多，还是需要大量私有化集成与定制评估？"]},"jd":{"highlights":"核心商业化中枢岗位｜直接对接大客户 CIO/业务高管｜底薪+项目赢单奖金","responsibilities":["配合大客户销售进行客户需求调研、业务痛点诊断、技术方案架构设计与现场宣讲；","主导重点项目 POC 演示环境搭建、招投标技术标书编写及竞品优劣势应答；","将一线客户高频诉求抽象沉淀为行业解决方案模板，反哺产品团队迭代。"],"requirements":["3 年以上 B2B 售前、解决方案架构师或研发/实施转售前经验；","极强的结构化表达与现场控场能力，能顺畅切换技术语言与商业价值语言；","熟悉主流系统集成、数据安全与私有化部署常识，抗压且注重交付细节。"],"bonus":["有百万级大型企业数字化项目中标经验，或具备 AI 行业解决方案落地案例。"]},"sourcing":{"booleanQuery":"(售前 OR 解决方案架构师 OR 技术售前) AND (SaaS OR 招投标 OR POC OR 架构设计 OR B2B)","targetCompanies":"云厂商、ERP/CRM/数据分析软件厂商、行业数字化解决方案提供商","outreach":["【直给亮点版】你好，看到你在过往经历中既做过大型项目技术标书又擅长高层方案宣讲，我们商业化团队正在招售前解决方案架构师，直接支撑头部大客户赢单且有透明的项目激励，方便聊聊吗？"]},"interview":[{"q":"销售为了签单向客户口头承诺了一个我们产品根本做不到的定制功能，客户在宣讲会上当场追问上线时间，你现场怎么接话？","dimension":"现场救场与边界守卫","goodSignal":"当场先稳住客户不拆销售台，用“先摸清底层业务场景→给出当前标准替代方案+评估排期”把承诺拉回可控范围，会后立即与销售对齐红线。","redFlag":"当场硬怼销售丢单，或者跟着销售一起乱拍胸脯埋雷。"}]}]}],"demoPacks":{"manufacturing":{"workspace":{"org":"精工智造","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"制造研发招聘 BP","subtitle":"智能制造与电子硬件校招/社招全流程跟进工作台（行业示例）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["mfgPie","mfgEmb","mfgQe","mfgHw"],"pinnedActions":["m-act-1","m-act-2"],"period":{"title":"季度入职目标","label":"10.01 — 12.31","start":"2026-10-01","end":"2026-12-31","note":"智能制造示例周期：优先保障量产线 PIE 工艺与嵌入式主控团队到岗，点击「核对」可更新各岗位实际签回与入职数据。","planSourceId":"m-src-okr"},"highlights":[{"date":"12.10","title":"新产线 NPI 导入新增 3 名 PIE 编制","note":"制造中心确认优先寻访有 PCB/SMT 良率攻坚经验的工艺工程师。","sourceId":"m-src-okr"},{"date":"12.08","title":"嵌入式与硬件岗增加现场实操题","note":"复试统一加入原理图读图与 CAN 总线排错场景题，提升面试区分度。","sourceId":"m-src-biz"}]},"asOf":"2026-12-10","scope":"智能制造/电子硬件行业示例数据，展示 PIE 工艺、嵌入式软件、质量 QE 与硬件研发四类典型制造研发岗位的全流程跟进。","sources":[{"id":"m-src-okr","title":"Q4 智能制造中心校社招编制计划（示例）","date":"2026-11-10","url":""},{"id":"m-src-biz","title":"产线工艺与嵌入式研发面试评分标准 v1.4","date":"2026-12-08","url":""},{"id":"m-src-sheet","title":"制造研发候选人跟进总表（示例）","date":"2026-12-10","url":""}],"roles":[{"id":"m-role-1","title":"PIE 制程工艺工程师","shortLabel":"PIE 工艺","track":"校社招均可","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":4,"key":"mfgPie","priority":"P0 · 紧急补位","focus":"重点核实产线良率异常 8D 闭环经验与 SPC/CPK 分析能力。","notes":"已签回 2 人，本周继续推进 3 位复试候选人。","sources":["m-src-okr"]},{"id":"m-role-2","title":"嵌入式软件工程师（MCU/Linux）","shortLabel":"嵌入式软件","track":"社招","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"mfgEmb","priority":"P0 · 核心攻坚","focus":"考察 C/C++、RTOS 驱动与示波器软硬联调深度。","notes":"加强猎聘精准寻访与内部技术大牛内推。","sources":["m-src-okr","m-src-biz"]},{"id":"m-role-3","title":"品质工程师（PQE/SQE）","shortLabel":"品质 QE","track":"校社招均可","scope":"个人目标","status":"待终试","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"mfgQe","priority":"P1 · 正常推进","focus":"熟悉 IATF16949 与五大质量工具，重视防呆管控而非形式报告。","notes":"1 人已入职，另 1 人进入品质总监终面。","sources":["m-src-okr"]},{"id":"m-role-4","title":"硬件电路研发工程师","shortLabel":"硬件研发","track":"校招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"mfgHw","priority":"P1 · 稳步补充","focus":"模电/数电基础、PCB Layout 规范与电磁兼容 EMC 排查意识。","notes":"校招笔试通过率良好，本周排 4 场技术面。","sources":["m-src-okr"]},{"id":"m-role-5","title":"自动化设备运维工程师","track":"社招","scope":"部门需求","status":"暂缓招聘","asOf":"2026-12-09","owner":"赵厂长","hc":1,"priority":"P3 · 暂缓","focus":"PLC 调试与产线机械手维护。","notes":"待明年 Q1 新设备进场前再启动。","sources":["m-src-okr"]}],"business":[{"id":"m-biz-1","title":"产线直通率波动与 8D 良率攻坚","context":"新产品试产导入期常因来料批次差异或工艺参数漂移导致直通率骤降，需要 PIE 与品质快速做批次隔离与控制变量验证。","roles":["PIE 制程工艺工程师","品质工程师（PQE/SQE）"],"focus":"对齐用人方最看重工艺参数建模还是现场推动整改，明确是否需要驻厂或倒班。","question":"某关键工序良率三天内掉了 6%，现场反馈没动过参数，你如何按 4M1E 在 24 小时内锁定真因并做防错固化？","sources":["m-src-biz"]},{"id":"m-biz-2","title":"工业主控板卡软硬协同联调","context":"主控固件需在强电磁干扰工业环境下长时间稳定运行，总线丢帧或看门狗复位排查高度依赖软硬协同。","roles":["嵌入式软件工程师（MCU/Linux）","硬件电路研发工程师"],"focus":"明确软件与硬件排查边界，优先考察真实用示波器/逻辑分析仪解决过疑难杂症的候选人。","question":"请还原一次你用逻辑分析仪或示波器定位底层通信异常（SPI/CAN/UART）的完整过程。","sources":["m-src-biz"]}],"initialChecks":{"mfgPie":{"issued":2,"signed":2,"hired":1,"asOf":"2026-12-10","evidence":"核对制造中心 Q4 Offer 签回台账"},"mfgQe":{"issued":1,"signed":1,"hired":1,"asOf":"2026-12-10","evidence":"1 名 PQE 已正式报到入职"}},"cases":[{"id":"m-c-1","name":"陈启明","track":"社招","role":"PIE 制程工艺工程师","stage":"终面通过","asOf":"2026-12-10","due":"2026-12-12","next":"核对食宿与薪资方案并发起录用审批","notes":"4 年精密电子工艺经验，现场拆解过良率 8D 改善，把直通率从 92% 拉到 97.5%。","sources":["m-src-sheet"]},{"id":"m-c-2","name":"林泽楷","track":"社招","role":"嵌入式软件工程师（MCU/Linux）","stage":"复试已排期","asOf":"2026-12-09","due":"2026-12-12","next":"提前发送技术复试实操说明并提醒硬件经理参加","notes":"熟悉 STM32/FreeRTOS 与 CANopen，工控背景贴合度高。","sources":["m-src-sheet"]},{"id":"m-c-3","name":"苏婉清","track":"校招","role":"品质工程师（PQE/SQE）","stage":"已入职","asOf":"2026-12-01","due":"","next":"完成首月产线轮岗回访","notes":"已顺利入职并完成安全培训与车间见习。","sources":["m-src-sheet"]}],"actions":[{"id":"m-act-1","title":"跟进陈启明 PIE 录用审批与谈薪准备","role":"PIE 制程工艺工程师","due":"2026-12-12","status":"进行中","owner":"林辰","reason":"确认底薪+绩效结构与宿舍安排，避免被周边制造大厂截胡。","sources":["m-src-sheet"]},{"id":"m-act-2","title":"与研发总监复盘嵌入式岗寻访渠道转化率","role":"嵌入式软件工程师","due":"2026-12-13","status":"待推进","owner":"林辰","reason":"结合行业竞品薪资对比，确认是否放开部分跨行业 RTOS 候选人。","sources":["m-src-okr"]}],"stats":[{"id":"m-st-1","period":"11.01 — 12.10","title":"有效初筛沟通","value":"192","unit":"人","detail":"精准定向工科高校与周边产业带，简历匹配度显著高于泛投。","sources":["m-src-sheet"]},{"id":"m-st-2","period":"11.01 — 12.10","title":"累计技术面试","value":"28","unit":"场","detail":"引入现场场景题后，复试通过率由 35% 提升至 52%。","sources":["m-src-biz"]},{"id":"m-st-3","period":"11.01 — 12.10","title":"已到岗 / 签回","value":"2 / 3","unit":"人","detail":"PIE 与品质岗稳步交付，重心转向嵌入式研发攻坚。","sources":["m-src-okr"]}]},"ecommerce-ops":{"workspace":{"org":"轻舟消费","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"增长与内容招聘 BP","subtitle":"电商运营、信息流投放与内容团队全流程招聘工作台（行业示例）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["ecAds","ecOps","ecEdit"],"pinnedActions":["e-act-1"],"period":{"title":"大促冲刺目标","label":"11.01 — 12.31","start":"2026-11-01","end":"2026-12-31","note":"电商内容示例周期：优先保障千川投放与短视频编导到岗，支持年货节大促放量。","planSourceId":"e-src-okr"},"highlights":[{"date":"12.10","title":"年货节新增 2 名信息流投手编制","note":"要求有真实千川放量经验，初试统一要求带过往脱敏复盘案例。","sourceId":"e-src-okr"}]},"asOf":"2026-12-10","scope":"电商与内容消费行业示例数据，展示信息流投放、货架电商运营、短视频编导全流程招聘节奏。","sources":[{"id":"e-src-okr","title":"年货节增长与内容团队扩编需求（示例）","date":"2026-12-01","url":""},{"id":"e-src-sheet","title":"电商与内容候选人作品集跟踪表（示例）","date":"2026-12-10","url":""}],"roles":[{"id":"e-role-1","title":"信息流投放优化师（千川）","shortLabel":"信息流投放","track":"社招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":3,"key":"ecAds","priority":"P0 · 紧急放量","focus":"考察真实投产比 ROI 调优与素材衰退排查思路。","notes":"1 人已发 Offer，本周安排 4 场作品复盘面。","sources":["e-src-okr"]},{"id":"e-role-2","title":"货架电商运营（天猫/京东）","shortLabel":"电商运营","track":"校社招均可","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"ecOps","priority":"P1 · 正常推进","focus":"活动机制设计、爆款链接维护与直通车/京准通数据拆解。","notes":"同步筛选 2027 届电商专业高潜实习生。","sources":["e-src-okr"]},{"id":"e-role-3","title":"短视频编导 / AI 内容创作者","shortLabel":"短视频编导","track":"校社招均可","scope":"个人目标","status":"待终试","asOf":"2026-12-10","owner":"林辰","hc":null,"target":3,"key":"ecEdit","priority":"P0 · 优先寻访","focus":"前 3 秒钩子策划、完播率复盘与 AI 工具提效能力。","notes":"已有 2 名作品集突出的候选人进入复试。","sources":["e-src-okr"]}],"business":[{"id":"e-biz-1","title":"信息流投放掉量与素材衰退归因","context":"大促前后大盘竞价波动剧烈，高耗计划极易在 3–5 天内出现跑量下滑，需要投手快速区分素材疲劳与人群/承接页问题。","roles":["信息流投放优化师（千川）"],"focus":"面试前让候选人准备 1 个成功放量与 1 个掉量救活的真实复盘，避免只背术语。","question":"一条原本 ROI 2.5 的主力计划本周消耗减半且 CPA 涨 30%，你在 30 分钟内按什么顺序排查并调整？","sources":["e-src-okr"]}],"initialChecks":{"ecAds":{"issued":1,"signed":1,"hired":0,"asOf":"2026-12-10","evidence":"1 名资深投手已签回 Offer，下周一入职"}},"cases":[{"id":"e-c-1","name":"温知夏","track":"社招","role":"信息流投放优化师（千川）","stage":"Offer 已签回","asOf":"2026-12-09","due":"2026-12-14","next":"入职前两天确认体检报告与报到资料","notes":"独立操盘美妆个护千川账户，ROI 稳定达标，复盘逻辑极清晰。","sources":["e-src-sheet"]},{"id":"e-c-2","name":"季白羽","track":"校招","role":"短视频编导 / AI 内容创作者","stage":"复试待反馈","asOf":"2026-12-10","due":"2026-12-11","next":"跟进内容总监二面反馈与试稿评价","notes":"自带 3 条百万播放种草案例，熟练用 AI 工具做分镜与配音。","sources":["e-src-sheet"]}],"actions":[{"id":"e-act-1","title":"回收季白羽编导复试评价并推进终面","role":"短视频编导","due":"2026-12-11","status":"待推进","owner":"林辰","reason":"候选人手头有 MCN 机构邀约，需 24 小时内给明确反馈。","sources":["e-src-sheet"]}],"stats":[{"id":"e-st-1","period":"11.15 — 12.10","title":"筛查作品集/简历","value":"310","unit":"份","detail":"先看作品与真实数据再约面，大幅降低无效面试。","sources":["e-src-sheet"]},{"id":"e-st-2","period":"11.15 — 12.10","title":"累计安排面试","value":"26","unit":"场","detail":"到面率 78%，重点优化了移动端邀约话术。","sources":["e-src-sheet"]},{"id":"e-st-3","period":"11.15 — 12.10","title":"Offer 签回","value":"1","unit":"人","detail":"主力千川投手已锁定，编导与运营进入终面收口。","sources":["e-src-okr"]}]},"corporate-fn":{"workspace":{"org":"明远集团","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"职能招聘 BP","subtitle":"HR / 财务 / 法务等企业职能核心岗位招聘工作台（行业示例）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["fnHr","fnFin"],"pinnedActions":["f-act-1"],"period":{"title":"年度补编目标","label":"11.01 — 12.31","start":"2026-11-01","end":"2026-12-31","note":"职能管理示例周期：重点补充懂业务、懂数据与 AI 提效的招聘 BP 和财务 BP。","planSourceId":"f-src-okr"},"highlights":[{"date":"12.09","title":"HR 与财务岗全面引入案例实操考察","note":"要求候选人现场拆解真实业务数据表或招聘漏斗异常。","sourceId":"f-src-okr"}]},"asOf":"2026-12-10","scope":"企业职能综合行业示例数据，展示招聘 BP 与财务 BP 等中后台关键岗位的全流程跟进。","sources":[{"id":"f-src-okr","title":"集团职能中心年底补编计划（示例）","date":"2026-11-12","url":""},{"id":"f-src-sheet","title":"职能岗位面试进度表（示例）","date":"2026-12-10","url":""}],"roles":[{"id":"f-role-1","title":"招聘 BP / 人力资源专员","shortLabel":"招聘 BP","track":"校社招均可","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"fnHr","priority":"P0 · 优先补位","focus":"招聘全流程闭环、数据复盘习惯与 AI 提效意识。","notes":"1 人进入终面，继续储备优秀 2027 届高潜实习生。","sources":["f-src-okr"]},{"id":"f-role-2","title":"财务 BP / 经营分析专员","shortLabel":"财务 BP","track":"社招","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"fnFin","priority":"P1 · 稳步推进","focus":"预算滚动预测、毛利拆解与业财融合沟通能力。","notes":"本周约见 2 位有制造业/SaaS 经营分析背景的候选人。","sources":["f-src-okr"]}],"business":[{"id":"f-biz-1","title":"业财联动与预算执行预警","context":"业务部门扩张期常出现收入增长但净利下滑，财务 BP 需快速定位定价折扣、费用超支还是跨期口径问题。","roles":["财务 BP / 经营分析专员"],"focus":"重点区分“纯后台核算会计”与“能站在业务视角提建议的财务 BP”。","question":"业务线本月营收涨 20% 但毛利率跌 5%，你会从哪几个维度在半天内定位原因并给业务负责人提建议？","sources":["f-src-okr"]}],"initialChecks":{"fnHr":{"issued":1,"signed":1,"hired":1,"asOf":"2026-12-10","evidence":"1 名招聘专员已正式入职"}},"cases":[{"id":"f-c-1","name":"谢安然","track":"社招","role":"财务 BP / 经营分析专员","stage":"一面通过","asOf":"2026-12-10","due":"2026-12-12","next":"安排财务总监与业务 VP 联合复试","notes":"熟悉预算编制与 PowerBI 经营看板，沟通平实有逻辑。","sources":["f-src-sheet"]}],"actions":[{"id":"f-act-1","title":"协调谢安然财务总监复试档期","role":"财务 BP","due":"2026-12-12","status":"待推进","owner":"林辰","reason":"提前向总监同步一面案例拆解纪要。","sources":["f-src-sheet"]}],"stats":[{"id":"f-st-1","period":"11.01 — 12.10","title":"有效沟通候选人","value":"140","unit":"人","detail":"侧重筛选具备数据分析与数字化工具能力的复合型职能人才。","sources":["f-src-sheet"]},{"id":"f-st-2","period":"11.01 — 12.10","title":"面试交付转化","value":"18","unit":"场","detail":"到面率 83%，案例题让面试决策更客观一致。","sources":["f-src-sheet"]},{"id":"f-st-3","period":"11.01 — 12.10","title":"已入职","value":"1","unit":"人","detail":"招聘 BP 岗已到岗 1 人，财务 BP 推进复试。","sources":["f-src-okr"]}]},"biopharma":{"workspace":{"org":"康泰生物医药","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"医药研发招聘 BP","subtitle":"临床运营与法规注册全流程招聘工作台（行业示例）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["bioCra","bioRa"],"pinnedActions":["b-act-1"],"period":{"title":"临床管线补编目标","label":"11.01 — 12.31","start":"2026-11-01","end":"2026-12-31","note":"生物医药示例周期：优先保障 III 期临床 CRA 与医疗器械注册工程师到岗，严格前置核验 GCP 资质与历史核查经历。","planSourceId":"b-src-okr"},"highlights":[{"date":"12.10","title":"III 期临床新增 2 名 CRA 编制","note":"优先寻访有肿瘤/慢病三甲中心独立监查经验且持有有效 GCP 证书的候选人。","sourceId":"b-src-okr"},{"date":"12.08","title":"注册岗位强化发补实战案例考察","note":"复试统一加入真实注册变更与发补回复情景题。","sourceId":"b-src-biz"}]},"asOf":"2026-12-10","scope":"生物医药与医疗大健康示例数据，展示 CRA 临床监查与医疗器械注册 RA 的资质核验与全流程推进。","sources":[{"id":"b-src-okr","title":"Q4 临床运营与法规注册编制计划（示例）","date":"2026-11-15","url":""},{"id":"b-src-biz","title":"临床与注册合规面试评分标准 v1.2","date":"2026-12-08","url":""},{"id":"b-src-sheet","title":"医药研发候选人资质核验与跟进表（示例）","date":"2026-12-10","url":""}],"roles":[{"id":"b-role-1","title":"临床监查员（CRA / SCRA）","shortLabel":"临床 CRA","track":"社招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":3,"key":"bioCra","priority":"P0 · 紧急入组","focus":"必备有效 GCP 证书与独立监查经历，确认高频出差意愿。","notes":"已发 1 份 Offer，本周推进 2 位资深 CRA 复试。","sources":["b-src-okr"]},{"id":"b-role-2","title":"医疗器械注册工程师（RA）","shortLabel":"法规注册 RA","track":"校社招均可","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"bioRa","priority":"P1 · 稳步推进","focus":"熟悉 NMPA 二/三类注册与 ISO13485，注重文档严谨度。","notes":"1 人待终面，持续补足 IVD/有源器械候选池。","sources":["b-src-okr","b-src-biz"]}],"business":[{"id":"b-biz-1","title":"III 期临床原始数据核对（SDV）与合规底线","context":"受试者入组提速期极易出现原始病历记录不规范风险，CRA 必须在不激化研究者矛盾的前提下死守 GCP 合规底线。","roles":["临床监查员（CRA / SCRA）"],"focus":"核实候选人是否独立跟过完整启动-监查-迎检闭环，以及对月均出差天数的接受度。","question":"SDV 时发现关键入排标准原始病历缺失，研究者希望先入组后补记录，你怎么处理？","sources":["b-src-biz"]}],"initialChecks":{"bioCra":{"issued":1,"signed":1,"hired":0,"asOf":"2026-12-10","evidence":"1 名 SCRA 已签回 Offer，完成 GCP 证书核验"}},"cases":[{"id":"b-c-1","name":"林清雅","track":"社招","role":"临床监查员（CRA / SCRA）","stage":"Offer 已签回","asOf":"2026-12-09","due":"2026-12-14","next":"核对原 CRO 离职证明与入职体检进度","notes":"3 年肿瘤 III 期监查经验，GCP 证书已查验有效，迎检记录扎实。","sources":["b-src-sheet"]},{"id":"b-c-2","name":"周景川","track":"社招","role":"医疗器械注册工程师（RA）","stage":"待终面","asOf":"2026-12-10","due":"2026-12-12","next":"预约法规总监终面并核对过往取证清单","notes":"有 2 个二类有源器械完整拿证经验，熟悉发补沟通。","sources":["b-src-sheet"]}],"actions":[{"id":"b-act-1","title":"安排周景川法规总监终面并复核注册证清单","role":"医疗器械注册工程师（RA）","due":"2026-12-12","status":"待推进","owner":"林辰","reason":"候选人匹配度高，需本周内给出明确结论。","sources":["b-src-sheet"]}],"stats":[{"id":"b-st-1","period":"11.01 — 12.10","title":"资质初筛通过","value":"96","unit":"人","detail":"前置核验 GCP 与适应症背景，节省面试官 40% 筛选时间。","sources":["b-src-sheet"]},{"id":"b-st-2","period":"11.01 — 12.10","title":"有效面试场次","value":"16","unit":"场","detail":"到面率 81%，合规情景题有效筛出高风险候选人。","sources":["b-src-biz"]},{"id":"b-st-3","period":"11.01 — 12.10","title":"Offer 签回","value":"1","unit":"人","detail":"SCRA 签回锁定，继续冲刺 CRA 与 RA 缺口。","sources":["b-src-okr"]}]},"finance-b2b":{"workspace":{"org":"致远企服金科","productName":"HireKit","ownerName":"林辰","ownerAvatar":"林","ownerRole":"商业化招聘 BP","subtitle":"金融与 B2B 大客户销售、售前解决方案全流程招聘工作台（行业示例）","storageKey":"ai-recruiting-workbench.demo.v1","timeZone":"Asia/Shanghai","goalOrder":["b2bKa","b2bPre"],"pinnedActions":["s-act-1"],"period":{"title":"商业化扩编目标","label":"11.01 — 12.31","start":"2026-11-01","end":"2026-12-31","note":"金融与 B2B 销售示例周期：重点考察真实独立回款记录与现场 Role-play 异议应对，严格执行信用与业绩背调。","planSourceId":"s-src-okr"},"highlights":[{"date":"12.10","title":"华东与华南区新增 3 名 KA 销售编制","note":"面试统一增加 10 分钟“价格异议 + 预算锁死”现场模拟演练。","sourceId":"s-src-okr"}]},"asOf":"2026-12-10","scope":"金融与 B2B 企服销售示例数据，展示大客户销售 KA 与售前解决方案架构师的全流程跟进。","sources":[{"id":"s-src-okr","title":"Q4 商业化区域扩编与提成口径（示例）","date":"2026-11-18","url":""},{"id":"s-src-sheet","title":"商业化销售与售前候选人进度表（示例）","date":"2026-12-10","url":""}],"roles":[{"id":"s-role-1","title":"B2B 企服大客户销售（KA）","shortLabel":"B2B 销售 KA","track":"社招","scope":"个人目标","status":"面试中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":3,"key":"b2bKa","priority":"P0 · 紧急拓客","focus":"核验独立新签 ARR 与复杂决策链攻克经验，必测 Role-play。","notes":"已发 1 份 Offer，本周推进 3 位高潜 KA 复试。","sources":["s-src-okr"]},{"id":"s-role-2","title":"售前解决方案架构师","shortLabel":"售前架构师","track":"社招","scope":"个人目标","status":"寻访中","asOf":"2026-12-10","owner":"林辰","hc":null,"target":2,"key":"b2bPre","priority":"P1 · 支撑大单","focus":"考察方案宣讲控场力、标书质量与定制边界意识。","notes":"定向寻访企服与云厂商资深售前。","sources":["s-src-okr"]}],"business":[{"id":"s-biz-1","title":"大客户价格异议与多角色决策链攻克","context":"20 万+ 客单 B2B 项目往往涉及业务、IT、采购多方博弈，销售既不能靠乱降价成交，也不能在售前乱承诺埋雷。","roles":["B2B 企服大客户销售（KA）","售前解决方案架构师"],"focus":"面试直接做 Role-play 实战演练，并核实历史标杆大单到底是个人开拓还是继承老客。","question":"客户 IT 总监说“你们比竞品贵 30% 且今年预算已锁死”，请现场回应。","sources":["s-src-okr"]}],"initialChecks":{"b2bKa":{"issued":1,"signed":0,"hired":0,"asOf":"2026-12-10","evidence":"1 名华东区 KA 已发正式 Offer，待核对提成条款签回"}},"cases":[{"id":"s-c-1","name":"韩明远","track":"社招","role":"B2B 企服大客户销售（KA）","stage":"Offer 已发","asOf":"2026-12-10","due":"2026-12-12","next":"跟进提成细则答疑并锁定签回日期","notes":"连续 3 年达成 130%+ 业绩，Role-play 价值锚定极稳，信用背调无异常。","sources":["s-src-sheet"]},{"id":"s-c-2","name":"江致远","track":"社招","role":"售前解决方案架构师","stage":"复试待反馈","asOf":"2026-12-09","due":"2026-12-11","next":"向解决方案总监催收方案试讲评分","notes":"曾主导多个百万级企服中标项目，技术转商务表达流畅。","sources":["s-src-sheet"]}],"actions":[{"id":"s-act-1","title":"跟进韩明远 Offer 提成细则答疑并锁定签回","role":"B2B 企服大客户销售（KA）","due":"2026-12-12","status":"进行中","owner":"林辰","reason":"候选人重点关心试用期业绩考核与回款提成结算节点。","sources":["s-src-sheet"]}],"stats":[{"id":"s-st-1","period":"11.01 — 12.10","title":"电话初筛业绩核验","value":"165","unit":"人","detail":"初筛直接核对单客客单价与个人新签占比，过滤注水简历。","sources":["s-src-sheet"]},{"id":"s-st-2","period":"11.01 — 12.10","title":"Role-play 实操面","value":"21","unit":"场","detail":"现场模拟异议处理让用人总监决策效率显著提升。","sources":["s-src-okr"]},{"id":"s-st-3","period":"11.01 — 12.10","title":"Offer 推进中","value":"1","unit":"人","detail":"主力 KA 已发 Offer，售前进入复试收口。","sources":["s-src-okr"]}]}},"commKit":[{"id":"comm-reschedule","title":"面试改期致歉（保体验不流失）","tag":"候选人体验","text":"你好，非常抱歉打扰！原定明天下午的面试，因业务面试官临时有紧急客户/线上评审冲突，不得不调整时间，实在耽误你的安排。目前面试官已空出「周四 14:30 / 周五 10:00 / 周五 16:00」三个优先时段，你看哪个最方便？我们一定准时等你。"},{"id":"comm-nudge-hm","title":"高情商催业务面试官给反馈（选项式）","tag":"向上/横向协同","text":"【24h 反馈提醒】刚刚面完的「候选人姓名」（核心亮点：XXX）目前反馈积极，且手头有另一家进入终面。为防高潜人选被截胡，辛苦您在今天 18:00 前帮我直接回个字母就行：A. 推进下一轮（附重点考察点） / B. 暂不推进（附一句话原因），谢谢支持！"},{"id":"comm-salary-obj","title":"谈薪超预算/拿竞品 Offer 应对","tag":"谈薪博弈","text":"面试官团队对你的专业度评价非常高，我们也很诚恳希望能一起共事。目前按职级带宽，现金月薪确实已拉到本档高位，但把固定年终、食宿/交通补贴、双休工时和核心业务成长空间折算进来，整体年包和性价比很有竞争力。如果现金差额是你最核心的顾虑，我们可以一起核对下你最看重的底线，我尽力帮你向内部再争取一次。"},{"id":"comm-reject","title":"体面发拒信（保雇主品牌、防挂贴）","tag":"体面闭环","text":"你好，非常感谢你前段时间抽出时间参与我们的面试。面试官团队非常认可你在「某具体项目/表达」上的扎实积累；只是本次岗位当下更侧重「某具体细分方向/即战力阶段」，综合多方匹配度考量，这次很遗憾未能携手。我们已将你的资料放入优先人才库，后续有更契合的岗位我第一时间联系你，祝接下来的求职一切顺利！"},{"id":"comm-offer-t1","title":"OC / 发 Offer 次日保温（T+1）","tag":"防鸽保温","text":"你好，正式 Offer 邮件已发至你邮箱，薪资构成、报到日期、试用期与食宿说明都在附件里。这两天如果对团队业务、导师安排或合同条款有任何疑问随时问我，方便的话确认一下预计签回时间～"},{"id":"comm-offer-t7","title":"入职前一周提醒与导师破冰（T-7）","tag":"入职转化","text":"你好，距离正式报到还有一周啦！提前和你核对一下入职材料清单（身份证、体检报告、离职证明/三方协议），部门导师这边已经帮你准备好了首周上手资料和工位安排，行程有任何变化随时同步我，期待见面！"}]},"jobCatalog":{"version":1,"asOf":"2026-12-10","currency":"人民币/月，K=千元","salaryNote":"岗位库薪资为招聘规划参考区间，按城市、职级、候选人证据和公司薪酬制度复核后使用，不代表实时市场报价。","industries":[{"id":"tech-ai","name":"互联网 / AI 产研","shortName":"互联网产研","roles":[{"id":"catalog-tech-backend","industryId":"tech-ai","templateId":"tech-backend","title":"后端 / AI 全栈工程师","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"8-15K"},{"level":"中级","monthlyK":"15-25K"},{"level":"高级","monthlyK":"25-40K"}],"salary":{"display":"应届/初级 8-15K · 中级 15-25K · 高级 25-40K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["扎实掌握 Java / Go / Node.js 至少一门主力语言与关系型数据库索引调优","能清晰讲出自己主导过的接口设计、异常处理与上线验证闭环","具备基本排查线上日志、定位性能瓶颈的能力"],"niceToHave":["有 LLM Tool Calling / RAG 工程落地或高并发交易系统经验","有开源项目、技术博客或校赛获奖经历"]},"keywords":["Java","Go","TypeScript","MySQL","Redis"],"clarifyQuestions":["这个岗位目前最紧急要接手哪一个存量模块？首月交付验收标准是什么？","团队更看重“从 0 到 1 搭系统”还是“复杂存量代码重构与稳定性治理”？","当前核心技术栈中，哪一项绝对不能降级，哪一项可以入职后再补？","一面和复试分别由谁负责？能否约定面试结束后 24 小时内给书面评语？"],"interviewAnchors":[{"dimension":"工程深度与并发边界","question":"挑一个你亲手负责过的后端或全栈项目，如果支付回调和超时关单并发冲突，你会怎么设计状态机与幂等防重？","goodSignal":"能讲清数据库唯一约束/乐观锁/状态流转表、补偿机制及真实压测或验证方法。","redFlag":"只背“加分布式锁”概念，说不清锁失效、重试边界或实际怎么验证修复。"},{"dimension":"问题定位与抗压复盘","question":"你遇到过最棘手的一次线上故障或性能抖动是什么？请按时间线还原排查动作和最终根因。","goodSignal":"有监控指标、日志证据、止血方案和事后防复发机制，主语是“我做了什么”。","redFlag":"全程讲“我们团队重启了一下就好了”，缺乏个人动作和根因证据。"},{"dimension":"跨角色协作与风险意识","question":"如果产品经理在上线前一天临时加一个会影响表结构的改动，你会怎么沟通与处理？","goodSignal":"先评估影响面与风险成本，给出分阶段上线或降级替代方案，不情绪化硬顶也不盲从。","redFlag":"要么无条件妥协留下线上隐患，要么直接拒绝不给替代方案。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-tech-pm","industryId":"tech-ai","templateId":"tech-pm","title":"B 端 SaaS / AI 产品经理","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"7-14K"},{"level":"中级","monthlyK":"14-24K"},{"level":"高级","monthlyK":"24-35K"}],"salary":{"display":"应届/初级 7-14K · 中级 14-24K · 高级 24-35K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["能把模糊业务诉求抽象成清晰的流程图、状态机与权限规则","有真实上线功能的完整闭环（调研 → PRD → 跟进研发 → 数据验证）","会用 SQL 或数据分析工具独立验证上线效果"],"niceToHave":["做过审批流/权限中心/报表系统或 AI Workflow 产品设计","有直接面向 B 端客户或一线业务方做需求访谈的经验"]},"keywords":["PRD","SQL"],"clarifyQuestions":["该岗位当前更偏“标准产品抽象”还是“大客户定制方案落地”？","新人入职后最先负责哪一条子业务线，向谁汇报？","衡量这个岗位转正/年度优秀的 2 个硬指标是什么？"],"interviewAnchors":[{"dimension":"B 端抽象与需求取舍","question":"一个大客户要求在标准审批流里加一个非常特殊的例外逻辑，你如何判断是做成通用配置、做定制，还是劝退？","goodSignal":"会从客户价值、复用率、维护成本和替代方案四个维度拆解，而不是非黑即白。","redFlag":"只说“客户给钱就做”或“坚决不接定制”，缺乏商业与架构权衡。"},{"dimension":"数据复盘与自我迭代","question":"你主导上线过的功能中，哪一次上线后数据不及预期？你是怎么排查原因并二次迭代的？","goodSignal":"能给出具体指标基线、拆解漏斗归因，并说明二次改版后的真实对比结果。","redFlag":"声称所有上线功能都很成功，或完全不知道上线后的数据表现。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-tech-qa","industryId":"tech-ai","templateId":"tech-qa","title":"测试开发工程师（QA / SDET）","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"7-13K"},{"level":"中级","monthlyK":"13-22K"},{"level":"高级","monthlyK":"22-32K"}],"salary":{"display":"应届/初级 7-13K · 中级 13-22K · 高级 22-32K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["熟悉测试设计方法，能快速拆解异常流与并发边界场景","熟练使用 Python / Java 编写接口自动化或 UI 自动化脚本","熟悉 Git、抓包工具与基础 Linux / SQL 排查命令"],"niceToHave":["有 Pytest / Playwright / JMeter 性能压测或 CI 门禁搭建经验"]},"keywords":["Python","Java","JavaScript","HTTP","SQL"],"clarifyQuestions":["目前团队手工测试和自动化测试的时间占比大约是多少？","更希望候选人先稳住迭代质量，还是优先搭建测试工具/自动化框架？"],"interviewAnchors":[{"dimension":"测试工程化与数据治理","question":"核心下单接口每周都在改字段，测试环境数据还经常被同事写脏，你怎么保证自动化用例不天天误报？","goodSignal":"提出测试账号/造数接口隔离、清理钩子、契约校验与分层断言思路。","redFlag":"只说“出问题就手动改脚本或重跑”，缺少稳定性治理意识。"}],"source":"公司岗位模板的结构化规划参考"}]},{"id":"manufacturing","name":"智能制造 / 电子硬件","shortName":"智能制造","roles":[{"id":"catalog-mfg-pie","industryId":"manufacturing","templateId":"mfg-pie","title":"PIE / 制程工艺工程师","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"6-10K"},{"level":"中级","monthlyK":"10-18K"},{"level":"高级","monthlyK":"18-28K"}],"salary":{"display":"应届/初级 6-10K · 中级 10-18K · 高级 18-28K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["工科背景（材料/机械/电子/工业工程等），懂基础制程工艺或产线异常处理","能熟练使用 Excel / Minitab 做良率统计与 SPC/CPK 过程能力分析","愿意深入产线一线定位真因，沟通推动跨部门整改"],"niceToHave":["熟悉 PCB / 半导体封装 / SMT / 汽车电子工艺流程","掌握 FMEA、DOE 实验设计或 8D 报告编写"]},"keywords":[],"clarifyQuestions":["该岗位主要驻场哪条产线/车间？是否需要倒班或短期出差客户现场？","当前产线最痛的良率瓶颈工序是什么？期望候选人偏工艺参数优化还是设备夹具改善？","薪资结构里固定薪资、绩效、食宿补贴分别是多少？"],"interviewAnchors":[{"dimension":"现场排查与 4M1E 逻辑","question":"某核心工序连续三天良率从 97% 掉到 91%，现场操作员说“没改任何参数”，你会按什么顺序排查？","goodSignal":"能按人机料法环测（4M1E）结合批次对比、来料检验、治具磨损和温湿度记录做控制变量排查。","redFlag":"只靠猜测“可能机器坏了”，没有批次隔离和量化排查逻辑。"},{"dimension":"跨部门协同与数据说服","question":"当你提出的工艺优化方案需要产线停机 2 小时验证，但生产主管因赶交期强烈反对时，你怎么推动？","goodSignal":"会测算当前不良损失 vs 停机成本，争取换线窗口/小批量试跑，用数据对齐共同目标。","redFlag":"只会说“找领导压他”或直接放弃改进。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-mfg-embedded","industryId":"manufacturing","templateId":"mfg-embedded","title":"嵌入式软件工程师（MCU / Linux）","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"8-14K"},{"level":"中级","monthlyK":"14-24K"},{"level":"高级","monthlyK":"24-36K"}],"salary":{"display":"应届/初级 8-14K · 中级 14-24K · 高级 24-36K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["精通 C/C++，熟悉 STM32/RTOS 或嵌入式 Linux 驱动开发","能看懂基础硬件原理图，熟练使用示波器/逻辑分析仪联调","熟悉 UART/SPI/I2C/CAN/Modbus 等至少 2 种常见通信协议"],"niceToHave":["有工业自动化、机器人电控、汽车电子或 OTA 升级量产经验"]},"keywords":["C++","SPI","I2C","UART","CAN","RTOS","Linux"],"clarifyQuestions":["主控平台是 MCU+RTOS 还是 Linux 应用/驱动层？","是否需要独立画板或主要与硬件工程师联调？"],"interviewAnchors":[{"dimension":"底层调试与实时性意识","question":"串口或 CAN 总线在高负载下偶尔丢帧，但单独低速测试完全正常，你会怎么用代码和仪器定位？","goodSignal":"会从中断优先级、DMA 缓冲溢出、波特率误差、总线终端电阻和逻辑分析仪抓波形多维度定位。","redFlag":"只知道加延时 `delay()` 碰运气。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-mfg-qe","industryId":"manufacturing","templateId":"mfg-qe","title":"质量工程师（SQE / PQE / CQE）","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"6-10K"},{"level":"中级","monthlyK":"10-18K"},{"level":"高级","monthlyK":"18-28K"}],"salary":{"display":"应届/初级 6-10K · 中级 10-18K · 高级 18-28K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["熟悉 ISO9001/IATF16949 等质量体系基础与五大核心工具概念","具备严谨的数据留痕习惯与客观沟通能力","能独立输出清晰的 8D 改善报告并跟进验证有效性"],"niceToHave":["有电子/汽车/精密制造大客户审厂或供应商辅导经验","英语读写良好（面向海外客户报告）"]},"keywords":["SPC","FMEA","MSA","Excel"],"clarifyQuestions":["这个岗位偏向来料（SQE）、制程（PQE）还是客诉（CQE）？出差频率大概是多少？","主要对接国内客户还是海外大客户，对英语报告有没有硬要求？"],"interviewAnchors":[{"dimension":"质量防呆意识与专业底线","question":"如果供应商交上来的 8D 报告写着“加强员工培训”，你会怎么判断这份整改是否有效、怎么打回？","goodSignal":"指出“加强培训”属于弱管控，要求补充失效机理复现、防错防呆（Poka-Yoke）措施与批次验证数据。","redFlag":"认为“写了培训和罚款就算闭环了”。"}],"source":"公司岗位模板的结构化规划参考"}]},{"id":"ecommerce-ops","name":"电商 / 内容消费与运营","shortName":"电商与内容","roles":[{"id":"catalog-ec-growth","industryId":"ecommerce-ops","templateId":"ec-growth","title":"电商运营 / 信息流投放优化师","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"6-10K"},{"level":"中级","monthlyK":"10-18K"},{"level":"高级","monthlyK":"18-28K"}],"salary":{"display":"应届/初级 6-10K · 中级 10-18K · 高级 18-28K","months":12,"variable":"固定薪资 + 绩效，按投放/GMV口径核准"},"requirements":{"mustHave":["熟悉抖音巨量千川/京东快车/天猫直通车至少一个主流商业化投放或店铺后台","对 CTR、CVR、客单价、投产比（ROI）敏感，能用数据拆解掉量原因","能把投放数据反馈给内容/设计团队，推动高转化素材迭代"],"niceToHave":["独立操盘过月消耗 10 万+ 投放账户，或有 0–1 起盘单品经验","会用 Python / AI 工具做竞品拆解与脚本批量生产"]},"keywords":["Excel"],"clarifyQuestions":["当前核心渠道是抖音信息流/直播、货架电商（京东/天猫）还是多平台兼顾？","团队是否有专职剪辑/美工配合素材，还是需要运营自己上手？","绩效提成按 GMV 还是按净 ROI / 毛利核算？"],"interviewAnchors":[{"dimension":"增长漏斗归因能力","question":"一条原本 ROI 2.5 的爆款投放计划，这周突然消耗掉了一半、转化成本涨了 30%，你会按什么顺序排查？","goodSignal":"按曝光→CTR→CVR→客单价拆解，区分素材衰退、定向人群疲劳、竞品抢量、页面/库存异常或大盘波动。","redFlag":"只说“提价重发一条计划”，不会分层定位到底是前端点击还是后端承接出了问题。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-ec-content","industryId":"ecommerce-ops","templateId":"ec-content","title":"短视频编导 / AI 内容创作者","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"6-10K"},{"level":"中级","monthlyK":"10-18K"},{"level":"高级","monthlyK":"18-28K"}],"salary":{"display":"应届/初级 6-10K · 中级 10-18K · 高级 18-28K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["能独立完成选题拆解、黄金前 3 秒钩子撰写与分镜脚本交付","有真实上线作品集（附播放/完播/互动/转化数据，而非纯理论）","对平台算法与评论区用户真实反馈敏感"],"niceToHave":["熟练结合 AI 工具（脚本润色、AI 绘图/视频生成、智能剪辑）提效"]},"keywords":[],"clarifyQuestions":["内容核心目标是品牌涨粉、带货转化还是短剧/付费内容？","需要候选人出镜或自己剪辑吗，还是只负责选题+脚本+现场把控？"],"interviewAnchors":[{"dimension":"爆款方法论与复盘客观度","question":"请选一条你最满意的作品和一条数据扑街的作品，分别复盘前 3 秒、中段留存和结尾转化到底差在哪？","goodSignal":"能结合具体完播曲线和评论区反馈拆出可迁移规律，敢直面失败作品的真实问题。","redFlag":"把失败全归咎于“限流/运气不好”，讲不出内容结构本身的问题。"}],"source":"公司岗位模板的结构化规划参考"}]},{"id":"corporate-fn","name":"企业职能 / 综合管理","shortName":"企业职能","roles":[{"id":"catalog-fn-hrbp","industryId":"corporate-fn","templateId":"fn-hrbp","title":"招聘 BP / 人力资源专员","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"6-10K"},{"level":"中级","monthlyK":"10-18K"},{"level":"高级","monthlyK":"18-28K"}],"salary":{"display":"应届/初级 6-10K · 中级 10-18K · 高级 18-28K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["熟悉招聘全流程（需求澄清、渠道寻访、初筛面试、谈薪跟进与入职转化）","沟通有条理、抗压务实，能建立清晰的候选人与业务方信任感","具备基础数据统计与复盘意识，不靠拍脑袋推进招聘"],"niceToHave":["会用 AI 工具（Claude/Codex/飞书自动化等）做简历初筛、JD 审计或周报脚本","接触过薪酬、绩效、员工关系等其他 HR 模块"]},"keywords":["HR"],"clarifyQuestions":["该岗位当前招聘与其他 HR 模块（绩效/员工关系/培训）的工作占比分别是多少？","主要对接哪个业务部门？岗位难点在简历量不足、面试转化低还是谈薪竞争力？","是否有向综合 HRBP 轮岗或跨模块成长的空间？"],"interviewAnchors":[{"dimension":"业务诊断与向上/横向推动","question":"如果一个紧急岗位推了 15 份简历给业务方全被拒，你会怎么排查问题并推动业务方一起破局？","goodSignal":"先分类复盘被拒原因，带 3 份典型简历和市场人才分布数据找用人经理重新校准画像，而不是埋头继续盲推。","redFlag":"只说“继续加大打招呼数量”或抱怨业务方要求太高。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-fn-finance","industryId":"corporate-fn","templateId":"fn-finance","title":"财务 BP / 经营分析专员","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"7-12K"},{"level":"中级","monthlyK":"12-20K"},{"level":"高级","monthlyK":"20-30K"}],"salary":{"display":"应届/初级 7-12K · 中级 12-20K · 高级 20-30K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["财会/经管基础扎实，熟练使用 Excel 函数/透视表或 BI 工具处理大表","能把财务数字翻译成业务听得懂的经营建议","极度严谨，对口径一致性和数据时效有底线要求"],"niceToHave":["熟悉 ERP/SAP/金蝶系统，或会用 SQL/Python 自动化核对报表","CPA/ACCA 部分科目通过"]},"keywords":["Excel"],"clarifyQuestions":["该岗位偏传统核算还是偏前端业务预算与经营分析？","每月结账期工作节奏如何，是否有固定的跨部门经营复盘会？"],"interviewAnchors":[{"dimension":"业财联动拆解力","question":"某业务线本月营收涨了 20%，但净毛利反而下降了 5 个百分点，你会怎么快速拆解定位原因？","goodSignal":"能拆解产品结构变化、折扣让利、获客/渠道返点成本、履约/原材料涨价及跨期费用确认口径。","redFlag":"只看总账科目表，不知道结合业务定价和订单结构下钻。"}],"source":"公司岗位模板的结构化规划参考"}]},{"id":"biopharma","name":"生物医药 / 医疗大健康","shortName":"生物医药","roles":[{"id":"catalog-bio-cra","industryId":"biopharma","templateId":"bio-cra","title":"临床监查员（CRA / SCRA）","track":"社招","levels":[{"level":"应届/初级","monthlyK":"8-14K"},{"level":"中级","monthlyK":"14-23K"},{"level":"高级","monthlyK":"23-35K"}],"salary":{"display":"应届/初级 8-14K · 中级 14-23K · 高级 23-35K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["药学、临床医学、护理或生物相关专业本科及以上，持有有效 GCP 证书","熟悉药物临床试验全流程（启动/监查/关中心）及 EDC/CTMS 系统操作","能接受高频跨城出差，具备严谨的原始数据核对（SDV）习惯与医院伦理沟通能力"],"niceToHave":["有肿瘤/自免/慢病 III 期大中心独立监查或国家局现场核查迎检经验"]},"keywords":["GCP","CRA","CRC","SOP"],"clarifyQuestions":["目前负责的适应症领域（肿瘤/慢病/器械）与临床分期是什么？是否接受跨领域转型？","单人同时跟进几家研究中心（Site）？月均出差天数及差旅补贴标准是多少？","该项目处于刚启动入组还是即将锁库迎检的关键期？"],"interviewAnchors":[{"dimension":"GCP 合规底线与研究者沟通","question":"你在中心做 SDV 时发现一份关键入排标准原始病历缺失，但研究者表示“先入组后面再补记录”，你会怎么处理与沟通？","goodSignal":"坚守不可篡改/不可伪造原则，按 SOP 如实记录方案偏离并评估受试者安全，同时以专业合作姿态协助中心规范后续流程。","redFlag":"为赶入组进度妥协默许事后补造记录，或处理方式过于僵硬激化矛盾。"},{"dimension":"项目推动与问题闭环","question":"请还原一次你所负责中心入组进度严重滞后或迎检发现重大质疑的经历，你做了哪些具体动作扭转局面？","goodSignal":"拆解筛选失败率、研究者精力、流程卡点，给出协助预筛、优化伦理/药房衔接等实操动作与前后入组对比。","redFlag":"只归咎于“医院太忙/医生不配合”，缺少主动破局方案。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-bio-ra","industryId":"biopharma","templateId":"bio-ra","title":"医疗器械注册 / 质量体系工程师（RA / QA）","track":"校社招均可","levels":[{"level":"应届/初级","monthlyK":"7-12K"},{"level":"中级","monthlyK":"12-20K"},{"level":"高级","monthlyK":"20-30K"}],"salary":{"display":"应届/初级 7-12K · 中级 12-20K · 高级 20-30K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["生物医学工程、药学、医疗器械相关背景，熟悉 NMPA 医疗器械注册法规与申报流程","具备极强的法规检索、技术文档撰写与跨研发/检验所沟通能力","熟悉 ISO13485 或医疗器械生产质量管理规范（GMP）"],"niceToHave":["独立拿过二类/三类医疗器械注册证，或熟悉 FDA 510(k) / CE MDR 申报"]},"keywords":[],"clarifyQuestions":["产品属于有源器械、无源耗材还是体外诊断试剂（IVD）？属于二类还是三类？","当前阶段偏国内注册申报、海外注册（CE/FDA）还是工厂 GMP 体系维护？"],"interviewAnchors":[{"dimension":"变更控制与法规敏感度","question":"研发团队临近送检前临时修改了一个核心元器件供应商，作为注册/体系工程师，你需要评估哪些法规与验证影响？","goodSignal":"能系统评估是否涉及型检补测、安规/EMC 复测、生物相容性评估、风险管理报告更新及变更备案/许可变更路径。","redFlag":"认为“只要功能一样就不用重测或记录”。"}],"source":"公司岗位模板的结构化规划参考"}]},{"id":"finance-b2b","name":"金融 / 企服 B2B 销售","shortName":"金融与B2B销售","roles":[{"id":"catalog-b2b-ka","industryId":"finance-b2b","templateId":"b2b-ka","title":"B2B 企服大客户销售（KA）","track":"社招","levels":[{"level":"应届/初级","monthlyK":"8-15K"},{"level":"中级","monthlyK":"15-28K"},{"level":"高级","monthlyK":"28-45K"}],"salary":{"display":"应届/初级 8-15K · 中级 15-28K · 高级 28-45K","months":12,"variable":"固定薪资 + 绩效/提成，提成口径须单独核准"},"requirements":{"mustHave":["2 年以上 B2B 软件/企服/解决方案销售经验，有可验证的独立成单与回款记录","擅长摸清大客户多角色决策链（使用者/技术把关人/采购/预算拍板人）","目标感强、抗拒绝能力强，习惯用 CRM 管道数据管理商机推进"],"niceToHave":["单客年合同额（ACV）20 万以上成功签约案例","具备制造业、零售或金融行业大客户服务经验"]},"keywords":["B2B","SaaS"],"clarifyQuestions":["当前线索来源是市场部 MQL 分配、SDR 邀约还是销售纯冷启动陌生拜访？","单客平均客单价（ACV）和典型成交周期（1 个月 vs 6 个月）是多少？","无责底薪、阶梯提成比例、回款结算节点及试用期业绩考核门槛怎么定？"],"interviewAnchors":[{"dimension":"临场异议处理与价值锚定","question":"现场演练（Role-play）：我现在是客户方 IT 总监，我对你们产品很感兴趣，但觉得“比竞品贵了 30%，而且今年预算已经锁死了”。请直接向我回应。","goodSignal":"先共情不硬怼价格，通过提问挖出真实痛点成本、对比 ROI/隐性实施成本，并探寻分期试跑或明年预算立项切口。","redFlag":"一上来就急着承诺打折降价，或只会机械背诵产品功能列表。"},{"dimension":"商机复盘诚实度与方法论","question":"讲一个你丢掉的最大单子，复盘到底输在哪个决策角色或哪个推进环节？","goodSignal":"敢承认自身漏掉关键决策人或过晚暴露竞品风险，并能讲出后续如何改进赢单检查表。","redFlag":"全程归咎于“公司产品不行/价格太贵”，毫无自我复盘。"}],"source":"公司岗位模板的结构化规划参考"},{"id":"catalog-b2b-presales","industryId":"finance-b2b","templateId":"b2b-presales","title":"售前解决方案架构师","track":"社招","levels":[{"level":"应届/初级","monthlyK":"8-15K"},{"level":"中级","monthlyK":"15-25K"},{"level":"高级","monthlyK":"25-38K"}],"salary":{"display":"应届/初级 8-15K · 中级 15-25K · 高级 25-38K","months":12,"variable":"固定薪资为主，绩效和补贴按公司制度核准"},"requirements":{"mustHave":["懂技术架构又懂业务价值翻译，能把复杂系统讲给非技术老板听懂","具备优秀的 PPT 方案撰写、招投标应答与现场 Demo 控场能力","能快速识别客户非标定制雷区，在售前阶段做好预期管理"],"niceToHave":["有研发/实施转售前背景，熟悉私有化部署、安全合规或系统集成方案"]},"keywords":["B2B"],"clarifyQuestions":["售前团队目前与销售的配比是多少？是否需要承担部分招投标商务文件撰写？","客户以标准化 SaaS 居多，还是需要大量私有化集成与定制评估？"],"interviewAnchors":[{"dimension":"现场救场与边界守卫","question":"销售为了签单向客户口头承诺了一个我们产品根本做不到的定制功能，客户在宣讲会上当场追问上线时间，你现场怎么接话？","goodSignal":"当场先稳住客户不拆销售台，用“先摸清底层业务场景→给出当前标准替代方案+评估排期”把承诺拉回可控范围，会后立即与销售对齐红线。","redFlag":"当场硬怼销售丢单，或者跟着销售一起乱拍胸脯埋雷。"}],"source":"公司岗位模板的结构化规划参考"}]}]}}</script>
 <script>'use strict';
+
+// Stable IDs select tools. Labels, sequence and visibility belong to one role and hiring track.
+const workflowTools = {
+  intake: '需求发掘', jd: 'JD 生成自查', sourcing: '渠道寻访', screen: '简历筛选',
+  interview: '面试题设计', notes: '面试纪要分析', offer: '谈薪与防鸽'
+};
+const defaultSteps = () => Object.entries(workflowTools).map(([id, label]) => ({id, label}));
+const flowKey = () => JSON.stringify([lcState.industryId, lcState.roleId, lcState.track]);
+const workflowSteps = () => ds.workflows?.[flowKey()]?.steps || defaultSteps();
+const flowNumber = index => String(index + 1).padStart(2, '0');
+const customStep = (label, checklist = '') => ({id: 'extra-' + crypto.randomUUID(), label, checklist});
+const isCustomStep = step => step.id.startsWith('extra-');
+const checklistLines = text => [...new Set((text || '').split('\n').map(s => s.trim()).filter(Boolean))];
+
+function validWorkflows(flows) {
+  if (flows === undefined) return true; // Backups from earlier versions.
+  if (!plain(flows)) return false;
+  return Object.entries(flows).every(([key, flow]) => {
+    let scope;
+    try { scope = JSON.parse(key); } catch { return false; }
+    if (!Array.isArray(scope) || scope.length !== 3 || !scope.every(s => typeof s === 'string' && s.trim())) return false;
+    if (!plain(flow) || !Array.isArray(flow.steps) || !flow.steps.length || !Array.isArray(flow.removed)) return false;
+    const ids = new Set();
+    return [...flow.steps, ...flow.removed].every(step => {
+      if (!plain(step) || typeof step.id !== 'string' || ids.has(step.id) ||
+          typeof step.label !== 'string' || !step.label.trim() || step.label.length > 40) return false;
+      ids.add(step.id);
+      if (Object.hasOwn(workflowTools, step.id)) return true;
+      return /^extra-[a-f0-9-]{36}$/.test(step.id) && typeof step.checklist === 'string' && step.checklist.length <= 2000;
+    });
+  });
+}
+
+// Recipes are editable starting points. Applying a recipe never changes a candidate's stage.
+const workflowRecipes = [
+  ['快速补招', 'intake', 'screen', 'notes', 'offer'],
+  ['校招批次', 'intake', 'jd', 'sourcing', 'screen',
+    ['笔试与批次安排', '确认场次、补考与无障碍安排\n统一评分标准和阅卷分工\n记录结果通知时间'],
+    'interview', 'notes', 'offer', ['签约与到岗', '确认实习或毕业时间\n核对签约材料和办理进度\n确认报到日期与联系人']],
+  ['HRBP 编制评审', 'intake', ['编制审批', '确认新增或替补及业务依据\n核对预算、成本中心与批准名额\n记录审批人和期望到岗日'],
+    'jd', 'sourcing', 'screen', 'interview', 'notes', ['录用校准', '核实面试反馈分歧与缺失证据\n确认定级和薪酬审批\n约定反馈负责人和时间'], 'offer'],
+  ['产研技术面', 'intake', 'jd', 'sourcing', 'screen', 'interview',
+    ['技术实操', '统一脱敏题目和时间限制\n评估实现思路、边界和测试\n记录个人贡献与可复核证据'], 'notes',
+    ['业务复试', '核对协作、交付和取舍实例\n确认上一轮待核实项\n收齐独立反馈'], 'offer'],
+  ['制造与一线用工', 'intake', 'sourcing', 'screen',
+    ['班次与工位确认', '说明地点、排班、计薪与安全要求\n核对实际岗位必需资质\n确认可到岗时间'],
+    ['岗位实操', '确认安全培训和现场监护安排\n使用统一的模拟任务\n记录质量与安全操作证据'], 'notes', 'offer'],
+  ['电商与内容', 'intake', 'jd', 'sourcing', 'screen',
+    ['作品集复核', '只看获准分享的脱敏材料\n确认个人贡献、归因周期与投入\n核对退款口径及真实增量'], 'interview', 'notes', 'offer'],
+  ['医药与合规岗位', 'intake', 'jd', 'screen',
+    ['执业与合规核验', '请业务方确认适用地区和岗位必要资质\n在授权范围内核对有效期与适用范围\n记录核验结果，不保存证件原件'], 'interview', 'notes', 'offer'],
+  ['金融与企业销售', 'intake', 'sourcing', 'screen', 'interview',
+    ['客户方案演练', '使用虚构客户，避免索取客户名单\n核实签约、回款和个人业绩口径\n记录合规边界与异议处理'], 'notes', 'offer'],
+  ['门店与连锁服务', 'intake', 'sourcing', 'screen',
+    ['门店情景演练', '说明门店、工时和高峰班次\n以模拟退换货场景观察沟通\n记录交接与投诉升级方式'], 'notes', 'offer',
+    ['入职交接', '核对门店和报到人\n确认带教负责人和首班时间']]
+];
+
+// A shortcut may open a hidden built-in tool for one visit, without editing the saved plan.
+let temporaryTool = null;
+function openFlowTool(id) {
+  temporaryTool = {key: flowKey(), id};
+  lcState.step = id;
+}
+
+function currentWorkflow() {
+  const steps = workflowSteps();
+  const index = steps.findIndex(s => s.id === lcState.step);
+  if (index < 0 && temporaryTool?.id === lcState.step && temporaryTool.key === flowKey() &&
+      Object.hasOwn(workflowTools, lcState.step)) {
+    return {steps, index, step: {id: lcState.step, label: workflowTools[lcState.step]}};
+  }
+  temporaryTool = null;
+  const step = steps[Math.max(0, index)];
+  lcState.step = step.id;
+  return {steps, index: Math.max(0, index), step};
+}
+
+function workflowNav({steps, index, step}) {
+  const status = index < 0 ? '临时工具 · ' + esc(step.label) : '第 ' + (index + 1) + ' 步，共 ' + steps.length + ' 步';
+  return '<div class="flow-bar"><div><b>招聘流程</b><span class="meta">' + status + '</span></div>' +
+    command('lc-configure', '', '自定义流程', 'btn flow-config') + '</div>' +
+    '<nav class="stepper" aria-label="招聘流程">' + steps.map(({id, label}, i) =>
+      '<button class="step-btn' + (index === i ? ' active' : '') + '" data-cmd="lc-step" data-id="' + esc(id) + '"' +
+      (index === i ? ' aria-current="step"' : '') + '><span class="step-num">STEP ' + flowNumber(i) +
+      '</span><strong>' + esc(label) + '</strong></button>').join('') + '</nav>';
+}
+
+function workflowFooter() {
+  const {steps, index} = currentWorkflow();
+  const previous = steps[index - 1], next = steps[index + 1];
+  return '<div class="form-actions flow-footer">' +
+    (previous ? command('lc-step', previous.id, '上一步') : '') +
+    (next ? command('lc-step', next.id, (index < 0 ? '回到流程 · ' : '下一步 · ') + next.label + ' →', 'btn primary')
+      : command('nav', 'report', '查看周报与对账 →', 'btn primary')) + '</div>';
+}
+
+function workflowTitle() {
+  const {step, index} = currentWorkflow();
+  return '<h2 class="flow-title">' + (index < 0 ? '' : '<span>' + flowNumber(index) + '</span>') + esc(step.label) + '</h2>';
+}
+
+function flowOptions(key) {
+  const options = workflowRecipes.map(([label, ...recipe]) => ({
+    label,
+    build: () => recipe.map(item => Array.isArray(item) ? customStep(...item) : {id: item, label: workflowTools[item]})
+  }));
+  for (const [source, flow] of Object.entries(ds.workflows || {})) {
+    if (source === key) continue;
+    const [industryId, roleId, track] = JSON.parse(source);
+    const industry = getIndustry(industryId);
+    const role = getRoleTemplatesForIndustry(industry).find(r => r.id === roleId);
+    if (role) options.push({
+      label: '复制 · ' + role.name + ' / ' + track,
+      build: () => flow.steps.map(s => isCustomStep(s) ? customStep(s.label, s.checklist) : {...s})
+    });
+  }
+  return options;
+}
+
+function openWorkflowEditor() {
+  const key = flowKey(), options = flowOptions(key);
+  const roleName = getRoleTemplate().name, track = lcState.track;
+  let draft = structuredClone(ds.workflows?.[key] || {steps: defaultSteps(), removed: []});
+  const undo = [];
+  openDialog('自定义招聘流程',
+    '<div id="flow-editor"><div class="flow-scope">' + esc(roleName) + ' · ' + esc(track) + '</div>' +
+    '<div class="flow-templates"><select aria-label="选择流程模板" id="flow-template">' +
+    options.map((o, i) => '<option value="' + i + '">' + esc(o.label) + '</option>').join('') +
+    '</select><button type="button" class="btn" data-flow="apply">套用模板</button>' +
+    '<button type="button" class="link-btn" data-flow="reset">恢复默认</button></div>' +
+    '<p class="meta">直接改名，拖动序号或用箭头排序。移除的环节可恢复，候选人阶段保持不变。</p>' +
+    '<div id="flow-list"></div><div id="flow-additions"></div>' +
+    '<div class="flow-controls"><button class="link-btn" data-flow="undo">撤销调整</button>' +
+    '<div role="alert" id="flow-error"></div><button class="btn" data-cmd="close">取消</button>' +
+    '<button type="button" class="btn primary" data-flow="save">保存流程</button></div></div>');
+  const root = dialog.querySelector('#flow-editor');
+  const list = root.querySelector('#flow-list');
+  const error = root.querySelector('#flow-error');
+  const position = node => Number(node.closest('[data-pos]').dataset.pos);
+  function paint(focus = -1, select = false) {
+    error.textContent = '';
+    list.innerHTML = draft.steps.map((step, i) => {
+      const action = (cmd, icon, label, disabled) => '<button type="button" data-flow="' + cmd +
+        '" aria-label="' + label + '第' + (i + 1) + '步" title="' + label + '"' + (disabled ? ' disabled' : '') + '>' + icon + '</button>';
+      return '<div class="flow-row" data-pos="' + i + '">' +
+        '<span draggable="true" title="拖动排序" class="flow-grip">' + flowNumber(i) + '</span>' +
+        '<input aria-label="第' + (i + 1) + '步名称" maxlength="40" placeholder="输入环节名称" value="' + esc(step.label) + '">' +
+        '<span class="flow-kind">' + esc(isCustomStep(step) ? '自定义' : step.label !== workflowTools[step.id] ? workflowTools[step.id] : '') + '</span>' +
+        '<div class="flow-tools">' + action('up', '↑', '上移', !i) + action('down', '↓', '下移', i === draft.steps.length - 1) +
+        action('remove', '移除', '移除', draft.steps.length === 1) + '</div>' +
+        (isCustomStep(step) ? '<details' + (select && i === focus ? ' open' : '') + '><summary>核对清单 · ' +
+          checklistLines(step.checklist).length + ' 项</summary><textarea rows="3" maxlength="2000" aria-label="核对清单，每行一项" ' +
+          'placeholder="每行一项，例如确认面试官、场次和反馈时限">' + esc(step.checklist) + '</textarea></details>' : '') + '</div>';
+    }).join('');
+    root.querySelector('#flow-additions').innerHTML =
+      '<button type="button" class="btn flow-add" data-flow="add">＋ 添加环节</button>' +
+      (draft.removed.length ? '<select id="flow-removed" aria-label="已移除的环节">' + draft.removed.map((s, i) =>
+        '<option value="' + i + '">' + esc(s.label) + '</option>').join('') +
+        '</select><button class="btn" data-flow="restore">加回流程</button>' : '');
+    root.querySelector('[data-flow="undo"]').disabled = !undo.length;
+    const target = list.children[focus]?.querySelector('input');
+    if (target) {
+      target.focus({preventScroll: true});
+      if (select) target.select();
+      target.closest('.flow-row').scrollIntoView({block: 'nearest'});
+    }
+  }
+  function snapshot() {
+    undo.push(structuredClone(draft));
+    if (undo.length > 30) undo.shift();
+  }
+  function move(from, to) {
+    if (from === to || from < 0 || to < 0 || to >= draft.steps.length) return;
+    snapshot();
+    draft.steps.splice(to, 0, draft.steps.splice(from, 1)[0]);
+    paint(to);
+  }
+  function replace(steps) {
+    snapshot();
+    // Reapplying the same template should keep the original task and checklist identity.
+    const pool = [...draft.steps, ...draft.removed];
+    for (const step of steps.filter(isCustomStep)) {
+      const previous = pool.find(s => isCustomStep(s) && s.label === step.label && s.checklist === step.checklist);
+      if (previous) step.id = previous.id;
+    }
+    const ids = new Set(steps.map(s => s.id));
+    const previous = [...draft.steps, ...draft.removed].filter(s => !ids.has(s.id) && s.label.trim());
+    draft = {steps, removed: previous};
+    paint();
+    dialog.scrollTop = 0;
+  }
+  root.addEventListener('input', e => {
+    const field = e.target;
+    if (!list.contains(field)) return;
+    const step = draft.steps[position(field)];
+    if (field.matches('input')) {
+      step.label = field.value;
+      if (!isCustomStep(step)) field.nextElementSibling.textContent = step.label === workflowTools[step.id] ? '' : workflowTools[step.id];
+    }
+    if (field.matches('textarea')) {
+      step.checklist = field.value;
+      field.previousElementSibling.textContent = '核对清单 · ' + checklistLines(step.checklist).length + ' 项';
+    }
+    error.textContent = '';
+  });
+  root.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-flow]');
+    if (!btn) return;
+    const cmd = btn.dataset.flow, i = list.contains(btn) ? position(btn) : -1;
+    const {steps, removed} = draft;
+    switch (cmd) {
+      case 'up': return move(i, i - 1);
+      case 'down': return move(i, i + 1);
+      case 'add':
+        snapshot();
+        steps.push(customStep('新环节'));
+        return paint(steps.length - 1, true);
+      case 'remove': {
+        if (steps.length <= 1) return;
+        snapshot();
+        const [step] = steps.splice(i, 1);
+        if (!step.label.trim() && !isCustomStep(step)) step.label = workflowTools[step.id];
+        if (step.label.trim()) removed.unshift(step);
+        return paint(Math.min(i, steps.length - 1));
+      }
+      case 'restore':
+        snapshot();
+        steps.push(removed.splice(Number(root.querySelector('#flow-removed').value), 1)[0]);
+        return paint(steps.length - 1);
+      case 'undo':
+        if (undo.length) draft = undo.pop();
+        return paint();
+      case 'reset': return replace(defaultSteps());
+      case 'apply': return replace(options[Number(root.querySelector('#flow-template').value)].build());
+      case 'save': {
+        const seen = new Set();
+        for (const [index, step] of steps.entries()) {
+          const label = step.label.trim();
+          if (!label || seen.has(label)) {
+            error.textContent = label ? '请区分同名环节' : '请填写环节名称';
+            list.children[index].querySelector('input').focus();
+            return;
+          }
+          seen.add(label);
+          step.label = label;
+        }
+        if (key !== flowKey()) {
+          error.textContent = '岗位已切换，请重新打开';
+          return;
+        }
+        if (JSON.stringify(draft) === JSON.stringify(ds.workflows?.[key] || {steps: defaultSteps(), removed: []})) {
+          closeDialog();
+          return;
+        }
+        btn.disabled = true;
+        const saved = structuredClone(draft);
+        const ok = await saveChange(state => {
+          (state.workflows ||= {})[key] = saved;
+        }, '调整招聘流程 · ' + roleName + ' · ' + track, 'workflow', key);
+        if (ok) notify('已保存 ' + steps.length + ' 个环节，仅对当前岗位和类型生效');
+        else {
+          btn.disabled = false;
+          error.textContent = '未保存，请检查本机存储';
+        }
+      }
+    }
+  });
+  let dragging = -1;
+  list.addEventListener('dragstart', e => {
+    if (!e.target.closest('.flow-grip')) return;
+    dragging = position(e.target);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(dragging + 1));
+  });
+  list.addEventListener('dragover', e => {
+    if (dragging < 0) return;
+    e.preventDefault();
+    const row = e.target.closest('.flow-row');
+    for (const item of list.children) item.classList.toggle('flow-over', item === row);
+  });
+  function endDrag() {
+    dragging = -1;
+    for (const item of list.children) item.classList.remove('flow-over');
+  }
+  list.addEventListener('drop', e => {
+    if (dragging < 0) return;
+    e.preventDefault();
+    if (e.target.closest('.flow-row')) move(dragging, position(e.target));
+    endDrag();
+  });
+  list.addEventListener('dragend', endDrag);
+  paint();
+}
+
+function flowContext() {
+  const {step} = currentWorkflow();
+  const person = ds.cases.find(c => c.id === lcState.flowPerson);
+  const key = JSON.stringify([flowKey(), step.id, person?.id || '']);
+  const action = ds.actions.find(row => row.flowRef === key);
+  const draft = lcState.flowDrafts?.[key] || {
+    owner: action?.owner || '', due: action?.due || '', note: action?.reason || '',
+    done: Array.isArray(action?.flowDone) ? action.flowDone : []
+  };
+  return {step, person, key, action, draft, items: checklistLines(step.checklist)};
+}
+
+function renderCustomStep(role) {
+  const {person, action, draft, items} = flowContext();
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip(lcState.track, 'blue') + '</div>' +
+    '<div class="form-grid flow-record"><label class="field wide"><span>跟进对象</span>' +
+    '<select id="flow-person"><option value="">岗位整体 · ' + esc(role.name) + '</option>' + ds.cases.map(c =>
+      '<option value="' + esc(c.id) + '"' + (person?.id === c.id ? ' selected' : '') + '>' +
+      esc([c.name, c.role, c.track].filter(Boolean).join(' · ')) + '</option>').join('') + '</select></label>' +
+    '<label class="field"><span>负责人</span><input data-flow-field="owner" maxlength="100" value="' + esc(draft.owner) + '" placeholder="例如业务面试官"></label>' +
+    '<label class="field"><span>跟进日期</span><input type="date" data-flow-field="due" value="' + esc(draft.due) + '"></label>' +
+    '<label class="field wide"><span>进展与下一步</span><textarea data-flow-field="note" maxlength="3000" rows="5" placeholder="记录已确认的结论、待核实项和下一步安排，避免填写敏感资料。">' +
+    esc(draft.note) + '</textarea></label></div>' +
+    '<p class="meta">草稿只保存在本机。写入跟进事项后纳入工作台备份和已配置的同步。</p>' +
+    '<div class="form-actions">' + (action ? command('action-detail', action.id, '查看事项 · ' + action.status) : '') +
+    (!action || !isDone(action) ? command('lc-flow-task', '', action ? '更新跟进事项' : '创建跟进事项', 'btn primary') : '') + '</div></section>';
+  const right = '<aside class="panel"><div class="panel-head"><h2>核对清单</h2>' +
+    command('lc-configure', '', '编辑清单', 'link-btn') + '</div>' +
+    (items.length ? items.map((item, i) => '<label class="flow-check"><input type="checkbox" data-flow-check="' + i + '"' +
+      (draft.done.includes(item) ? ' checked' : '') + '><span>' + esc(item) + '</span></label>').join('') :
+      '<p class="meta">在自定义流程里展开本环节的核对清单，每行填一项。</p>') +
+    '<p class="scope-note">勾选只记录核对进度，不会推进候选人阶段。</p>' + workflowFooter() + '</aside>';
+  return '<div class="lc-grid">' + left + right + '</div>';
+}
+
+function updateFlowDraft(field) {
+  const {key, draft, items} = flowContext();
+  if (field.dataset.flowField) draft[field.dataset.flowField] = field.value;
+  else {
+    const item = items[Number(field.dataset.flowCheck)];
+    draft.done = draft.done.filter(s => s !== item);
+    if (field.checked) draft.done.push(item);
+  }
+  (lcState.flowDrafts ||= {})[key] = draft;
+  saveLcState();
+}
+
+async function saveFlowAction() {
+  const {step, person, key, action, draft, items} = flowContext();
+  const role = getRoleTemplate();
+  const done = items.filter(s => draft.done.includes(s));
+  const note = draft.note.trim();
+  const flowChecklist = items.map(s => (done.includes(s) ? '☑ ' : '☐ ') + s).join('\n');
+  if (!note && !items.length) return notify('请先填写进展或配置核对清单。');
+  if (action && isDone(action)) return notify('请在跟进事项中重新打开已完成的记录。');
+  const id = action?.id || 'action-' + crypto.randomUUID();
+  const title = [step.label, person?.name || role.name, lcState.track].join(' · ');
+  const newFields = {
+    title, role: role.name, owner: draft.owner.trim(), due: draft.due, reason: note,
+    flowRef: key, flowChecklist, flowDone: done, localEvidence: '全流程招聘 · ' + step.label
+  };
+  if (action && Object.entries(newFields).every(([k, v]) => JSON.stringify(action[k]) === JSON.stringify(v))) {
+    return notify('跟进事项已是最新。');
+  }
+  const ok = await saveChange(data => {
+    const existing = data.actions.find(row => row.flowRef === key);
+    if (existing?.id !== action?.id || (existing && isDone(existing))) throw Error('事项已变更，请重新核对。');
+    const row = existing || {id, status: '待推进', sources: []};
+    Object.assign(row, newFields, {localUpdatedAt: new Date().toISOString()});
+    if (!existing) data.actions.push(row);
+  }, (action ? '更新' : '创建') + '跟进事项 · ' + title, 'action', id);
+  if (ok) {
+    if (lcState.flowDrafts) delete lcState.flowDrafts[key];
+    saveLcState();
+    notify('已写入「跟进事项」');
+  }
+}
+
+'use strict';
 const seed = JSON.parse(document.querySelector('#seed').textContent);
 const STORE = seed.workspace?.storageKey || 'ai-recruiting-workbench.demo.v1';
 
@@ -715,6 +1140,7 @@ const emptyState = (industryId = 'tech-ai') => {
     activeIndustry: industryId,
     customWorkspace: {},
     customTemplates: [],
+    workflows: {},
     revision: 'initial',
     roles: structuredClone(pack.roles),
     cases: structuredClone(pack.cases),
@@ -725,6 +1151,10 @@ const emptyState = (industryId = 'tech-ai') => {
 };
 
 let ds = emptyState('tech-ai');
+if (seed.workflowSetup && validWorkflows(seed.workflowSetup.workflows)) {
+  ds.customTemplates = seed.workflowSetup.customTemplates || [];
+  ds.workflows = seed.workflowSetup.workflows || {};
+}
 let storageError = '';
 let linkedFileHandle = null;
 let linkedFileName = '';
@@ -783,6 +1213,10 @@ async function pushToCloudGist({silent = false} = {}) {
   };
   let lcPayload = null;
   try { lcPayload = JSON.parse(localStorage.getItem(STORE + '.lifecycle.v1') || 'null'); } catch {}
+  if (lcPayload) {
+    delete lcPayload.flowDrafts;
+    delete lcPayload.flowPerson;
+  }
   const content = JSON.stringify({
     format: STORE,
     exportedAt: new Date().toISOString(),
@@ -849,7 +1283,8 @@ async function pullFromCloudGist({silent = false} = {}) {
     if (!validState(incoming)) throw Error('云端数据格式校验未通过');
     if (decoded.lifecycle && typeof decoded.lifecycle === 'object') {
       try {
-        localStorage.setItem(STORE + '.lifecycle.v1', JSON.stringify(decoded.lifecycle));
+        const incomingDrafts = {...decoded.lifecycle, flowDrafts: lcState.flowDrafts || {}, flowPerson: ''};
+        localStorage.setItem(STORE + '.lifecycle.v1', JSON.stringify(incomingDrafts));
         if (typeof restoreLcState === 'function') restoreLcState();
       } catch {}
     }
@@ -928,7 +1363,11 @@ function exportStandaloneHtml() {
       scope: pack.scope || '',
       initialChecks: ds.checks || {},
       sources: pack.sources || [],
-      presets: seed.presets || {}
+      presets: seed.presets || {},
+      workflowSetup: {
+        workflows: ds.workflows || {}, customTemplates: ds.customTemplates || [],
+        industry: lcState.industryId, role: lcState.roleId, track: lcState.track
+      }
     };
     const clone = document.documentElement.cloneNode(true);
     const seedEl = clone.querySelector('#seed');
@@ -989,6 +1428,7 @@ function plain(v) {
 
 function validState(v) {
   if (!plain(v) || v.version !== 1 || typeof v.revision !== 'string' || !plain(v.checks) || !Array.isArray(v.history)) return false;
+  if (!validWorkflows(v.workflows)) return false;
   if (v.customWorkspace != null && !plain(v.customWorkspace)) return false;
   if (v.customTemplates != null && !Array.isArray(v.customTemplates)) return false;
   const pack = packOf(v.activeIndustry || 'tech-ai');
@@ -1064,6 +1504,7 @@ dialog.addEventListener('click', e => {
 });
 
 function rowState(data, type, id) {
+  if (type === 'workflow') return data.workflows?.[id] ?? null;
   if (type === 'check') return data.checks[id] ?? null;
   const arr = {role: 'roles', case: 'cases', action: 'actions'}[type];
   return arr ? data[arr].find(r => r.id === id) ?? null : null;
@@ -2053,6 +2494,7 @@ function recordDetail(type, row) {
   const pack = activePack();
   const first = (pack[recordLists[type]] || []).find(item => item.id === row.id) || history.find(item => item.after)?.after;
   const defs = recordFields[type].slice();
+  if (type === 'action' && row.flowRef) defs.push({key: 'flowChecklist', label: '环节核对记录'});
   if (type === 'role') {
     if (row.key) defs.splice(2, 0, {key: 'target', label: '周期入职目标（人）'});
     defs.push({key: 'asOf', label: '状态日期'});
@@ -2128,6 +2570,9 @@ function formCancel(type, row) {
 }
 
 function recordDuplicate(type, list, draftRow) {
+  if (type === 'action' && draftRow.flowRef) {
+    return list.some(r => r.id !== draftRow.id && r.flowRef === draftRow.flowRef);
+  }
   const columns = type === 'case' ? ['name', 'track', 'role'] : type === 'role' ? ['title', 'scope', 'track'] : ['title', 'role'];
   const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
   return list.some(r => r.id !== draftRow.id && columns.every(k => norm(r[k]) === norm(draftRow[k])));
@@ -2638,16 +3083,6 @@ function useJobCatalogRole(id) {
 
 'use strict';
 
-const lcSteps = [
-  ['intake', '01', '需求发掘'],
-  ['jd', '02', 'JD 生成自查'],
-  ['sourcing', '03', '渠道寻访'],
-  ['screen', '04', '简历筛选'],
-  ['interview', '05', '面试题设计'],
-  ['notes', '06', '面试纪要分析'],
-  ['offer', '07', '谈薪与防鸽']
-];
-
 const lcState = {
   industryId: ds.activeIndustry || 'tech-ai',
   roleId: '',
@@ -2825,6 +3260,8 @@ function loadTemplateIntoState(indId, roleId, reset = false) {
     delete drafts[key];
   }
   if (previous !== key) {
+    lcState.flowPerson = '';
+    temporaryTool = null;
     lcState.aiOutputs = {};
     if (lcState.screen.resumeText) rescoreResume();
   }
@@ -2868,8 +3305,11 @@ function restoreLcState() {
   }
 }
 
-loadTemplateIntoState(lcState.industryId, '');
-restoreLcState();
+loadTemplateIntoState(seed.workflowSetup?.industry || lcState.industryId, seed.workflowSetup?.role || '');
+if (!restoreLcState() && seed.workflowSetup?.track) {
+  lcState.track = seed.workflowSetup.track;
+  syncDraftJd();
+}
 
 // Real-time local JD compliance & conversion auditor
 function auditJd(text, track) {
@@ -2979,6 +3419,7 @@ function analyzeTranscript(text) {
 function lifecycleView() {
   // A backup can refer to a different set of custom roles. Never show old notes under a fallback title.
   if (getRoleTemplate()?.id !== lcState.roleId) loadTemplateIntoState(ds.activeIndustry, '');
+  const workflow = currentWorkflow();
   saveLcState();
   const industries = seed.presets?.industries || [];
   const ind = getIndustry();
@@ -2988,7 +3429,7 @@ function lifecycleView() {
 
   const header = head(
     '全流程招聘引擎',
-    '选择行业与岗位类型，一站式走完「需求发掘 → JD 生成自查 → 寻访 → 简历筛选 → 面试题 → 纪要分析 → 谈薪防鸽」全流程。',
+    '选择行业、岗位和招聘类型，按实际需要安排环节。',
     '<div class="hgap">' +
     command('ai-setup', 'api', aiStatusLabel(), isAiReady() ? 'btn' : 'btn primary') +
     (currentWorkspaceSame
@@ -3018,11 +3459,7 @@ function lifecycleView() {
       : '') +
     '</section>';
 
-  const stepper = '<div class="stepper" role="tablist" aria-label="招聘全流程步骤">' + lcSteps.map(([id, num, label]) =>
-    '<button class="step-btn ' + (lcState.step === id ? 'active' : '') + '" data-cmd="lc-step" data-id="' + id + '">' +
-    '<span class="step-num">STEP ' + num + '</span><strong>' + esc(label) + '</strong></button>'
-  ).join('') + '</div>';
-
+  const stepper = workflowNav(workflow);
   let body = '';
   if (lcState.step === 'intake') body = renderIntakeStep(ind, role);
   else if (lcState.step === 'jd') body = renderJdStep(ind, role);
@@ -3030,7 +3467,8 @@ function lifecycleView() {
   else if (lcState.step === 'screen') body = renderScreenStep(ind, role);
   else if (lcState.step === 'interview') body = renderInterviewStep(ind, role);
   else if (lcState.step === 'notes') body = renderNotesStep(ind, role);
-  else body = renderOfferStep(ind, role);
+  else if (lcState.step === 'offer') body = renderOfferStep(ind, role);
+  else body = renderCustomStep(role);
 
   return header + selector + stepper + body;
 }
@@ -3038,7 +3476,7 @@ function lifecycleView() {
 function renderIntakeStep(ind, role) {
   const n = lcState.intakeNotes;
   const qs = role.intake.clarifyQuestions || [];
-  const left = '<section class="panel"><div class="panel-head"><h2>① 需求发掘与人才画像对齐</h2>' + chip(ind.shortName + ' · ' + lcState.track, 'green') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip(ind.shortName + ' · ' + lcState.track, 'green') + '</div>' +
     '<div class="form-grid">' +
     '<label class="field wide"><span>业务痛点与招聘原因</span><textarea data-lc="intakeNotes.bizGoal" rows="2">' + esc(n.bizGoal) + '</textarea></label>' +
     '<label class="field wide"><span>入职前 90 天交付验收目标</span><textarea data-lc="intakeNotes.first90Days" rows="2">' + esc(n.first90Days) + '</textarea></label>' +
@@ -3059,8 +3497,8 @@ function renderIntakeStep(ind, role) {
     qs.map((q, i) =>
       '<label class="checklist-item"><input type="checkbox" data-lc-check="intake:' + i + '"' + (lcState.intakeChecked[i] ? ' checked' : '') + '><span>' + esc(q) + '</span></label>'
     ).join('') +
-    '<p class="note blockgap">经验提示：需求不清时急着推简历，90% 会变成无效沟通。先对齐“首月交付成果 + 3 条硬门槛 + 面试反馈 SLA”，再进入第二步生成 JD。</p>' +
-    '<div class="form-actions">' + command('lc-step', 'jd', '下一步：生成并自查 JD →', 'btn primary') + '</div></aside>';
+    '<p class="note blockgap">先和用人经理确认交付目标、必要条件、面试分工与反馈时限。暂时没有结论的事项可以列为待核实。</p>' +
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3071,7 +3509,7 @@ function renderJdStep(ind, role) {
   const goldCount = issues.filter(i => i.level === 'gold').length;
   const badge = redCount ? chip('高风险 ' + redCount + ' 项', 'red') : goldCount ? chip('可优化 ' + goldCount + ' 项', 'gold') : chip('合规通过', 'green');
 
-  const left = '<section class="panel"><div class="panel-head"><h2>② 岗位 JD 生成与实时编辑</h2>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() +
     '<div class="tabs">' +
     '<button class="tab ' + (lcState.channel === 'boss' ? 'selected' : '') + '" data-cmd="lc-jd-channel" data-id="boss">BOSS直聘（移动端精简）</button>' +
     '<button class="tab ' + (lcState.channel === 'full' ? 'selected' : '') + '" data-cmd="lc-jd-channel" data-id="full">官网 / 猎聘（完整版）</button>' +
@@ -3090,7 +3528,7 @@ function renderJdStep(ind, role) {
       '<div class="audit-item">' + chip(i.tag, i.level) + '<div><strong>' + esc(i.detail) + '</strong><div class="meta" style="margin-top:3px">建议：' + esc(i.fix) + '</div></div></div>'
     ).join('') + '</div>' +
     '<p class="scope-note">内置本地规则引擎实时检查：性别/年龄/院校歧视词、校社招年限冲突、空泛套话与结构完整度。</p>' +
-    '<div class="form-actions">' + command('lc-step', 'sourcing', '下一步：渠道寻访与话术 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3098,7 +3536,7 @@ function renderJdStep(ind, role) {
 function renderSourcingStep(ind, role) {
   const s = role.sourcing;
   const commKit = seed.presets?.commKit || [];
-  const left = '<section class="panel"><div class="panel-head"><h2>③ 渠道布尔搜索与目标画像</h2>' + chip(role.name, 'green') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip(role.name, 'green') + '</div>' +
     '<h3>布尔搜索表达式（可直接粘入猎聘 / 脉脉 / GitHub）</h3>' +
     '<div class="mono-box blockgap" style="margin-top:8px">' + esc(s.booleanQuery) + '</div>' +
     '<div class="form-actions" style="margin-top:10px">' + aiRunButton('sourcing', 'AI 定制寻访与破冰话术') + command('lc-copy-boolean', '', '复制搜索表达式', 'btn primary') + '</div>' +
@@ -3117,7 +3555,7 @@ function renderSourcingStep(ind, role) {
       '<p class="compact" style="margin-bottom:10px">' + esc(item.text) + '</p>' +
       command('lc-copy-comm', item.id, '一键复制话术', 'btn sm') + '</div>'
     ).join('') +
-    '<div class="form-actions">' + command('lc-step', 'screen', '下一步：简历结构化筛选 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3143,7 +3581,7 @@ function renderScreenStep(ind, role) {
     ).join('') + '</div>'
     : '';
 
-  const left = '<section class="panel"><div class="panel-head"><h2>④ 简历直接上传与结构化初筛</h2>' + chip(role.name, 'blue') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip(role.name, 'blue') + '</div>' +
     '<div class="dropzone" id="resume-dropzone">' +
     '<div><strong>📄 直接上传或拖拽简历文件（支持多份批量对比）</strong>' +
     '<small>支持 .pdf / .docx / .txt / .md（纯本地解析，不上传任何服务器）' + (sc.fileName ? ' · 当前已载入：' + esc(sc.fileName) : '') + '</small></div>' +
@@ -3181,14 +3619,14 @@ function renderScreenStep(ind, role) {
         '<h3 class="blockgap">简历量化证据提取</h3><div class="kw-tags">' + (match.numbers.length ? match.numbers.map(n => chip(n, 'blue')).join('') : '<span class="meta">暂未识别到量化指标（建议面试重点追问结果数据）</span>') + '</div>'
       : '<p class="muted compact" style="margin-top:6px">上传简历或粘贴正文后，这里会自动高亮命中的 JD 关键词、缺失门槛以及简历里的量化成果。</p>') +
     '</div>' +
-    '<div class="form-actions">' + command('lc-step', 'interview', '下一步：生成业务面试题 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
 
 function renderInterviewStep(ind, role) {
   const qs = role.interview || [];
-  const left = '<section class="panel"><div class="panel-head"><h2>⑤ 业务场景面试题与评分卡</h2>' + chip(ind.shortName + ' · ' + role.name, 'green') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip(ind.shortName + ' · ' + role.name, 'green') + '</div>' +
     qs.map((item, idx) =>
       '<div class="q-card"><header><label class="hgap" style="cursor:pointer"><input type="checkbox" data-lc-check="interview:' + idx + '"' + (lcState.interviewPicked[idx] ? ' checked' : '') + '><strong>题目 ' + (idx + 1) + ' · ' + esc(item.dimension) + '</strong></label>' + chip('高区分度', 'blue') + '</header>' +
       '<p class="compact">' + esc(item.q) + '</p>' +
@@ -3205,7 +3643,7 @@ function renderInterviewStep(ind, role) {
 
   const right = '<aside class="panel"><div class="panel-head"><h2>面试官校准提醒</h2></div>' +
     '<p class="muted compact">1. <strong>先问经历再问假设</strong>：让候选人讲亲手做过的具体案例，追问“你个人写了/决定了哪一步”；<br><br>2. <strong>统一评分红线</strong>：一面重基本功与真实度，复试重业务深度与复杂度，终面重潜力与文化匹配；<br><br>3. <strong>面试结束 24h 内留痕</strong>：把原始笔记粘进下一步「面试纪要分析」，避免凭模糊印象做决定。</p>' +
-    '<div class="form-actions">' + command('lc-step', 'notes', '下一步：面试纪要分析 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3217,7 +3655,7 @@ function renderNotesStep(ind, role) {
     '<option value="' + esc(c.id) + '"' + (c.id === nt.caseId ? ' selected' : '') + '>' + esc(c.name + ' · ' + c.role + '（' + c.stage + '）') + '</option>'
   ).join('');
 
-  const left = '<section class="panel"><div class="panel-head"><h2>⑥ 面试纪要与逐字稿分析</h2>' + chip('STAR 循证分析', 'blue') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip('STAR 循证分析', 'blue') + '</div>' +
     '<div class="form-grid">' +
     '<label class="field"><span>关联工作台候选人</span><select id="lc-notes-case"><option value="">手动输入/新候选人</option>' + caseOpts + '</select></label>' +
     '<label class="field"><span>面试轮次</span><select data-lc="notes.round">' + ['HR 初面', '业务一面', '业务复试', '终面'].map(r => '<option' + (r === nt.round ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></label>' +
@@ -3241,7 +3679,7 @@ function renderNotesStep(ind, role) {
     (analysis.quant.length ? analysis.quant.map(q => chip(q, 'blue')).join('') : '<span class="meta">暂未提取到明确数字/比例，建议复试补充量化追问</span>') + '</div>' +
     '<h3 class="blockgap">自动识别的潜在风险信号</h3><div class="kw-tags">' +
     (analysis.risks.length ? analysis.risks.map(r => chip('⚠ ' + r, 'red')).join('') : '<span class="meta">' + (analysis.len ? '未触发常见风险词，建议结合面试官评分综合判定' : '粘贴纪要后自动扫描风险信号') + '</span>') + '</div>' +
-    '<div class="form-actions">' + command('lc-step', 'offer', '下一步：谈薪测算与入职防鸽 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3276,7 +3714,7 @@ function renderOfferStep() {
     '已完成关键履历背调、竞业限制排查或三方协议/离职证明时间节点确认'
   ];
 
-  const left = '<section class="panel"><div class="panel-head"><h2>⑦ 模拟谈薪与劳动法合规校验</h2>' + chip('示例测算 · 非已核实薪资 · 千元 K', 'gold') + '</div>' +
+  const left = '<section class="panel"><div class="panel-head">' + workflowTitle() + chip('示例测算 · 非已核实薪资 · 千元 K', 'gold') + '</div>' +
     '<div class="form-grid">' +
     '<label class="field wide"><span>候选人姓名</span><input data-lc="offer.candidateName" placeholder="例如：陆知遥" value="' + esc(of.candidateName) + '"></label>' +
     '<label class="field"><span>当前月薪（K）</span><input type="number" step="0.5" min="0" data-lc="offer.currMonthly" value="' + esc(of.currMonthly) + '"></label>' +
@@ -3318,7 +3756,7 @@ function renderOfferStep() {
     templates.map(([title, msg], i) =>
       '<div class="q-card"><header><strong>' + esc(title) + '</strong>' + command('lc-copy-warm', String(i), '复制话术') + '</header><p class="compact">' + esc(msg) + '</p></div>'
     ).join('') +
-    '<div class="form-actions">' + command('nav', 'report', '前往「周报与对账」完成闭环 →', 'btn primary') + '</div></aside>';
+    workflowFooter() + '</aside>';
 
   return '<div class="lc-grid">' + left + right + '</div>';
 }
@@ -3365,6 +3803,10 @@ function refreshLifecycleAside() {
 }
 
 function lifecycleInput(ev) {
+  if (ev.target.matches('[data-flow-field], [data-flow-check]')) {
+    updateFlowDraft(ev.target);
+    return true;
+  }
   const key = ev.target?.dataset?.lc;
   if (!key) return false;
   setNested(lcState, key, ev.target.value);
@@ -3506,6 +3948,11 @@ function openNewRoleTemplateDialog() {
 }
 
 function lifecycleChange(ev) {
+  if (ev.target.id === 'flow-person') {
+    lcState.flowPerson = ev.target.value;
+    render();
+    return true;
+  }
   if (ev.target.id === 'lc-industry') {
     loadTemplateIntoState(ev.target.value, '');
     render();
@@ -3522,6 +3969,8 @@ function lifecycleChange(ev) {
     return true;
   }
   if (ev.target.id === 'lc-track') {
+    lcState.flowPerson = '';
+    temporaryTool = null;
     lcState.track = ev.target.value;
     syncDraftJd();
     render();
@@ -3564,6 +4013,12 @@ function lifecycleEvent(cmd, id) {
   const ind = getIndustry();
   const role = getRoleTemplate(ind);
   switch (cmd) {
+    case 'lc-configure':
+      openWorkflowEditor();
+      return true;
+    case 'lc-flow-task':
+      void saveFlowAction();
+      return true;
     case 'lc-industry':
       loadTemplateIntoState(id, '');
       render();
@@ -3576,6 +4031,9 @@ function lifecycleEvent(cmd, id) {
       if (!target) return true;
       void saveChange(draft => {
         draft.customTemplates = (draft.customTemplates || []).filter(t => t.id !== id);
+        for (const key of Object.keys(draft.workflows || {})) {
+          if (JSON.parse(key)[1] === id) delete draft.workflows[key];
+        }
       }, '删除自定义岗位模板 · ' + target.name, 'role-template', id).then(ok => {
         if (ok) {
           loadTemplateIntoState(ind.id, '');
@@ -3586,11 +4044,15 @@ function lifecycleEvent(cmd, id) {
       return true;
     }
     case 'lc-clear-person':
-      openDialog('清除候选人草稿', '<p>仅清除流程中的简历、面试纪要、补充问题与谈薪测算，台账不变。</p>' + command('lc-clear-confirm', '', '确认清除', 'btn danger'));
+      openDialog('清除候选人草稿', '<p>仅清除流程中的简历、面试纪要、补充问题、谈薪测算和候选人自定义环节草稿。已写入的事项和岗位草稿保留。</p>' + command('lc-clear-confirm', '', '确认清除', 'btn danger'));
       return true;
     case 'lc-clear-confirm':
       for (const key of ['screen', 'notes', 'offer', 'aiOutputs', 'customQuestion']) lcState[key] = structuredClone(blankFlow[key]);
-      for (const draft of Object.values(lcState.roleDrafts)) draft.customQuestion = '';
+      lcState.flowPerson = '';
+      for (const key of Object.keys(lcState.flowDrafts || {})) {
+        if (JSON.parse(key)[2]) delete lcState.flowDrafts[key];
+      }
+      for (const draft of Object.values(lcState.roleDrafts || {})) draft.customQuestion = '';
       closeDialog();
       render();
       return true;
@@ -3600,7 +4062,7 @@ function lifecycleEvent(cmd, id) {
       notify('已重置为「' + role.name + '」默认模板');
       return true;
     case 'lc-jump-screen':
-      lcState.step = 'screen';
+      openFlowTool('screen');
       navigate('lifecycle');
       return true;
     case 'lc-resume-upload':
@@ -3668,9 +4130,12 @@ function lifecycleEvent(cmd, id) {
       return true;
     }
     case 'lc-step':
+      if (!workflowSteps().some(s => s.id === id)) return true;
+      temporaryTool = null;
       lcState.step = id;
-      saveLcState();
       render();
+      document.querySelector('.step-btn.active')?.focus({preventScroll: true});
+      document.querySelector('.flow-bar')?.scrollIntoView({block: 'nearest'});
       return true;
     case 'lc-jd-replace':
       openDialog('用最新需求重写 JD', '<p>重新生成将用已保存的需求替换当前正文。</p>' +
@@ -3734,7 +4199,7 @@ function lifecycleEvent(cmd, id) {
         notes: '业务背景：' + n.bizGoal + '｜首 90 天交付：' + n.first90Days + '｜加分项：' + n.niceToHave + '｜薪资带宽：' + n.salaryBand,
         sources: [],
         localUpdatedAt: new Date().toISOString(),
-        localEvidence: '通过全流程招聘引擎 ① 需求发掘一键建岗'
+        localEvidence: '通过全流程招聘引擎 · 需求发掘一键建岗'
       };
       void saveChange(draft => {
         if (existing) {
@@ -3788,7 +4253,7 @@ function lifecycleEvent(cmd, id) {
         notes: (sc.source || '来源待核') + '，仅供参考 ' + total + '/100（门槛' + sc.hardScore + '/贴合' + sc.fitScore + '/证据' + sc.evidenceScore + '/风险' + sc.riskScore + '）。关键词命中率 ' + match.ratio + '%。',
         sources: [],
         localUpdatedAt: new Date().toISOString(),
-        localEvidence: '通过全流程招聘引擎 ④ 简历筛选评分入库'
+        localEvidence: '通过全流程招聘引擎 · 简历筛选评分入库'
       };
       void saveChange(draft => {
         if (recordDuplicate('case', draft.cases, newCase)) throw Error('工作台已有同名同岗位候选人，请直接打开原记录。');
@@ -3853,7 +4318,7 @@ function lifecycleEvent(cmd, id) {
         row.asOf = day();
         row.notes = [row.notes, summaryLine].filter(Boolean).join('\n');
         row.localUpdatedAt = new Date().toISOString();
-        row.localEvidence = '通过全流程招聘引擎 ⑥ 面试纪要分析回写';
+        row.localEvidence = '通过全流程招聘引擎 · 面试纪要分析回写';
       }, '面试纪要回写 · ' + target.name + '（' + nt.verdict + '）', 'case', nt.caseId).then(ok => {
         if (ok) notify('已将面试结论与摘要回写到「' + target.name + '」');
       });
@@ -3880,7 +4345,7 @@ function lifecycleEvent(cmd, id) {
         reason: '核对 Offer 条款、体检/三方/离职证明进度，防止 OC 后被竞品截胡。',
         sources: [],
         localUpdatedAt: new Date().toISOString(),
-        localEvidence: '通过全流程招聘引擎 ⑦ 谈薪与防鸽自动创建'
+        localEvidence: '通过全流程招聘引擎 · 谈薪与防鸽自动创建'
       };
       void saveChange(draft => { draft.actions.push(act); }, '新增入职保温事项 · ' + who, 'action', act.id).then(ok => {
         if (ok) notify('已创建入职保温待办到「跟进事项」');
@@ -4332,7 +4797,7 @@ async function handleResumeFiles(fileList) {
   }
   results.sort((a, b) => Number(!!b.resumeText) - Number(!!a.resumeText));
   const top = results[0];
-  lcState.step = 'screen';
+  openFlowTool('screen');
   lcState.screen = {
     candidateName: top.candidateName,
     fileName: top.fileName,
@@ -4597,6 +5062,7 @@ function render() {
 
 function navigate(id, writeHash = true) {
   if (!navPages.some(n => n[0] === id)) id = 'home';
+  if (id !== 'lifecycle') temporaryTool = null;
   page = id;
   if (writeHash && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
   closeDialog();
@@ -4671,7 +5137,7 @@ document.addEventListener('click', async ev => {
       }
       lcState.notes.caseId = row.id;
       lcState.notes.candidateName = row.name;
-      lcState.step = 'notes';
+      openFlowTool('notes');
       saveLcState();
       navigate('lifecycle');
       break;
@@ -4686,7 +5152,7 @@ document.addEventListener('click', async ev => {
       }
       lcState.offer.caseId = row.id;
       lcState.offer.candidateName = row.name;
-      lcState.step = 'offer';
+      openFlowTool('offer');
       saveLcState();
       navigate('lifecycle');
       break;
@@ -4839,7 +5305,7 @@ document.addEventListener('click', async ev => {
       if (!targetInd || id === (ds.activeIndustry || 'tech-ai')) break;
       openDialog(
         '切换行业示例工作台 · ' + targetInd.name,
-        '<p>将工作台的岗位需求、候选人跟进、业务面试题与周报对账切换为「' + esc(targetInd.name) + '」完整示例。切换前可先导出当前 JSON 备份。</p>' +
+        '<p>将工作台的岗位需求、候选人跟进、业务面试题与周报对账切换为「' + esc(targetInd.name) + '」完整示例。本地记录和自定义流程会被替换，切换前会下载当前 JSON 备份。</p>' +
         '<div class="form-actions"><button class="btn" data-cmd="close">取消</button><button class="btn primary" data-cmd="workspace-industry-confirm" data-id="' + esc(id) + '">确认切换行业示例</button></div>'
       );
       break;
@@ -4847,6 +5313,7 @@ document.addEventListener('click', async ev => {
     case 'workspace-industry-confirm': {
       const targetInd = (seed.presets?.industries || []).find(i => i.id === id);
       if (!targetInd) break;
+      exportBackup();
       reportWeek = '';
       if (typeof syncLifecycleIndustry === 'function') syncLifecycleIndustry(id);
       await saveChange(d => Object.assign(d, emptyState(id)), '已切换至「' + targetInd.name + '」示例工作台', 'switch-industry', id);

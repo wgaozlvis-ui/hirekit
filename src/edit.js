@@ -94,6 +94,7 @@ function recordDetail(type, row) {
   const pack = activePack();
   const first = (pack[recordLists[type]] || []).find(item => item.id === row.id) || history.find(item => item.after)?.after;
   const defs = recordFields[type].slice();
+  if (type === 'action' && row.flowRef) defs.push({key: 'flowChecklist', label: '环节核对记录'});
   if (type === 'role') {
     if (row.key) defs.splice(2, 0, {key: 'target', label: '周期入职目标（人）'});
     defs.push({key: 'asOf', label: '状态日期'});
@@ -169,6 +170,9 @@ function formCancel(type, row) {
 }
 
 function recordDuplicate(type, list, draftRow) {
+  if (type === 'action' && draftRow.flowRef) {
+    return list.some(r => r.id !== draftRow.id && r.flowRef === draftRow.flowRef);
+  }
   const columns = type === 'case' ? ['name', 'track', 'role'] : type === 'role' ? ['title', 'scope', 'track'] : ['title', 'role'];
   const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
   return list.some(r => r.id !== draftRow.id && columns.every(k => norm(r[k]) === norm(draftRow[k])));
