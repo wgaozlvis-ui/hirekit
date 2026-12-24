@@ -211,6 +211,7 @@ function render() {
     roles: rolesView,
     cases: casesView,
     actions: actionsView,
+    interviews: interviewView,
     business: businessView,
     report: reportView,
     sources: sourcesView
@@ -232,6 +233,14 @@ function navigate(id, writeHash = true) {
 
 document.addEventListener('input', ev => {
   if (lifecycleInput(ev)) return;
+  if (ev.target.id === 'interview-search') {
+    interviewQuery = ev.target.value;
+    render();
+    const input = document.querySelector('#interview-search');
+    input?.focus();
+    input?.setSelectionRange(interviewQuery.length, interviewQuery.length);
+    return;
+  }
   if (!ev.target.matches('[data-search]') || ev.isComposing) return;
   const pos = ev.target.selectionStart, val = ev.target.value;
   filters[page].q = val;
@@ -257,7 +266,7 @@ document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-cmd]');
   if (!b) return;
   const cmd = b.dataset.cmd, id = b.dataset.id;
-  if (recordEvent(cmd, id) || reportEvent(cmd, id) || lifecycleEvent(cmd, id)) return;
+  if (recordEvent(cmd, id) || reportEvent(cmd, id) || lifecycleEvent(cmd, id) || interviewEvent(cmd, id)) return;
   switch (cmd) {
     case 'nav': navigate(id); break;
     case 'close': closeDialog(); break;

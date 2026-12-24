@@ -450,13 +450,52 @@ function findBrowserExecutable() {
     assert.equal(await pg.locator('.score-big').innerText(), '—');
     assert.equal(await pg.locator('[data-cmd="lc-save-candidate"]').count(), 0);
 
+    // Interview analysis board. Each mode stores source text locally and uses rule-based analysis by default.
+    await nav('interviews');
+    assert.match(await pg.locator('#view').innerText(), /我的面试复盘/);
+    await b('interview-new', 'self').click();
+    await fill('subject', '测试招聘 BP');
+    await fill('role', 'AI 应用工程师');
+    await fill('transcript', 'S 情境：项目上线前出现延迟\nT 任务：定位问题\nA 行动：我排查日志并优化缓存\nR 结果：延迟下降 40%');
+    await dialogSubmit();
+    assert.equal(await pg.locator('.interview-card').count(), 1);
+    await b('interview-analyze').click();
+    assert.match(await pg.locator('#dialog').innerText(), /STAR 4\/4|量化结果/);
+    await dismiss();
+
+    await b('interview-new', 'interviewer').click();
+    await fill('subject', '测试面试官');
+    await fill('role', 'AI 应用工程师');
+    await fill('transcript', '请讲一个你亲自负责的项目？\n具体你做了什么？\n结果数据是什么？\n如果重来你会怎么验证？');
+    await dialogSubmit();
+    await b('interview-tab', 'interviewer').click();
+    assert.equal(await pg.locator('.interview-card').count(), 1);
+    await b('interview-analyze').click();
+    assert.match(await pg.locator('#dialog').innerText(), /开放式|证据追问/);
+    await dismiss();
+
+    await b('interview-new', 'colleague').click();
+    await fill('subject', '同事历史案例甲');
+    await fill('role', '后端 / AI 全栈工程师');
+    await fill('resumeText', '具备 Java、MySQL、Redis 项目经验，负责订单接口和性能优化，延迟下降 35%。');
+    await fill('transcript', 'S 情境：订单接口超时\nT 任务：完成稳定性治理\nA 行动：我设计幂等和重试\nR 结果：错误率下降 35%');
+    await pg.locator('#dialog [name=privacy]').selectOption('已脱敏');
+    await dialogSubmit();
+    await b('interview-tab', 'colleague').click();
+    assert.equal(await pg.locator('.interview-card').count(), 1);
+    await b('interview-analyze').click();
+    assert.match(await pg.locator('#dialog').innerText(), /简历与岗位库|岗位关键词/);
+    await dismiss();
+    const interviewState = await pg.evaluate(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')));
+    assert.equal(interviewState.interviewReviews.length, 3);
+
     await require('./verify-workflows.cjs')(browser, outPath);
 
-    // Mobile horizontal overflow check on all 8 pages
+    // Mobile horizontal overflow check on all 9 pages
     const mobile = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, timezoneId: 'Asia/Shanghai'});
     const mp = await mobile.newPage();
     await mp.goto(pathToFileURL(outPath).href);
-    for (const h of ['home', 'lifecycle', 'roles', 'cases', 'actions', 'business', 'report', 'sources']) {
+    for (const h of ['home', 'lifecycle', 'roles', 'cases', 'actions', 'interviews', 'business', 'report', 'sources']) {
       await mp.evaluate(p => navigate(p), h);
       const wide = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(wide, false, 'Mobile horizontal overflow on ' + h);
@@ -467,12 +506,12 @@ function findBrowserExecutable() {
       status: 'ok',
       mode: 'full-e2e',
       checks: [
-        'build', 'funnel', 'navigation-8-pages', 'lifecycle-7-steps',
+        'build', 'funnel', 'navigation-9-pages', 'lifecycle-7-steps',
         'workflow-editor', 'workflow-templates', 'workflow-scope', 'workflow-actions', 'workflow-restore', 'workflow-mobile',
         'jd-live-compliance-audit', 'resume-keyword-match-save', 'pdf-unicode', 'skill-evidence',
         'interview-scorecard-export', 'transcript-star-analyzer',
         'offer-comp-calculator', 'industry-workspace-switch',
-        'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
+        'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'interview-analysis-self-interviewer-colleague', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
       ],
       build: buildMeta
     }));

@@ -420,6 +420,20 @@ textarea{resize:vertical;line-height:1.6}
 .flow-title span{color:var(--accent);margin-right:8px;font-variant-numeric:tabular-nums}
 .flow-footer{border-top:1px solid var(--line-soft);padding-top:16px}
 .flow-record{margin:12px 0}
+
+.interview-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.interview-summary .stat-card{display:flex;align-items:baseline;gap:10px;text-align:left;background:#fff;border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink)}
+.interview-summary .stat-card:hover{border-color:rgba(0,113,227,.35);background:var(--accent-soft)}
+.interview-summary strong{font-size:25px;color:var(--accent);font-variant-numeric:tabular-nums}
+.interview-summary span{font-size:13px;color:var(--sub)}
+.interview-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.interview-card{min-width:0}
+.interview-card h3{margin:3px 0 0;font-size:17px;overflow-wrap:anywhere}
+.interview-tabs{margin-right:auto}
+dialog:has(#interview-review-form){width:min(780px,calc(100vw - 22px));max-height:92dvh}
+dialog:has(#interview-review-form) textarea{min-height:76px}
+dialog:has(#interview-review-form) .panel{padding:0;border:0;box-shadow:none}
+@media(max-width:760px){.interview-grid{grid-template-columns:1fr}.interview-summary{grid-template-columns:1fr}.interview-tabs{overflow-x:auto;max-width:100%}}
 .flow-record .field{min-width:0}
 .flow-check{display:flex;align-items:flex-start;gap:10px;padding:12px 0;line-height:1.5;border-bottom:1px solid var(--line-soft);cursor:pointer}
 .flow-check input{margin-top:4px;accent-color:var(--accent);flex-shrink:0}

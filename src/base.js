@@ -22,6 +22,7 @@ function packOf(industryId) {
 
 function migrateWorkspace(state) {
   if (state.personal == null && state.customWorkspace?.org) startPersonal(state);
+  if (!Array.isArray(state.interviewReviews)) state.interviewReviews = [];
   return state;
 }
 
@@ -72,6 +73,7 @@ const emptyState = (industryId = 'tech-ai') => {
     customWorkspace: {},
     customTemplates: [],
     workflows: {},
+    interviewReviews: structuredClone(seed.interviewReviews || []),
     revision: 'initial',
     roles: structuredClone(pack.roles),
     cases: structuredClone(pack.cases),
@@ -290,6 +292,7 @@ function exportStandaloneHtml() {
       business: pack.business || [],
       cases: ds.cases,
       actions: ds.actions,
+      interviewReviews: ds.interviewReviews || [],
       stats: pack.stats || [],
       scope: pack.scope || '',
       initialChecks: ds.checks || {},
@@ -362,6 +365,12 @@ function validState(v) {
   if (!validWorkflows(v.workflows)) return false;
   if (v.customWorkspace != null && !plain(v.customWorkspace)) return false;
   if (v.customTemplates != null && !Array.isArray(v.customTemplates)) return false;
+  if (v.interviewReviews != null && (!Array.isArray(v.interviewReviews) || v.interviewReviews.some(r =>
+    !plain(r) || typeof r.id !== 'string' || !r.id || !['self', 'interviewer', 'colleague'].includes(r.kind) ||
+    typeof r.subject !== 'string' || typeof r.role !== 'string' || typeof r.track !== 'string' ||
+    typeof r.date !== 'string' || typeof r.relatedPerson !== 'string' || typeof r.privacy !== 'string' ||
+    typeof r.resumeText !== 'string' || typeof r.transcript !== 'string' || typeof r.notes !== 'string'
+  ))) return false;
   const pack = packOf(v.activeIndustry || 'tech-ai');
   const sourceIDs = new Set((pack.sources || []).map(s => s.id));
   for (const [key, name] of [['roles', 'title'], ['cases', 'name'], ['actions', 'title']]) {
@@ -437,6 +446,7 @@ dialog.addEventListener('click', e => {
 function rowState(data, type, id) {
   if (type === 'workflow') return data.workflows?.[id] ?? null;
   if (type === 'check') return data.checks[id] ?? null;
+  if (type === 'interview') return (data.interviewReviews || []).find(r => r.id === id) ?? null;
   const arr = {role: 'roles', case: 'cases', action: 'actions'}[type];
   return arr ? data[arr].find(r => r.id === id) ?? null : null;
 }
@@ -855,6 +865,7 @@ const navIcons = {
   roles: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
   cases: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   actions: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  interviews: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
   business: '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
   report: '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
   sources: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
@@ -866,6 +877,7 @@ const navPages = [
   ['roles', '岗位需求', navIcons.roles],
   ['cases', '候选人跟进', navIcons.cases],
   ['actions', '跟进事项', navIcons.actions],
+  ['interviews', '面试分析', navIcons.interviews],
   ['business', '业务与面试', navIcons.business],
   ['report', '周报与对账', navIcons.report],
   ['sources', '资料与备份', navIcons.sources]
