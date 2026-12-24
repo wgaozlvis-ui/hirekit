@@ -9,6 +9,7 @@
     "desktop": "powershell -NoProfile -ExecutionPolicy Bypass -File desktop/launch-app.ps1",
     "verify": "node scripts/verify.cjs",
     "screenshots": "node scripts/capture-screenshots.cjs",
+    "package:skill": "node scripts/package-hirekit-skill.cjs",
     "audit:privacy": "node scripts/audit-privacy.cjs",
     "audit:skills": "node scripts/audit-skills.cjs"
   },

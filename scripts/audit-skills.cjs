@@ -5,14 +5,37 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const skillsDir = path.join(root, 'skills');
 const routerPath = path.join(skillsDir, 'recruiting-router', 'SKILL.md');
+const masterPath = path.join(skillsDir, 'hirekit-hrbp', 'SKILL.md');
+const manifestPath = path.join(skillsDir, 'hirekit-hrbp', 'manifest.json');
 const readmePath = path.join(root, 'README.md');
 
 const routerText = fs.readFileSync(routerPath, 'utf8');
+const masterText = fs.readFileSync(masterPath, 'utf8');
 const readmeText = fs.readFileSync(readmePath, 'utf8');
 const dirs = fs.readdirSync(skillsDir, {withFileTypes: true}).filter(d => d.isDirectory()).map(d => d.name);
 
 const errors = [];
 const warnings = [];
+
+if (!fs.existsSync(masterPath) || !fs.existsSync(manifestPath)) {
+  errors.push('hirekit-hrbp: Missing master SKILL.md or manifest.json');
+} else {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (manifest.name !== 'hirekit-hrbp' || !Array.isArray(manifest.modules) || manifest.modules.length < 10) {
+      errors.push('hirekit-hrbp: Invalid manifest or too few modules');
+    }
+    for (const module of manifest.modules || []) {
+      if (!fs.existsSync(path.join(skillsDir, module.id, 'SKILL.md'))) errors.push(`hirekit-hrbp: Missing module ${module.id}`);
+      if (!masterText.includes(module.id)) errors.push(`hirekit-hrbp: Module ${module.id} not referenced by master Skill`);
+    }
+    for (const policy of manifest.policies || []) {
+      if (!fs.existsSync(path.join(skillsDir, 'hirekit-hrbp', policy))) errors.push(`hirekit-hrbp: Missing policy ${policy}`);
+    }
+  } catch (err) {
+    errors.push('hirekit-hrbp: Invalid manifest JSON');
+  }
+}
 
 for (const dir of dirs) {
   const file = path.join(skillsDir, dir, 'SKILL.md');

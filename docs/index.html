@@ -5291,7 +5291,7 @@ function casesView() {
     (!slaSet || slaSet.has(r.id)) &&
     (f.tab === '全部' || r.track === f.tab) &&
     (f.stage === '全部阶段' || r.stage === f.stage) &&
-    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes, r.phone, r.channel, r.interviewer)
+    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes, r.phone, r.channel, r.interviewer, r.sourceSystem, r.externalId, r.department, r.city)
   ).sort((a, b) => Number(openCase(b)) - Number(openCase(a)) || (a.due || '9999').localeCompare(b.due || '9999') || (b.asOf || '').localeCompare(a.asOf || ''));
 
   const modeTabs = '<div class="tabs">' +
@@ -5310,7 +5310,7 @@ function casesView() {
     ? casesKanban(records)
     : table(['候选人', '应聘岗位', '最近阶段与预警', '下一步', '跟进日', '进展日期'], records.map(r => {
       const sla = caseSlaFlag(r);
-      const subMeta = [r.channel, r.phone, r.interviewer ? '面试官:' + r.interviewer : ''].filter(Boolean).join(' · ');
+      const subMeta = [r.sourceSystem === 'feishu-hire' ? '飞书招聘' : r.channel, r.phone, r.interviewer ? '面试官:' + r.interviewer : ''].filter(Boolean).join(' · ');
       return '<tr><td>' + command('case-detail', r.id, r.name, 'table-link') + (subMeta ? '<div class="meta">' + esc(subMeta) + '</div>' : '') + '</td>' +
         '<td>' + esc(r.role) + '<div class="meta">' + esc(r.track) + '</div></td>' +
         '<td><div class="hgap">' + chip(r.stage, /未通过|淘汰|关闭|放弃/.test(r.stage) ? '' : /待|排期/.test(r.stage) ? 'gold' : 'green') + (sla ? chip(sla.label, sla.level) : '') + '</div></td>' +

@@ -1,0 +1,23 @@
+{
+  "name": "hirekit-hrbp",
+  "version": 1,
+  "displayName": "HireKit HRBP 总控 Skill",
+  "description": "一个自然语言入口，按招聘目标调度 12 个专业模块。",
+  "modes": ["新手模式", "专家模式", "管理者模式"],
+  "modules": [
+    {"id": "intake-discovery", "stage": "需求发掘", "loadWhen": ["需求不清", "业务访谈", "人才画像"]},
+    {"id": "jd-auditor", "stage": "JD", "loadWhen": ["写 JD", "改 JD", "合规检查"]},
+    {"id": "sourcing-outreach", "stage": "寻访沟通", "loadWhen": ["布尔搜索", "破冰", "催反馈", "拒信"]},
+    {"id": "resume-jd-matcher", "stage": "简历初筛", "loadWhen": ["上传简历", "筛简历", "简历匹配"]},
+    {"id": "interview-designer", "stage": "面试设计", "loadWhen": ["面试题", "评分卡", "追问"]},
+    {"id": "interview-notes-analyzer", "stage": "面试分析", "loadWhen": ["逐字稿", "面试纪要", "面试官分析"]},
+    {"id": "candidate-compare", "stage": "终面比选", "loadWhen": ["候选人比较", "二选一", "录用校准"]},
+    {"id": "offer-negotiation-check", "stage": "Offer", "loadWhen": ["谈薪", "竞品 Offer", "劳动法检查"]},
+    {"id": "onboarding-30-60-90", "stage": "入职融入", "loadWhen": ["防鸽", "入职计划", "试用期"]},
+    {"id": "recruiting-weekly-report", "stage": "周报", "loadWhen": ["招聘周报", "CSV 去重", "漏斗统计"]},
+    {"id": "pipeline-diagnosis", "stage": "招聘诊断", "loadWhen": ["招不到人", "漏斗卡点", "招聘就绪度"]},
+    {"id": "hris-connector", "stage": "系统接入", "loadWhen": ["飞书招聘", "Moka", "北森", "钉钉", "Webhook"]}
+  ],
+  "compatibilityAliases": ["recruiting-router"],
+  "policies": ["policies/evidence-boundary.md", "policies/privacy-and-compliance.md", "policies/usage-modes.md"]
+}

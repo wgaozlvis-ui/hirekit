@@ -1,6 +1,6 @@
 ﻿# HireKit · 全流程多行业招聘工作台与 13 大 HR AI 技能套件
 
-> **零后端、零依赖、单文件 HTML 本地优先 & 云同步招聘工作台** + **13 个端到端 HR / HRBP Agent Skills**  
+> **零后端、零依赖、单文件 HTML 本地优先 & 云同步招聘工作台** + **HireKit HRBP 总控 Skill 与 13 个端到端 HR / HRBP Agent Skills**
 > 立足各行业真实招聘痛点，打通 **「需求发掘 → JD 生成与合规自查 → 渠道寻访与沟通急救 → 简历筛选评分 → 业务面试题 → 面试纪要分析 → 终面比选 → 谈薪与劳动法合规 → 30/60/90 天防流失 → 看板/CSV/周报对账」** 完整闭环。
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-08685d.svg)](https://wgaozlvis-ui.github.io/hirekit/)
@@ -72,13 +72,14 @@
 - **飞书招聘接入中心**：在「资料与备份」集中使用飞书招聘 CSV 导入、OpenAPI 只读同步说明、同步命令复制、飞书群周报入口和当前同步状态。OpenAPI 适配器会保留职位/投递外部 ID、原始阶段、招聘类型、部门、城市、薪资带宽、负责人、面试官、简历链接等字段，密钥只通过本机环境变量传入。
 - **工程级本地可靠性**：`navigator.locks` + `revision` 乐观并发锁、字段级变更日志、恢复/重置前自动 JSON 快照备份、移动端完整响应式。
 
-### 2. 全生命周期 13 个 HR / HRBP Agent Skills（`skills/`）
+### 2. HireKit HRBP 总控 Skill 与 13 个专业模块（`skills/`）
 
-标准 `SKILL.md` 规范，直接兼容 **Claude Code、Codex、Cursor、Antigravity**：
+标准 `SKILL.md` 规范，直接兼容 **Claude Code、Codex、Cursor、Antigravity**。同事只需要使用 `hirekit-hrbp` 总入口，系统会按招聘目标按需读取专业模块。
 
 | # | Skill | 适用阶段与核心能力 |
 |---|---|---|
-| 0 | [`recruiting-router`](skills/recruiting-router/SKILL.md) | **全流程总控路由**：自动识别行业/岗位类型并调度对应子技能 |
+| 0 | [`hirekit-hrbp`](skills/hirekit-hrbp/SKILL.md) | **总控入口**：支持新手、专家、管理者三种模式，自动调度专业模块 |
+| 兼容 | [`recruiting-router`](skills/recruiting-router/SKILL.md) | 旧版总控入口，自动指向 `hirekit-hrbp` |
 | 1 | [`intake-discovery`](skills/intake-discovery/SKILL.md) | **需求发掘**：用人经理访谈提纲、90 天交付与硬门槛分层对齐 |
 | 2 | [`jd-auditor`](skills/jd-auditor/SKILL.md) | **JD 生成与自查**：排查就业歧视/限流词、空泛套话，输出官网版 + BOSS 高转化版 |
 | 3 | [`sourcing-outreach`](skills/sourcing-outreach/SKILL.md) | **寻访与沟通急救**：三层布尔搜索串、对标企业地图 + 6 大高频尴尬场景话术 |
@@ -121,13 +122,16 @@ cd hirekit
 npm run build          # 编译生成单文件 docs/index.html
 npm run verify         # 运行全链路无头浏览器 E2E 与移动端响应式校验
 npm run screenshots    # 生成 6 张界面预览图和应用图标
-npm run audit:skills   # 校验全部 13 个 HR Skill 的规范、路由注册与防幻觉红线
+npm run audit:skills   # 校验总控 Skill、13 个专业模块、路由注册与防幻觉红线
+npm run package:skill  # 生成可直接分享给同事的 HireKit HRBP Skill 文件夹
 npm run audit:privacy  # 推送前扫描手机号、私人邮箱、内网域名与本地路径
 ```
 
-### 方式三：安装 13 个 HR AI Agent Skills
+### 方式三：安装 HireKit HRBP 总控 Skill
 
-将 `skills/` 下全部或部分目录复制到你的 Agent（Claude Code / Codex / Cursor / Antigravity）的 `skills/` 目录即可自动加载；也可以直接把对应 `SKILL.md` 内容作为提示词发给任意大模型。
+运行 `npm run package:skill` 生成 `dist/hirekit-hrbp/`，把整个文件夹复制到同事的 Agent（Claude Code / Codex / Cursor / Antigravity）的 `skills/` 目录即可。根目录的 `SKILL.md` 是唯一入口，`modules/` 保存 12 个专业模块，`policies/` 保存证据、隐私和使用模式规则。
+
+同事可以直接说“我要招一个 Java 后端工程师，帮我从需求开始做”，无需学习 Skill 名称、Prompt 或模型参数。懂 AI 的 HR 可以进入专家模式指定模型和 Prompt。
 
 ---
 
@@ -157,7 +161,7 @@ hirekit/
 │   ├── verify.cjs               # 全链路无头浏览器 E2E + 移动端溢出校验
 │   ├── capture-screenshots.cjs  # Retina 高清界面截图生成脚本
 │   └── audit-privacy.cjs        # 推送前隐私与敏感信息扫描脚本
-├── skills/                      # 13 个全生命周期标准 HR AI Agent Skills
+├── skills/                      # HireKit HRBP 总控 Skill + 13 个专业模块
 └── docs/
     ├── index.html               # 编译产出的单文件工作台（GitHub Pages 入口）
     └── assets/                  # README 高清界面预览图
