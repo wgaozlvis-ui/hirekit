@@ -477,7 +477,11 @@ function findBrowserExecutable() {
     await b('interview-new', 'colleague').click();
     await fill('subject', '同事历史案例甲');
     await fill('role', 'AI全栈工程师（电商/交易/订单优先）');
-    await fill('resumeText', '具备 Java、MySQL、Redis 项目经验，负责订单接口和性能优化，延迟下降 35%。');
+    const interviewPdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length 43 >>\nstream\nBT (Java MySQL Redis 订单接口 35%) Tj ET\nendstream\n%%EOF', 'utf8');
+    await pg.locator('#interview-resume-upload').setInputFiles({name: '同事案例甲-简历.pdf', mimeType: 'application/pdf', buffer: interviewPdf});
+    await pg.waitForTimeout(500);
+    assert.match(await pg.locator('#dialog [name="resumeText"]').inputValue(), /Java/);
+    assert.match(await pg.locator('#interview-resume-file').innerText(), /同事案例甲-简历\.pdf/);
     await fill('transcript', 'S 情境：订单接口超时\nT 任务：完成稳定性治理\nA 行动：我设计幂等和重试\nR 结果：错误率下降 35%');
     await pg.locator('#dialog [name=privacy]').selectOption('已脱敏');
     await dialogSubmit();
@@ -485,6 +489,21 @@ function findBrowserExecutable() {
     assert.equal(await pg.locator('.interview-card').count(), 1);
     await b('interview-analyze').click();
     assert.match(await pg.locator('#dialog').innerText(), /简历与岗位库|岗位关键词/);
+    await dismiss();
+    await pg.route('https://mock-ai.local/v1/chat/completions', async route => {
+      await route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({choices: [{message: {content: 'AI 模拟分析：证据充分，建议补问订单接口的压测边界。'}}]})});
+    });
+    await pg.evaluate(() => localStorage.setItem('hirekit_ai_config', JSON.stringify({provider: 'custom', baseUrl: 'https://mock-ai.local/v1', model: 'mock-recruiter', apiKey: ''})));
+    await b('interview-analyze').first().click();
+    await b('interview-ai', undefined, '#dialog').click();
+    await pg.waitForFunction(() => document.querySelector('#dialog').innerText.includes('AI 模拟分析'));
+    const aiInterviewState = await pg.evaluate(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')));
+    assert.match(aiInterviewState.interviewReviews.find(r => r.kind === 'colleague').aiAnalysis, /AI 模拟分析/);
+    await dismiss();
+    await nav('sources');
+    assert.match(await pg.locator('#view').innerText(), /飞书招聘接入/);
+    await b('feishu-guide').click();
+    assert.match(await pg.locator('#dialog').innerText(), /hire:job:readonly|OpenAPI/);
     await dismiss();
     const interviewState = await pg.evaluate(() => JSON.parse(localStorage.getItem('ai-recruiting-workbench.demo.v1')));
     assert.equal(interviewState.interviewReviews.length, 3);
@@ -511,7 +530,7 @@ function findBrowserExecutable() {
         'jd-live-compliance-audit', 'resume-keyword-match-save', 'pdf-unicode', 'skill-evidence',
         'interview-scorecard-export', 'transcript-star-analyzer',
         'offer-comp-calculator', 'industry-workspace-switch',
-        'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'interview-analysis-self-interviewer-colleague', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
+        'case-persist-history', 'personal-targets', 'csv-reimport', 'cross-track-dedup', 'intake-drafts', 'offline-prompts', 'interview-analysis-self-interviewer-colleague', 'interview-pdf-upload-ai', 'feishu-integration-panel', 'report-txt-md-export', 'backup-restore', 'mobile-no-overflow'
       ],
       build: buildMeta
     }));

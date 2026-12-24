@@ -77,7 +77,7 @@ for (const [indId, pack] of Object.entries(presets.demoPacks || {})) {
   }
 }
 
-const scripts = ['workflow.js', 'base.js', 'ai.js', 'edit.js', 'report.js', 'catalog.js', 'lifecycle.js', 'interview.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
+const scripts = ['workflow.js', 'base.js', 'ai.js', 'edit.js', 'report.js', 'catalog.js', 'lifecycle.js', 'interview.js', 'integrations.js', 'views.js'].map(name => read(srcDir, name)).join('\n');
 new vm.Script(scripts);
 
 const pageTitle = [seed.workspace?.ownerName, seed.workspace?.productName || 'HireKit'].filter(Boolean).join(' · ');

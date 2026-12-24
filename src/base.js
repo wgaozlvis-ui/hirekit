@@ -369,7 +369,11 @@ function validState(v) {
     !plain(r) || typeof r.id !== 'string' || !r.id || !['self', 'interviewer', 'colleague'].includes(r.kind) ||
     typeof r.subject !== 'string' || typeof r.role !== 'string' || typeof r.track !== 'string' ||
     typeof r.date !== 'string' || typeof r.relatedPerson !== 'string' || typeof r.privacy !== 'string' ||
-    typeof r.resumeText !== 'string' || typeof r.transcript !== 'string' || typeof r.notes !== 'string'
+    typeof r.resumeText !== 'string' || typeof r.transcript !== 'string' || typeof r.notes !== 'string' ||
+    (r.resumeFileName != null && typeof r.resumeFileName !== 'string') ||
+    (r.resumeParseNote != null && typeof r.resumeParseNote !== 'string') ||
+    (r.aiAnalysis != null && typeof r.aiAnalysis !== 'string') ||
+    (r.aiAnalyzedAt != null && typeof r.aiAnalyzedAt !== 'string')
   ))) return false;
   const pack = packOf(v.activeIndustry || 'tech-ai');
   const sourceIDs = new Set((pack.sources || []).map(s => s.id));
@@ -378,7 +382,7 @@ function validState(v) {
       plain(r) && typeof r.id === 'string' && r.id.length > 0 && typeof r[name] === 'string' &&
       (!r.sources || (Array.isArray(r.sources) && r.sources.every(s => sourceIDs.has(s))))
     )) return false;
-    const texts = ['track', 'stage', 'status', 'asOf', 'due', 'scope', 'priority', 'focus', 'role', 'notes', 'reason', 'owner', 'next', 'linkedRoleId', 'localEvidence', 'phone', 'channel', 'expectedSalary', 'interviewer'];
+    const texts = ['track', 'stage', 'status', 'asOf', 'due', 'scope', 'priority', 'focus', 'role', 'notes', 'reason', 'owner', 'next', 'linkedRoleId', 'localEvidence', 'phone', 'channel', 'expectedSalary', 'interviewer', 'department', 'city', 'salaryBand', 'externalId', 'sourceSystem', 'stageRaw', 'resumeUrl'];
     if (v[key].some(r => texts.some(k => r[k] != null && typeof r[k] !== 'string'))) return false;
     const ids = new Set(v[key].map(r => r.id));
     if (ids.size !== v[key].length) return false;
@@ -602,8 +606,8 @@ function parseCsv(text) {
 
 function exportCasesCsv() {
   const ws = currentWorkspace();
-  const header = ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录'];
-  const lines = [header, ...ds.cases.map(c => [c.name, c.track, c.role, c.stage, c.phone || '', c.channel || '', c.expectedSalary || '', c.interviewer || '', c.asOf, c.due, c.next, c.notes])]
+  const header = ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录', '来源系统', '外部ID', '原始招聘阶段', '部门', '城市', '简历链接'];
+  const lines = [header, ...ds.cases.map(c => [c.name, c.track, c.role, c.stage, c.phone || '', c.channel || '', c.expectedSalary || '', c.interviewer || '', c.asOf, c.due, c.next, c.notes, c.sourceSystem || '', c.externalId || '', c.stageRaw || '', c.department || '', c.city || '', c.resumeUrl || ''])]
     .map(r => r.map(csvCell).join(',')).join('\r\n');
   downloadFile((ws.org || '招聘') + '_候选人台账_' + day() + '.csv', '\uFEFF' + lines, 'text/csv;charset=utf-8');
   notify('已导出 Excel 兼容 CSV 台账（' + ds.cases.length + ' 人）');
@@ -611,9 +615,9 @@ function exportCasesCsv() {
 
 function downloadCsvTemplate() {
   const sample = [
-    ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录'],
-    ['张明远', '社招', '后端开发工程师', '一面通过', '138****0001', 'BOSS直聘', '18K·14薪', '陈工', day(), reportShift(day(), 2), '协调业务总监安排复试', '5年Java高并发经验，一面算法与数据库扎实'],
-    ['林小语', '校招', '产品经理', '待筛选', '139****0002', '校招官网', '12K', '周经理', day(), reportShift(day(), 1), '电话初筛核实实习产出', '2027届应届生，有2段SaaS产品实习']
+    ['候选人姓名', '招聘类型', '应聘岗位', '当前阶段', '联系方式', '来源渠道', '期望薪资', '对接面试官', '进展日期', '跟进日', '下一步', '进展记录', '来源系统', '外部ID', '原始招聘阶段', '部门', '城市', '简历链接'],
+    ['张明远', '社招', '后端开发工程师', '一面通过', '138****0001', 'BOSS直聘', '18K·14薪', '陈工', day(), reportShift(day(), 2), '协调业务总监安排复试', '5年Java高并发经验，一面算法与数据库扎实', '', '', '', '', '', ''],
+    ['林小语', '校招', '产品经理', '待筛选', '139****0002', '校招官网', '12K', '周经理', day(), reportShift(day(), 1), '电话初筛核实实习产出', '2027届应届生，有2段SaaS产品实习', '', '', '', '', '', '']
   ].map(r => r.map(csvCell).join(',')).join('\r\n');
   downloadFile('候选人批量导入模板.csv', '\uFEFF' + sample, 'text/csv;charset=utf-8');
   notify('已下载 CSV 导入模板');
@@ -694,7 +698,13 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
       asOf: col('最新进展时间', '进展日期', '确认日期', '更新时间', '投递时间', '日期', 'asof'),
       due: col('跟进日', '下次', 'due'),
       next: col('下一步', '待办', '动作', 'next'),
-      notes: col('备注', '记录', '评语', '面试评价', 'notes')
+      notes: col('备注', '记录', '评语', '面试评价', 'notes'),
+      sourceSystem: col('来源系统', '来源平台', 'sourceSystem'),
+      externalId: col('外部id', '飞书外部id', 'externalId'),
+      stageRaw: col('原始招聘阶段', 'stageRaw'),
+      department: col('部门', '用人部门', 'department'),
+      city: col('城市', '工作地点', 'city'),
+      resumeUrl: col('简历链接', '简历url', 'resumeUrl')
     };
     if (idx.name < 0 || idx.role < 0) {
       throw Error('未识别到「姓名」或「岗位/职位」列（当前表头：' + hdrRaw.slice(0, 6).join(' / ') + '）。');
@@ -728,6 +738,12 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
         const asOf = parseIso(idx.asOf >= 0 ? r[idx.asOf] : '');
         const due = parseIso(idx.due >= 0 ? r[idx.due] : '');
         const next = idx.next >= 0 ? (r[idx.next] || '').trim() : '';
+        const sourceSystem = idx.sourceSystem >= 0 ? (r[idx.sourceSystem] || '').trim() : '';
+        const externalId = idx.externalId >= 0 ? (r[idx.externalId] || '').trim() : '';
+        const stageRaw = idx.stageRaw >= 0 ? (r[idx.stageRaw] || '').trim() : '';
+        const department = idx.department >= 0 ? (r[idx.department] || '').trim() : '';
+        const city = idx.city >= 0 ? (r[idx.city] || '').trim() : '';
+        const resumeUrl = idx.resumeUrl >= 0 ? (r[idx.resumeUrl] || '').trim() : '';
         const notes = [rawStage && rawStage !== stage ? '原系统阶段：' + rawStage : '', idx.notes >= 0 ? (r[idx.notes] || '').trim() : ''].filter(Boolean).join('｜');
         const existing = matches.find(c => c.track === track);
         if (existing && asOf && asOf < existing.asOf) { skipped++; continue; }
@@ -737,7 +753,7 @@ document.querySelector('#csv-upload').addEventListener('change', async e => {
           if (asOf) row.asOf = asOf;
           if (rawStage && (asOf || !row.stage)) row.stage = stage;
         }
-        for (const [field, value] of Object.entries({phone, channel: channelVal, expectedSalary, interviewer, due, next})) {
+        for (const [field, value] of Object.entries({phone, channel: channelVal, expectedSalary, interviewer, due, next, sourceSystem, externalId, stageRaw, department, city, resumeUrl})) {
           if (value && (asOf || !row[field])) row[field] = value;
         }
         const lines = new Set((row.notes || '').split('\n').filter(Boolean));

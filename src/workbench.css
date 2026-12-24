@@ -407,7 +407,7 @@ textarea{resize:vertical;line-height:1.6}
 @media(max-width:1180px){.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-grid{grid-template-columns:1fr}.reality-pill{grid-template-columns:1fr}}
 @media(max-width:1050px){.frame{grid-template-columns:196px minmax(0,1fr)}.side{padding-inline:10px}.brand{padding-inline:4px}.overview-grid{grid-template-columns:1fr}.panel{padding:16px}.hero-left,.hero-chart{padding:18px}.hero{grid-template-columns:1fr 1.1fr}main{padding-inline:18px}}
 @media(max-width:800px){.frame{display:block}.side{height:auto;position:static;display:block;padding:12px 16px 0;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 0 10px;gap:8px;font-size:15px}.brand>div{display:flex;align-items:center;gap:10px}.brand small{margin:0}.side-foot,.nav-break{display:none}nav{display:flex;flex-direction:row;overflow-x:auto;padding-bottom:9px;gap:4px}.nav-btn{flex:none;padding:6px 10px;min-height:32px}.nav-btn .ico{display:none}.top{position:static;height:auto;padding:8px 16px}.quick-bar{display:none}.hero{grid-template-columns:1fr}main{padding:18px 16px 32px}.page-head{margin-bottom:14px}.search{margin-left:0}.funnel-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.sla-strip{grid-template-columns:1fr}}
-@media(max-width:620px){.page-head{align-items:flex-start}.page-head h1{font-size:22px}.cards,.ind-grid,.q-signals,.score-grid,.comp-summary{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.funnel-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-left{padding:16px 18px}.hero-num strong{font-size:38px}.hero-chart{padding:16px 18px;gap:9px}.legend{grid-template-columns:1fr 1fr}.top{font-size:11.5px}.panel{padding:15px}.detail-grid{grid-template-columns:83px minmax(0,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:1}.table-wrap table{min-width:540px}.src-line{align-items:flex-start}.nav-btn{font-size:12.5px}#dialog-body{padding:18px}.history-stats{grid-template-columns:1fr;gap:10px}.history-stats>div+div{border-left:0;border-top:1px solid var(--line-soft);padding:10px 0 0}}
+@media(max-width:620px){.page-head{align-items:flex-start}.page-head h1{font-size:22px}.cards,.ind-grid,.q-signals,.score-grid,.comp-summary,.feishu-grid{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.funnel-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-left{padding:16px 18px}.hero-num strong{font-size:38px}.hero-chart{padding:16px 18px;gap:9px}.legend{grid-template-columns:1fr 1fr}.top{font-size:11.5px}.panel{padding:15px}.detail-grid{grid-template-columns:83px minmax(0,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:1}.table-wrap table{min-width:540px}.src-line{align-items:flex-start}.nav-btn{font-size:12.5px}#dialog-body{padding:18px}.history-stats{grid-template-columns:1fr;gap:10px}.history-stats>div+div{border-left:0;border-top:1px solid var(--line-soft);padding:10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* The workflow adapts to the number of steps and the available width. */
@@ -433,6 +433,15 @@ textarea{resize:vertical;line-height:1.6}
 dialog:has(#interview-review-form){width:min(780px,calc(100vw - 22px));max-height:92dvh}
 dialog:has(#interview-review-form) textarea{min-height:76px}
 dialog:has(#interview-review-form) .panel{padding:0;border:0;box-shadow:none}
+.interview-resume-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed rgba(0,113,227,.35);background:#f7faff;border-radius:12px;padding:12px 14px;margin-top:5px}
+.interview-resume-picker:hover{border-color:var(--accent);background:var(--accent-soft)}
+.interview-resume-picker .meta{overflow-wrap:anywhere}
+.ai-analysis-output{margin:14px 0;padding:14px;border:1px solid rgba(0,113,227,.2);border-radius:12px;background:#f7faff}
+.ai-analysis-output pre{white-space:pre-wrap;line-height:1.7;font:inherit;margin:8px 0;overflow-wrap:anywhere}
+.feishu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.feishu-grid>div{border:1px solid var(--line-soft);border-radius:12px;padding:12px;background:#fff;min-width:0}
+.feishu-grid strong{display:block;margin-bottom:5px}
+.feishu-grid p{font-size:12.5px;line-height:1.55;color:var(--sub);margin:0}
 @media(max-width:760px){.interview-grid{grid-template-columns:1fr}.interview-summary{grid-template-columns:1fr}.interview-tabs{overflow-x:auto;max-width:100%}}
 .flow-record .field{min-width:0}
 .flow-check{display:flex;align-items:flex-start;gap:10px;padding:12px 0;line-height:1.5;border-bottom:1px solid var(--line-soft);cursor:pointer}

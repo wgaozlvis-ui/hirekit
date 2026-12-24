@@ -49,6 +49,8 @@ $env:FEISHU_APP_SECRET = "xxxxxxxxxxxxxxxx"
 node adapters/feishu-hire.mjs --out feishu-workbench-sync.json
 ```
 
+适配器会保留职位和投递的外部 ID、原始阶段、招聘类型、部门、城市、薪资带宽、负责人、面试官和简历链接等可用字段。若企业通过网关或测试代理访问飞书开放平台，可额外设置 `FEISHU_API_BASE`，例如 `https://your-gateway.example/open-apis`，默认仍使用 `https://open.feishu.cn/open-apis`。
+
 生成 `feishu-workbench-sync.json` 后，打开工作台 **「资料与备份」→「📂 从本地文件载入并同步」** 选中该文件，即可把飞书招聘数据无缝载入工作台并建立双向本地落盘。
 
 ### 3. 定时推送周报到飞书群

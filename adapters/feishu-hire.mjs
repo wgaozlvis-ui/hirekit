@@ -13,6 +13,25 @@ import path from 'node:path';
 const FEISHU_OPEN_BASE = 'https://open.feishu.cn/open-apis';
 const WORKBENCH_FORMAT = 'ai-recruiting-workbench.demo.v1';
 
+function apiBase() {
+  return String(process.env.FEISHU_API_BASE || FEISHU_OPEN_BASE).replace(/\/+$/, '');
+}
+
+function textValue(value, fallback = '') {
+  if (value == null) return fallback;
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (Array.isArray(value)) return value.map(item => textValue(item)).filter(Boolean).join('、') || fallback;
+  return textValue(value.zh_cn || value.zhCN || value.name || value.value || value.text || value.label, fallback);
+}
+
+function firstValue(...values) {
+  for (const value of values) {
+    const text = textValue(value).trim();
+    if (text) return text;
+  }
+  return '';
+}
+
 function normalizeStage(raw) {
   const s = String(raw || '').trim();
   if (!s) return '待筛选';
@@ -37,7 +56,7 @@ function normalizeStage(raw) {
 }
 
 async function getTenantAccessToken(appId, appSecret) {
-  const res = await fetch(`${FEISHU_OPEN_BASE}/auth/v3/tenant_access_token/internal`, {
+  const res = await fetch(`${apiBase()}/auth/v3/tenant_access_token/internal`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({app_id: appId, app_secret: appSecret})
@@ -75,44 +94,64 @@ async function syncFromFeishu(outPath) {
   const token = await getTenantAccessToken(appId, appSecret);
   const today = new Date().toISOString().slice(0, 10);
 
-  const jobs = await fetchPaged(`${FEISHU_OPEN_BASE}/hire/v1/jobs`, token);
-  const applications = await fetchPaged(`${FEISHU_OPEN_BASE}/hire/v1/applications`, token);
+  const jobs = await fetchPaged(`${apiBase()}/hire/v1/jobs`, token);
+  const applications = await fetchPaged(`${apiBase()}/hire/v1/applications`, token);
 
   const jobMap = new Map();
   const roles = jobs.map(j => {
-    const title = j.title || j.job_name || '未命名职位';
-    jobMap.set(j.id, title);
+    const title = firstValue(j.title, j.job_name, j.name, '未命名职位');
+    const externalId = firstValue(j.id, j.job_id);
+    jobMap.set(externalId, title);
     return {
-      id: `feishu-role-${j.id}`,
+      id: `feishu-role-${externalId || title}`,
       title,
-      track: j.recruitment_type?.zh_cn?.includes('校') ? '校招' : '社招',
+      track: /校/.test(firstValue(j.recruitment_type, j.recruitmentType, j.type)) ? '校招' : '社招',
       scope: '部门需求',
-      status: j.active_status === 1 ? '寻访中' : '已关闭',
+      status: j.active_status === 1 || j.status === 1 || /开放|在招|active/i.test(textValue(j.status)) ? '寻访中' : '已关闭',
       asOf: today,
-      owner: j.managers?.hiring_manager?.name || '用人经理',
-      hc: typeof j.target_major_count === 'number' ? j.target_major_count : null,
+      owner: firstValue(j.managers?.hiring_manager, j.hiring_manager, j.recruiter, '用人经理'),
+      hc: Number.isSafeInteger(j.target_major_count) ? j.target_major_count : Number.isSafeInteger(j.headcount) ? j.headcount : null,
       priority: 'P1 · 飞书同步',
-      focus: j.description ? String(j.description).slice(0, 240) : '',
+      focus: firstValue(j.description, j.job_description).slice(0, 240),
+      department: firstValue(j.department, j.org, j.hiring_department),
+      city: firstValue(j.city, j.work_location, j.location),
+      salaryBand: firstValue(j.salary_range, j.salary, j.compensation),
+      externalId,
+      sourceSystem: 'feishu-hire',
       notes: '同步自飞书招聘 OpenAPI',
       sources: []
     };
   });
 
   const cases = applications.map(app => {
-    const rawStage = app.stage?.zh_cn || app.stage_name || '待筛选';
+    const rawStage = firstValue(app.stage, app.stage_name, app.application_stage, '待筛选');
     const stage = normalizeStage(rawStage);
-    const updatedMs = Number(app.modify_time || app.create_time || Date.now());
+    const updatedMs = Number(app.modify_time || app.update_time || app.create_time || Date.now());
     const asOf = new Date(updatedMs > 1e12 ? updatedMs : updatedMs * 1000).toISOString().slice(0, 10);
+    const externalId = firstValue(app.id, app.application_id);
+    const jobId = firstValue(app.job_id, app.job?.id);
+    const candidate = app.talent || app.candidate || {};
+    const candidateName = firstValue(app.talent_name, candidate.name, candidate.talent_name, `候选人-${String(externalId).slice(-4)}`);
+    const rawType = firstValue(app.recruitment_type, app.recruitmentType, app.type);
     return {
-      id: `feishu-case-${app.id}`,
-      name: app.talent_name || app.candidate?.name || `候选人-${String(app.id).slice(-4)}`,
-      track: app.recruitment_type?.zh_cn?.includes('校') ? '校招' : '社招',
-      role: jobMap.get(app.job_id) || app.job_name || '未知职位',
+      id: `feishu-case-${externalId || candidateName}`,
+      name: candidateName,
+      track: /校/.test(rawType) ? '校招' : '社招',
+      role: jobMap.get(jobId) || firstValue(app.job_name, app.job?.title, '未知职位'),
       stage,
       asOf,
       due: '',
       next: `核对飞书招聘阶段「${rawStage}」下一步动作`,
-      notes: `飞书投递 ID: ${app.id}｜原阶段: ${rawStage}`,
+      phone: firstValue(app.phone, candidate.phone, candidate.mobile),
+      channel: firstValue(app.source, app.channel, app.source_channel, '飞书招聘'),
+      interviewer: firstValue(app.interviewer, app.interviewers, app.owner, app.recruiter),
+      department: firstValue(app.department, app.job?.department),
+      city: firstValue(app.city, app.location, app.job?.city),
+      resumeUrl: firstValue(app.resume_url, app.resume?.url, candidate.resume_url),
+      externalId,
+      sourceSystem: 'feishu-hire',
+      stageRaw: rawStage,
+      notes: `飞书投递 ID: ${externalId}｜原阶段: ${rawStage}`,
       sources: []
     };
   });
@@ -128,6 +167,9 @@ async function syncFromFeishu(outPath) {
       roles,
       cases,
       actions: [],
+      customTemplates: [],
+      workflows: {},
+      interviewReviews: [],
       checks: {},
       history: [
         {

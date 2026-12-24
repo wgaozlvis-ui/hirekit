@@ -57,7 +57,7 @@ function casesView() {
     (!slaSet || slaSet.has(r.id)) &&
     (f.tab === '全部' || r.track === f.tab) &&
     (f.stage === '全部阶段' || r.stage === f.stage) &&
-    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes, r.phone, r.channel, r.interviewer)
+    searchable(f.q, r.name, r.role, r.stage, r.next, r.notes, r.phone, r.channel, r.interviewer, r.sourceSystem, r.externalId, r.department, r.city)
   ).sort((a, b) => Number(openCase(b)) - Number(openCase(a)) || (a.due || '9999').localeCompare(b.due || '9999') || (b.asOf || '').localeCompare(a.asOf || ''));
 
   const modeTabs = '<div class="tabs">' +
@@ -76,7 +76,7 @@ function casesView() {
     ? casesKanban(records)
     : table(['候选人', '应聘岗位', '最近阶段与预警', '下一步', '跟进日', '进展日期'], records.map(r => {
       const sla = caseSlaFlag(r);
-      const subMeta = [r.channel, r.phone, r.interviewer ? '面试官:' + r.interviewer : ''].filter(Boolean).join(' · ');
+      const subMeta = [r.sourceSystem === 'feishu-hire' ? '飞书招聘' : r.channel, r.phone, r.interviewer ? '面试官:' + r.interviewer : ''].filter(Boolean).join(' · ');
       return '<tr><td>' + command('case-detail', r.id, r.name, 'table-link') + (subMeta ? '<div class="meta">' + esc(subMeta) + '</div>' : '') + '</td>' +
         '<td>' + esc(r.role) + '<div class="meta">' + esc(r.track) + '</div></td>' +
         '<td><div class="hgap">' + chip(r.stage, /未通过|淘汰|关闭|放弃/.test(r.stage) ? '' : /待|排期/.test(r.stage) ? 'gold' : 'green') + (sla ? chip(sla.label, sla.level) : '') + '</div></td>' +
@@ -169,6 +169,7 @@ function sourcesView() {
     '<div class="ind-grid">' + industries.map(ind =>
       '<button class="ind-card ' + ((ds.activeIndustry || 'tech-ai') === ind.id ? 'active' : '') + '" data-cmd="workspace-industry" data-id="' + esc(ind.id) + '"><strong>' + esc(ind.name) + '</strong><small>' + esc(ind.tagline) + '</small></button>'
     ).join('') + '</div></section>' +
+    feishuIntegrationPanel() + aiIntegrationPanel() +
     '<section class="panel stack"><div class="split-line"><div><h2>☁ 云端跨设备同步（GitHub 私有 Gist · 免费零服务器）</h2><p class="muted compact">填一次 GitHub Token（仅需勾选 <code>gist</code> 权限），即可在公司电脑、家用电脑与桌面 App 间自动同步全部数据（私有加密传输，不经过第三方服务器）。</p></div>' +
     '<div class="hgap">' + command('cloud-sync-open', '', getCloudConfig().gistId ? '☁ 云同步已配置' : '☁ 配置云端同步', 'btn primary') + command('cloud-push-now', '', '↑ 上传到云端') + command('cloud-pull-now', '', '↓ 从云端拉取') + '</div></div></section>' +
     '<section class="panel stack"><div class="split-line"><div><h2>跨电脑同步与专属离线版</h2><p class="muted compact">不想用 GitHub？也可以<strong>① 绑定本机/网盘 JSON 文件</strong>实现每次修改自动落盘；或<strong>② 打包下载专属 .html</strong>。</p></div>' +
@@ -266,7 +267,7 @@ document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-cmd]');
   if (!b) return;
   const cmd = b.dataset.cmd, id = b.dataset.id;
-  if (recordEvent(cmd, id) || reportEvent(cmd, id) || lifecycleEvent(cmd, id) || interviewEvent(cmd, id)) return;
+  if (recordEvent(cmd, id) || reportEvent(cmd, id) || lifecycleEvent(cmd, id) || interviewEvent(cmd, id) || feishuEvent(cmd)) return;
   switch (cmd) {
     case 'nav': navigate(id); break;
     case 'close': closeDialog(); break;
