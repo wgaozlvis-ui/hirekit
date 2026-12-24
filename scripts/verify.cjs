@@ -476,7 +476,7 @@ function findBrowserExecutable() {
 
     await b('interview-new', 'colleague').click();
     await fill('subject', '同事历史案例甲');
-    await fill('role', '后端 / AI 全栈工程师');
+    await fill('role', 'AI全栈工程师（电商/交易/订单优先）');
     await fill('resumeText', '具备 Java、MySQL、Redis 项目经验，负责订单接口和性能优化，延迟下降 35%。');
     await fill('transcript', 'S 情境：订单接口超时\nT 任务：完成稳定性治理\nA 行动：我设计幂等和重试\nR 结果：错误率下降 35%');
     await pg.locator('#dialog [name=privacy]').selectOption('已脱敏');

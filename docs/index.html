@@ -4925,6 +4925,35 @@ let interviewQuery = '';
 
 function interviewLabel(kind) { return interviewKinds[kind] || '面试分析'; }
 
+function normalizeInterviewRole(value) {
+  return String(value || '').toLocaleLowerCase().replace(/[\s/\\|,，。；;:：·\-—_()[\]{}（）【】「」《》]/g, '');
+}
+
+function interviewRoleTokens(value) {
+  return [...new Set((String(value || '').toLocaleLowerCase().match(/[a-z0-9]+|[\u4e00-\u9fff]{2,}/g) || [])
+    .filter(token => token.length > 1 && !['工程师', '专员', '经理', '岗位'].includes(token)))];
+}
+
+function findInterviewRoleTemplate(roleName) {
+  const target = normalizeInterviewRole(roleName);
+  if (!target) return null;
+  const roles = [...(seed.presets?.industries || [])].flatMap(ind => getRoleTemplatesForIndustry(ind));
+  const direct = roles.find(role => {
+    const name = normalizeInterviewRole(role.name);
+    return name === target || name.includes(target) || target.includes(name);
+  });
+  if (direct) return direct;
+  const targetTokens = interviewRoleTokens(roleName);
+  if (!targetTokens.length) return null;
+  const ranked = roles.map(role => {
+    const roleTokens = interviewRoleTokens(role.name);
+    const matched = roleTokens.filter(token => target.includes(token));
+    const score = matched.reduce((sum, token) => sum + token.length, 0) / Math.max(roleTokens.reduce((sum, token) => sum + token.length, 0), 1);
+    return {role, score, matched};
+  }).sort((a, b) => b.score - a.score);
+  return ranked[0]?.score >= 0.35 ? ranked[0].role : null;
+}
+
 function interviewReviewAnalysis(row) {
   const transcript = String(row.transcript || '');
   const resume = String(row.resumeText || '');
@@ -4936,7 +4965,7 @@ function interviewReviewAnalysis(row) {
   const evidencePrompts = questions.filter(s => /结果|数据|指标|上线|验证|职责|个人|证据|量化/.test(s));
   let match = null;
   if (row.kind === 'colleague' && resume && typeof analyzeResumeMatch === 'function') {
-    const role = [...(seed.presets?.industries || [])].flatMap(ind => getRoleTemplatesForIndustry(ind)).find(r => r.name === row.role || r.name.includes(row.role) || row.role.includes(r.name));
+    const role = findInterviewRoleTemplate(row.role);
     if (role) match = analyzeResumeMatch(resume, role);
   }
   if (row.kind === 'interviewer') {
